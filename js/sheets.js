@@ -596,53 +596,39 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     return frame(rc, s);
   }
   const catH = rc => (rc.guide ? guideSheet(rc, THINGS[rc.type]) : stepsPage(rc, THINGS[rc.type]));
-  // ---------- guide sheets: each scene goes mask → shapes → details → retrace ----------
-  // mask: the whole picture blocked in as a box, then the main mass as an oval (wide grey wash)
-  // shapes: the first drawn parts as dashed construction lines, showing how they sit together
-  // details: the rest, in ink (merged in pairs where needed so the step count holds)
-  // retrace: every line drawn again, first dashed, then heavy ink
-  const phaseOf = (i, n) => (i < 2 ? "mask" : i < 4 ? "shape" : i >= n - 2 ? "outline" : "detail");
-  const MASK_NOW = "#9e9e9e", MASK_PAST = "#dcdcdc";
-  function guideSteps(name) {
-    const O = STEPS[name].map(stepEls), N = O.length;
-    const all = [].concat(...O);
-    const pts = [];
-    all.forEach(e => { if (e.t === "d") pts.push([e.x, e.y]); else elPts(e).pts.forEach(q => pts.push(q)); });
-    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rw = (x1 - x0) * 0.38, rh = (y1 - y0) * 0.38;
-    const out = [[Z([x0 - 2, y0 - 2], [x1 + 2, y0 - 2], [x1 + 2, y1 + 2], [x0 - 2, y1 + 2])], [E(cx, cy, rw, rh)]];
-    out.push([].concat(O[0], O[1]), [].concat(O[2], O[3]));
-    const rest = O.slice(4);
-    let merges = rest.length - (N - 6);
-    for (let k = 0; k < rest.length;) {
-      if (merges > 0 && k + 1 < rest.length) { out.push([].concat(rest[k], rest[k + 1])); k += 2; merges--; }
-      else { out.push(rest[k]); k++; }
-    }
-    out.push(all, all);
-    return out;
-  }
-  // an outer shape: a closed shape of real size, or a line that runs across a good part of the picture (dots never)
+  // ---------- guide sheets: shapes → details → retrace ----------
+  // shapes: the first parts drawn as thin grey lines, showing how they sit together
+  // details: the rest, in thin ink; eyes and other dots are hollow circles to colour in
+  // retrace: every line drawn again in thin grey, then the outer shapes in heavier ink
+  const phaseOf = (i, n) => (i < 2 ? "shape" : i >= n - 2 ? "outline" : "detail");
+  const SHAPE_GREY = "#8c8c8c";
+  // a dot becomes a hollow circle (so the child can colour it in)
+  const hollow = e => (e.t === "d" ? { t: "c", x: e.x, y: e.y, r: Math.max(2.5, (e.r || 2.5) * 1.3) } : e);
+  // an outer shape: a closed shape of real size, or a line that runs across a good part of the picture
   function isOutline(e) {
     if (e.t === "d") return false;
     const { pts, close } = elPts(e), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
     const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
     return close ? w * h >= 400 : Math.max(w, h) >= 30;
   }
+  function guideSteps(name) {
+    const O = STEPS[name].map(stepEls).map(st => st.map(hollow)), N = O.length;
+    const all = [].concat(...O);
+    const out = [[].concat(O[0], O[1]), [].concat(O[2], O[3])];
+    for (let k = 4; k < N; k++) out.push(O[k]);
+    out.push(all, all);
+    return out;
+  }
   function guideLayers(steps, i, s, dx, dy, wk = 1) {
-    const n = steps.length, ph = phaseOf(i, n), all = [].concat(...steps);
-    let out = "";
+    const n = steps.length, ph = phaseOf(i, n);
     if (ph === "outline") {
-      const retrace = i === n - 2;
-      if (retrace) return pic(steps[i], s, dx, dy, { c: TRACE, w: 2 * wk, dash: "8 6" });
-      // the last step: heavy only for the outer shapes (big closed shapes and long lines); interior lines stay fine
+      if (i === n - 2) return pic(steps[i], s, dx, dy, { c: SHAPE_GREY, w: 1.6 * wk });
       return pic(steps[i].filter(isOutline), s, dx, dy, { c: INK, w: 3 * wk }) + pic(steps[i].filter(e => !isOutline(e)), s, dx, dy, { c: INK, w: 1.8 * wk });
     }
-    for (let j = 0; j < i; j++) if (phaseOf(j, n) === "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: MASK_PAST, w: 12 * wk });
-    for (let j = 0; j < i; j++) if (phaseOf(j, n) !== "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 1.6 * wk });
-    if (ph === "mask") return out + pic(stepEls(steps[i]), s, dx, dy, { c: MASK_NOW, w: 13 * wk });
-    if (ph === "shape") return out + pic(stepEls(steps[i]), s, dx, dy, { c: TRACE, w: 1.8 * wk, dash: "8 6" });
-    return out + pic(stepEls(steps[i]), s, dx, dy, { w: 2.2 * wk });
+    let out = "";
+    for (let j = 0; j < i; j++) out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 1.6 * wk });
+    if (ph === "shape") return out + pic(stepEls(steps[i]), s, dx, dy, { c: SHAPE_GREY, w: 1.6 * wk });
+    return out + pic(stepEls(steps[i]), s, dx, dy, { w: 1.8 * wk });
   }
   // the digital viewer: one step on its own (earlier steps in grey), and how many there are
   const stepSvg = (rc, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112"><rect x="-6" y="-6" width="112" height="112" rx="8" fill="#fff"/>${guideLayers(guideSteps(THINGS[rc.type]), i, 1, 0, 0, 0.3)}</svg>`;
