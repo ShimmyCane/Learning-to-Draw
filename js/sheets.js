@@ -622,12 +622,21 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     out.push(all, all);
     return out;
   }
+  // an outer shape: a closed shape of real size, or a line that runs across a good part of the picture (dots never)
+  function isOutline(e) {
+    if (e.t === "d") return false;
+    const { pts, close } = elPts(e), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    return close ? w * h >= 400 : Math.max(w, h) >= 30;
+  }
   function guideLayers(steps, i, s, dx, dy, wk = 1) {
     const n = steps.length, ph = phaseOf(i, n), all = [].concat(...steps);
     let out = "";
     if (ph === "outline") {
       const retrace = i === n - 2;
-      return retrace ? pic(steps[i], s, dx, dy, { c: TRACE, w: 4 * wk, dash: "11 9" }) : pic(steps[i], s, dx, dy, { c: INK, w: 6 * wk });
+      if (retrace) return pic(steps[i], s, dx, dy, { c: TRACE, w: 4 * wk, dash: "11 9" });
+      // the last step: heavy only for the outer shapes (big closed shapes and long lines); interior lines stay fine
+      return pic(steps[i].filter(isOutline), s, dx, dy, { c: INK, w: 6 * wk }) + pic(steps[i].filter(e => !isOutline(e)), s, dx, dy, { c: INK, w: 3.5 * wk });
     }
     for (let j = 0; j < i; j++) if (phaseOf(j, n) === "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: MASK_PAST, w: 16 * wk });
     for (let j = 0; j < i; j++) if (phaseOf(j, n) !== "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 3 * wk });
