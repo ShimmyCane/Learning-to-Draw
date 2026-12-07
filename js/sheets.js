@@ -634,15 +634,15 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     let out = "";
     if (ph === "outline") {
       const retrace = i === n - 2;
-      if (retrace) return pic(steps[i], s, dx, dy, { c: TRACE, w: 4 * wk, dash: "11 9" });
+      if (retrace) return pic(steps[i], s, dx, dy, { c: TRACE, w: 2 * wk, dash: "8 6" });
       // the last step: heavy only for the outer shapes (big closed shapes and long lines); interior lines stay fine
-      return pic(steps[i].filter(isOutline), s, dx, dy, { c: INK, w: 6 * wk }) + pic(steps[i].filter(e => !isOutline(e)), s, dx, dy, { c: INK, w: 3.5 * wk });
+      return pic(steps[i].filter(isOutline), s, dx, dy, { c: INK, w: 3 * wk }) + pic(steps[i].filter(e => !isOutline(e)), s, dx, dy, { c: INK, w: 1.8 * wk });
     }
-    for (let j = 0; j < i; j++) if (phaseOf(j, n) === "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: MASK_PAST, w: 16 * wk });
-    for (let j = 0; j < i; j++) if (phaseOf(j, n) !== "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 3 * wk });
-    if (ph === "mask") return out + pic(stepEls(steps[i]), s, dx, dy, { c: MASK_NOW, w: 18 * wk });
-    if (ph === "shape") return out + pic(stepEls(steps[i]), s, dx, dy, { c: TRACE, w: 3.5 * wk, dash: "9 7" });
-    return out + pic(stepEls(steps[i]), s, dx, dy, { w: 4.2 * wk });
+    for (let j = 0; j < i; j++) if (phaseOf(j, n) === "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: MASK_PAST, w: 12 * wk });
+    for (let j = 0; j < i; j++) if (phaseOf(j, n) !== "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 1.6 * wk });
+    if (ph === "mask") return out + pic(stepEls(steps[i]), s, dx, dy, { c: MASK_NOW, w: 13 * wk });
+    if (ph === "shape") return out + pic(stepEls(steps[i]), s, dx, dy, { c: TRACE, w: 1.8 * wk, dash: "8 6" });
+    return out + pic(stepEls(steps[i]), s, dx, dy, { w: 2.2 * wk });
   }
   // the digital viewer: one step on its own (earlier steps in grey), and how many there are
   const stepSvg = (rc, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112"><rect x="-6" y="-6" width="112" height="112" rx="8" fill="#fff"/>${guideLayers(guideSteps(THINGS[rc.type]), i, 1, 0, 0, 0.3)}</svg>`;
