@@ -108,9 +108,48 @@
     fish: [[E(45, 50, 30, 18)], [Z([74, 50], [94, 34], [94, 66])], [Cc(28, 45, 4), P([16, 54], [22, 55])], [P([38, 33], [48, 20], [58, 34]), P([42, 67], [50, 76], [56, 67])], [A(48, 50, 8, 8, -60, 60), A(60, 50, 8, 8, -60, 60), Cc(8, 30, 3), Cc(12, 20, 4.5)]],
     rocket: [[Z([38, 80], [38, 35], [62, 35], [62, 80])], [P([38, 35], [50, 10], [62, 35])], [Cc(50, 50, 7)], [Z([38, 62], [24, 84], [38, 80]), Z([62, 62], [76, 84], [62, 80])], [P([42, 80], [45, 94], [50, 84], [55, 94], [58, 80]), Z(...starPts(14, 20, 6, 2.5)), Z(...starPts(84, 30, 5, 2))]],
     // Rockwell-inspired scenes (original simple figures, never traced): a family at dinner, a face in a mirror, two people at a counter
-    family: [[P([4, 72], [96, 72]), P([14, 72], [14, 96]), P([86, 72], [86, 96])], [E(50, 62, 20, 8), P([72, 60], [82, 50])], [...[14, 36, 64, 86].map(x => Cc(x, 30, 7))], [...[14, 36, 64, 86].map(x => A(x, 58, 11, 10, 180, 360))], [...[14, 36, 64, 86].flatMap(x => [D(x - 2.5, 28, 1.3), D(x + 2.5, 28, 1.3), A(x, 33, 3, 2, 0, 180)])]],
-    mirror: [[E(50, 44, 20, 26)], [A(50, 44, 24, 30, 190, 350)], [D(43, 42, 2.5), D(57, 42, 2.5), P([50, 46], [47, 54], [52, 54]), A(50, 62, 6, 3, 0, 180)], [P([40, 68], [38, 82]), P([60, 68], [62, 82]), A(50, 92, 34, 14, 180, 360)], [Z([6, 4], [94, 4], [94, 98], [6, 98])]],
-    counter: [[P([4, 66], [96, 66])], [Cc(30, 30, 8), Z([20, 40], [40, 40], [40, 66], [20, 66])], [Cc(72, 28, 9), P([58, 20], [86, 20]), Z([64, 20], [66, 8], [80, 8], [82, 20]), Z([60, 38], [84, 38], [84, 66], [60, 66])], [D(27, 28, 1.4), D(33, 28, 1.4), A(30, 33, 3, 2, 0, 180), D(69, 26, 1.4), D(75, 26, 1.4), A(72, 32, 3, 2, 0, 180)], [P([16, 66], [16, 92]), P([44, 66], [44, 92]), P([56, 66], [56, 92]), P([84, 66], [84, 92]), Z([86, 52], [92, 52], [91, 60], [87, 60])]]
+    family: [
+      [P([4, 70], [96, 70])],
+      [P([12, 70], [12, 94]), P([88, 70], [88, 94]), P([20, 80], [80, 80])],
+      [E(50, 66, 26, 6)],
+      [A(50, 62, 16, 11, 180, 360), P([34, 62], [66, 62])],
+      [P([66, 60], [80, 48]), Cc(82, 44, 4)],
+      [...[14, 36, 64, 86].map(x => Cc(x, 30, 7))],
+      [...[14, 36, 64, 86].flatMap(x => [P([x - 3, 37], [x - 3, 46]), P([x + 3, 37], [x + 3, 46])])],
+      [...[14, 36, 64, 86].map(x => A(x, 58, 11, 10, 180, 360))],
+      [...[14, 36, 64, 86].flatMap(x => [P([x - 11, 60], [x - 12, 70]), P([x + 11, 60], [x + 12, 70])])],
+      [...[14, 36, 64, 86].flatMap(x => [D(x - 2.5, 28, 1.3), D(x + 2.5, 28, 1.3)])],
+      [...[14, 36, 64, 86].map(x => A(x, 34, 3, 2, 0, 180))],
+      [...[14, 36, 64, 86].map(x => A(x, 25, 7.5, 7.5, 200, 340))],
+      [E(14, 67, 7, 2), E(86, 67, 7, 2)],
+      [P([50, 2], [50, 12]), A(50, 16, 9, 6, 0, 180)],
+      [P([40, 56], [46, 50]), P([48, 58], [54, 52]), P([56, 58], [62, 54])],
+      [Z([4, 6], [26, 6], [26, 22], [4, 22]), P([15, 6], [15, 22])]
+    ],
+    mirror: [
+      [E(50, 44, 20, 26)],
+      [A(50, 44, 24, 30, 190, 350)],
+      [A(30, 46, 4, 6, 90, 270), A(70, 46, 4, 6, -90, 90)],
+      [D(42, 42, 2.5), D(58, 42, 2.5), P([36, 35], [46, 34]), P([54, 34], [64, 35])],
+      [P([50, 46], [47, 54], [52, 54]), A(50, 62, 6, 3, 0, 180)],
+      [P([40, 68], [38, 82]), P([60, 68], [62, 82]), P([38, 82], [50, 88], [62, 82])],
+      [A(50, 92, 34, 14, 180, 360)],
+      [Z([6, 4], [94, 4], [94, 98], [6, 98])]
+    ],
+    counter: [
+      [P([4, 66], [96, 66])],
+      [P([18, 72], [44, 72]), P([22, 72], [20, 94]), P([40, 72], [42, 94])],
+      [P([60, 72], [86, 72]), P([64, 72], [62, 94]), P([82, 72], [84, 94])],
+      [Cc(30, 30, 8)],
+      [Z([20, 40], [40, 40], [40, 66], [20, 66]), P([20, 46], [14, 58], [18, 66]), P([40, 46], [46, 58], [42, 66])],
+      [A(30, 28, 9, 9, 190, 350)],
+      [D(27, 28, 1.4), D(33, 28, 1.4), A(30, 33, 3, 2, 0, 180)],
+      [Cc(72, 28, 9)],
+      [P([58, 20], [86, 20]), Z([64, 20], [66, 8], [80, 8], [82, 20]), D(72, 14, 1.5)],
+      [Z([60, 38], [84, 38], [84, 66], [60, 66]), P([60, 46], [54, 58], [58, 66]), P([84, 46], [90, 58], [86, 66])],
+      [D(69, 26, 1.4), D(75, 26, 1.4), A(72, 32, 3, 2, 0, 180)],
+      [Z([2, 4], [22, 4], [22, 20], [2, 20]), P([12, 4], [12, 20]), P([2, 12], [22, 12])]
+    ]
   };
   const stepEls = s => (Array.isArray(s) ? s : s.els);
   function stepsRow(name, y = 200) {
@@ -371,7 +410,30 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     return frame(rc, s);
   }
   const catG = rc => stepsPage(rc, THREE_D[rc.type]);
-  const catH = rc => stepsPage(rc, THINGS[rc.type]);
+  // one step's parts: earlier steps in grey (a replacing step drops them), the current one in ink; wk scales the strokes
+  function stepLayers(steps, i, s, dx, dy, wk = 1) {
+    const st = steps[i];
+    let out = "";
+    if (!st.replace) for (let j = 0; j < i; j++) { if (steps[j].replace) continue; out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 3 * wk }); }
+    return out + pic(stepEls(st), s, dx, dy, { w: 4.2 * wk });
+  }
+  // a guide sheet (guide: true): every step in a grid of 8, 12 or 16, no drawing box; the kids draw on their own paper
+  function guideSheet(rc, name) {
+    const steps = STEPS[name], cols = 4, rows = Math.ceil(steps.length / cols), gap = 14, top = 196, bottom = 1000;
+    const w = (730 - gap * (cols - 1)) / cols, h = (bottom - top - gap * (rows - 1)) / rows, k = Math.min(w, h) - 26;
+    let s = "";
+    steps.forEach((st, i) => {
+      const x = 60 + (i % cols) * (w + gap), y = top + Math.floor(i / cols) * (h + gap);
+      s += `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="14" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+      s += stepLayers(steps, i, k / 100, x + (w - k) / 2, y + (h - k) / 2);
+      s += badge(x + 4, y + 4, i + 1);
+    });
+    return frame(rc, s);
+  }
+  const catH = rc => (rc.guide ? guideSheet(rc, THINGS[rc.type]) : stepsPage(rc, THINGS[rc.type]));
+  // the digital viewer: one step on its own (earlier steps in grey), and how many there are
+  const stepSvg = (rc, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112"><rect x="-6" y="-6" width="112" height="112" rx="8" fill="#fff"/>${stepLayers(STEPS[THINGS[rc.type]], i, 1, 0, 0, 0.3)}</svg>`;
+  const stepCount = rc => STEPS[THINGS[rc.type]].length;
 
   // ---------- I. Patterns ----------
   const PATTERN_DEFS = `
@@ -496,5 +558,5 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
   // For the checker: the page plus every point drawn (header, title and footer text are checked separately).
   function measured(rc) { seen = []; try { const out = svg(rc); const pts = seen; return { svg: out, pts }; } finally { seen = null; } }
 
-  root.LTD = { W, H, BOX, NAME, svg, measured, codeOf, CATEGORIES, STEPS, LETTERS: L };
+  root.LTD = { W, H, BOX, NAME, svg, measured, codeOf, CATEGORIES, STEPS, LETTERS: L, stepSvg, stepCount };
 })(typeof window !== "undefined" ? window : globalThis);

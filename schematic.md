@@ -14,7 +14,7 @@ Easy-to-follow drawing worksheets the kids can do at the table: start with lines
 | Page | What it does |
 |---|---|
 | `index.html` | Home: the ten kinds as collapsible groups of cards, ⭐ sheet of the day, 🖨️ Print in bulk, 🔍 Review |
-| `sheet.html?code=LD-A1` | One sheet. ◀ ▶, 🖨️ Print this one. **How did it go?** (Younger / Older, 😴 😊 😣) and **🚩 Flag** with a reason and a note |
+| `sheet.html?code=LD-A1` | One sheet. ◀ ▶, 🖨️ Print this one. A **guide** sheet (`guide: true`, kind H6–H8 so far) shows one step at a time with ◀ ▶ (and the arrow keys) and a drawing pad below; the printed sheet is only the step grid (8, 12 or 16 steps), and the kids draw on their own paper. **How did it go?** (Younger / Older, 😴 😊 😣) and **🚩 Flag** with a reason and a note |
 | `pack.html` | Print in bulk: pick kinds and levels, one- or two-sided (long or short edge flip), mix them up. Flagged sheets are left out |
 | `review.html` | Open flags (✅ fixed / fine as is, 📋 copy the list for Claude) and a table of faces per sheet and child, with print counts |
 | `research/index.html` | What I was thinking (round 1), the ten kinds, topics tracked |
