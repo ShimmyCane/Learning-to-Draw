@@ -14,6 +14,12 @@
   .panel h3 { font: 24px var(--hand); margin: 0 0 6px; }
   .reasons { display: grid; gap: 8px; }
   .reasons .btn { justify-content: flex-start; }
+  .stepper { background: #fff; border: var(--line); border-radius: 18px; box-shadow: var(--pop); padding: 14px; }
+  .stepbox svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+  .stepnav { justify-content: center; gap: 14px; margin: 10px 0 14px; }
+  .stepnav span { min-width: 9em; text-align: center; font: 22px var(--hand); }
+  .drawpad canvas { display: block; width: 100%; height: 440px; border: var(--line); border-radius: 14px; background: #fff; touch-action: none; cursor: crosshair; }
+  .drawpad .row { justify-content: space-between; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -59,7 +65,42 @@
     let who = APP.store.get("ltd.who", "younger");
     document.title = "Learning to Draw #" + rc.code;
     document.getElementById("sub").textContent = "#" + rc.code + " · " + rc.title + (rc.retired ? " (retired)" : "");
-    document.getElementById("page").innerHTML = LTD.svg(rc);
+    const page = document.getElementById("page");
+    if (rc.guide) {
+      // a guide sheet: one step at a time, with a drawing pad (the printed sheet is still the grid)
+      page.className = "stepper";
+      page.innerHTML = `<div class="stepbox" id="stepPic"></div>
+        <div class="row stepnav"><button class="btn" id="stepPrev" type="button" aria-label="Previous step">◀</button><span id="stepNo"></span><button class="btn" id="stepNext" type="button" aria-label="Next step">▶</button></div>
+        <div class="drawpad"><canvas id="pad" aria-label="Drawing pad"></canvas><div class="row"><small>Draw here while you follow the steps.</small><button class="btn" id="clearPad" type="button">🧽 Clear</button></div></div>`;
+      let step = 0;
+      const n = LTD.stepCount(rc);
+      const showStep = () => {
+        document.getElementById("stepPic").innerHTML = LTD.stepSvg(rc, step);
+        document.getElementById("stepNo").textContent = "Step " + (step + 1) + " of " + n;
+        document.getElementById("stepPrev").disabled = step === 0;
+        document.getElementById("stepNext").disabled = step === n - 1;
+      };
+      const go = d => { step = Math.max(0, Math.min(n - 1, step + d)); showStep(); };
+      document.getElementById("stepPrev").addEventListener("click", () => go(-1));
+      document.getElementById("stepNext").addEventListener("click", () => go(1));
+      document.addEventListener("keydown", e => {
+        if (e.target.closest && e.target.closest("input, textarea")) return;
+        if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1);
+      });
+      // the drawing pad: pointer strokes, sized to its box
+      const pad = document.getElementById("pad"), g = pad.getContext("2d");
+      let w = 0, h = 0, drawing = false;
+      const sizePad = () => { const r = pad.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; w = r.width; h = r.height; pad.width = w * dpr; pad.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 4; g.strokeStyle = "#111"; };
+      const at = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      pad.addEventListener("pointerdown", e => { drawing = true; pad.setPointerCapture(e.pointerId); const [x, y] = at(e); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y); g.stroke(); });
+      pad.addEventListener("pointermove", e => { if (!drawing) return; const [x, y] = at(e); g.lineTo(x, y); g.stroke(); g.beginPath(); g.moveTo(x, y); });
+      ["pointerup", "pointercancel"].forEach(t => pad.addEventListener(t, () => { drawing = false; }));
+      document.getElementById("clearPad").addEventListener("click", () => g.clearRect(0, 0, w, h));
+      sizePad();   // sized once: a resize would clear the drawing
+      showStep();
+    } else {
+      page.innerHTML = LTD.svg(rc);
+    }
     const i = list.findIndex(r => r.code === rc.code);
     document.getElementById("prev").href = "sheet.html?code=" + list[(i - 1 + list.length) % list.length].code;
     document.getElementById("next").href = "sheet.html?code=" + list[(i + 1) % list.length].code;
