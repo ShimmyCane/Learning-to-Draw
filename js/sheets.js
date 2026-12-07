@@ -584,20 +584,59 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
   }
   // a guide sheet (guide: true): every step in a grid of 8, 12 or 16, no drawing box; the kids draw on their own paper
   function guideSheet(rc, name) {
-    const steps = STEPS[name], cols = 4, rows = Math.ceil(steps.length / cols), gap = 14, top = 196, bottom = 1000;
+    const steps = guideSteps(name), cols = 4, rows = Math.ceil(steps.length / cols), gap = 14, top = 196, bottom = 1000;
     const w = (730 - gap * (cols - 1)) / cols, h = (bottom - top - gap * (rows - 1)) / rows, k = Math.min(w, h) - 26;
     let s = "";
     steps.forEach((st, i) => {
       const x = 60 + (i % cols) * (w + gap), y = top + Math.floor(i / cols) * (h + gap);
       s += `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="14" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
-      s += stepLayers(steps, i, k / 100, x + (w - k) / 2, y + (h - k) / 2);
+      s += guideLayers(steps, i, k / 100, x + (w - k) / 2, y + (h - k) / 2);
       s += badge(x + 4, y + 4, i + 1);
     });
     return frame(rc, s);
   }
   const catH = rc => (rc.guide ? guideSheet(rc, THINGS[rc.type]) : stepsPage(rc, THINGS[rc.type]));
+  // ---------- guide sheets: each scene goes mask → shapes → details → retrace ----------
+  // mask: the whole picture blocked in as a box, then the main mass as an oval (wide grey wash)
+  // shapes: the first drawn parts as dashed construction lines, showing how they sit together
+  // details: the rest, in ink (merged in pairs where needed so the step count holds)
+  // retrace: every line drawn again, first dashed, then heavy ink
+  const phaseOf = (i, n) => (i < 2 ? "mask" : i < 4 ? "shape" : i >= n - 2 ? "outline" : "detail");
+  const MASK_NOW = "#9e9e9e", MASK_PAST = "#dcdcdc";
+  function guideSteps(name) {
+    const O = STEPS[name].map(stepEls), N = O.length;
+    const all = [].concat(...O);
+    const pts = [];
+    all.forEach(e => { if (e.t === "d") pts.push([e.x, e.y]); else elPts(e).pts.forEach(q => pts.push(q)); });
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rw = (x1 - x0) * 0.38, rh = (y1 - y0) * 0.38;
+    const out = [[Z([x0 - 2, y0 - 2], [x1 + 2, y0 - 2], [x1 + 2, y1 + 2], [x0 - 2, y1 + 2])], [E(cx, cy, rw, rh)]];
+    out.push([].concat(O[0], O[1]), [].concat(O[2], O[3]));
+    const rest = O.slice(4);
+    let merges = rest.length - (N - 6);
+    for (let k = 0; k < rest.length;) {
+      if (merges > 0 && k + 1 < rest.length) { out.push([].concat(rest[k], rest[k + 1])); k += 2; merges--; }
+      else { out.push(rest[k]); k++; }
+    }
+    out.push(all, all);
+    return out;
+  }
+  function guideLayers(steps, i, s, dx, dy, wk = 1) {
+    const n = steps.length, ph = phaseOf(i, n), all = [].concat(...steps);
+    let out = "";
+    if (ph === "outline") {
+      const retrace = i === n - 2;
+      return retrace ? pic(steps[i], s, dx, dy, { c: TRACE, w: 4 * wk, dash: "11 9" }) : pic(steps[i], s, dx, dy, { c: INK, w: 6 * wk });
+    }
+    for (let j = 0; j < i; j++) if (phaseOf(j, n) === "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: MASK_PAST, w: 16 * wk });
+    for (let j = 0; j < i; j++) if (phaseOf(j, n) !== "mask") out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 3 * wk });
+    if (ph === "mask") return out + pic(stepEls(steps[i]), s, dx, dy, { c: MASK_NOW, w: 18 * wk });
+    if (ph === "shape") return out + pic(stepEls(steps[i]), s, dx, dy, { c: TRACE, w: 3.5 * wk, dash: "9 7" });
+    return out + pic(stepEls(steps[i]), s, dx, dy, { w: 4.2 * wk });
+  }
   // the digital viewer: one step on its own (earlier steps in grey), and how many there are
-  const stepSvg = (rc, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112"><rect x="-6" y="-6" width="112" height="112" rx="8" fill="#fff"/>${stepLayers(STEPS[THINGS[rc.type]], i, 1, 0, 0, 0.3)}</svg>`;
+  const stepSvg = (rc, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112"><rect x="-6" y="-6" width="112" height="112" rx="8" fill="#fff"/>${guideLayers(guideSteps(THINGS[rc.type]), i, 1, 0, 0, 0.3)}</svg>`;
   const stepCount = rc => STEPS[THINGS[rc.type]].length;
 
   // ---------- I. Patterns ----------
