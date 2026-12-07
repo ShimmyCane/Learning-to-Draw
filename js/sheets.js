@@ -622,16 +622,16 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
   function guideLayers(steps, i, s, dx, dy, wk = 1) {
     const n = steps.length, ph = phaseOf(i, n);
     if (ph === "outline") {
-      if (i === n - 2) return pic(steps[i], s, dx, dy, { c: SHAPE_GREY, w: 1.6 * wk });
-      return pic(steps[i].filter(isOutline), s, dx, dy, { c: INK, w: 3 * wk }) + pic(steps[i].filter(e => !isOutline(e)), s, dx, dy, { c: INK, w: 1.8 * wk });
+      if (i === n - 2) return pic(steps[i], s, dx, dy, { c: SHAPE_GREY, w: 1 * wk });
+      return pic(steps[i].filter(isOutline), s, dx, dy, { c: INK, w: 4.5 * wk }) + pic(steps[i].filter(e => !isOutline(e)), s, dx, dy, { c: INK, w: 1.2 * wk });
     }
     let out = "";
-    for (let j = 0; j < i; j++) out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 1.6 * wk });
-    if (ph === "shape") return out + pic(stepEls(steps[i]), s, dx, dy, { c: SHAPE_GREY, w: 1.6 * wk });
-    return out + pic(stepEls(steps[i]), s, dx, dy, { w: 1.8 * wk });
+    for (let j = 0; j < i; j++) out += pic(stepEls(steps[j]), s, dx, dy, { c: PREV, w: 1 * wk });
+    if (ph === "shape") return out + pic(stepEls(steps[i]), s, dx, dy, { c: SHAPE_GREY, w: 1 * wk });
+    return out + pic(stepEls(steps[i]), s, dx, dy, { w: 1.2 * wk });
   }
   // the digital viewer: one step on its own (earlier steps in grey), and how many there are
-  const stepSvg = (rc, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112"><rect x="-6" y="-6" width="112" height="112" rx="8" fill="#fff"/>${guideLayers(guideSteps(THINGS[rc.type]), i, 1, 0, 0, 0.3)}</svg>`;
+  const stepSvg = (rc, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 112"><rect x="-6" y="-6" width="112" height="112" rx="8" fill="#fff"/>${guideLayers(guideSteps(THINGS[rc.type]), i, 1, 0, 0, 0.4)}</svg>`;
   const stepCount = rc => STEPS[THINGS[rc.type]].length;
 
   // ---------- I. Patterns ----------
