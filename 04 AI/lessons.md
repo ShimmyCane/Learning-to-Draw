@@ -12,3 +12,7 @@
 ## 2026-11-09 (round 1b)
 
 - **The art rule is attribution.** Every sheet now prints an `about` line (one true sentence about the source) above the footer; the checker requires it and keeps it under 100 characters so it fits on one line.
+
+## 2026-12-07 (Rockwell scenes, H6–H8)
+
+- **The checker doesn't measure text width.** Long footers (title + "inspired by …") ran off the page on two new sheets and the checker passed. Render every new sheet and look; keep the footer under about 95 characters (shorten the source name, keep the year in `about`).
