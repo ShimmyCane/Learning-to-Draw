@@ -1,5 +1,7 @@
 # Research: how art worksheets work
 
+- [`lessons-making-sheets.md`](lessons-making-sheets.md): what the first nine Gear Wars sheets taught us
+
 Read this before making a new sheet. Round 2 of the research (round 1 is `index.html` and `topics.md`).
 
 | File | What it answers |

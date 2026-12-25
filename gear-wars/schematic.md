@@ -84,3 +84,5 @@ Source of the designs: `Felix-Gear-Wars/js/art.js` (`cultHead`, `blade`, `DRAW`)
 2. `catK` in `js/sheets.js`, K1, K2, K4 in `data/catalog.js`, a `oneSided` flag honoured by `pack.html`.
 3. `node tools/check_sheets.js`, look at each page, print.
 4. After the kids try them: K3, K5–K11.
+
+Line weights: [`lineweights.md`](lineweights.md) · test page `lineweights-test.pdf`
