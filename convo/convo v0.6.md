@@ -20,3 +20,7 @@ The site was rebuilt around "see a picture, tap it, draw" (`planning/site/propos
 > I like this idea. Create 40 rough ideas with Haiku agents. Then I'll sort through them, and we can improve them later with more passes. These sheets should sit directly in the project files. · Merge
 
 The site was merged. 40 roughs are in `drafts/sketches/`, sorted on `sort.html`. They are for choosing only: improve the ones with a yes.
+
+> My pass is done. Make an A/B/C/D of each yes, with A being the idea and B, C, D riffs with significantly more changes. Let me pick again.
+
+Round 1: 18 yes, 22 no (`drafts/sketches/round1.md`). 54 riffs made by Sonnet agents in `drafts/riffs/`.
