@@ -4,6 +4,7 @@ Read this before making a new sheet. Round 2 of the research (round 1 is `index.
 
 | File | What it answers |
 |---|---|
+| [`where-they-are.md`](where-they-are.md) | **Read first:** the level of the current work, and the bar a sheet must clear |
 | [`inspiration.md`](inspiration.md) | How to use an artwork or a game without reproducing it |
 | [`worksheet-anatomy.md`](worksheet-anatomy.md) | What an art sheet is made of, and the kinds of play it can hold |
 | [`kids.md`](kids.md) | What children can draw when, and how to present a page |

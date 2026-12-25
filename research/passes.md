@@ -3,7 +3,7 @@
 | Pass | Do | Done when |
 |---|---|---|
 | 1 (now) | this research; the Gear Wars plan | the folder and `gear-wars/schematic.md` are read and marked up |
-| 2 | three proof sheets: Hat shop, Weapon rack, Build a samurai; two line weights to compare | printed, and both kids have tried them |
+| 2 | one flagship sheet, then two more (see `where-they-are.md`) | printed, and both kids have tried them |
 | 3 | keep what was fun, redo the rest; add mix, invent and cut-out sheets | a set of about eight they ask for again |
 | 4 | a second theme from the same parts; tidy the pages and print-in-bulk (one-sided) | a new set costs little to make |
 
