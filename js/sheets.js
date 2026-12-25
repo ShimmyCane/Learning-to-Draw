@@ -8,8 +8,8 @@
   const W = 850, H = 1100;
   const INK = "#111", TRACE = "#8c8c8c", GUIDE = "#c9c9c9", PREV = "#a3a3a3";
   // Line weights by role, in 1/100 inch (Gear Wars studio; see gear-wars/lineweights.md)
-  // Drafting-pen steps (0.35, 0.5, 0.7, 1.0, 1.4 mm): each about 1.4 times the last, so neighbours look different.
-  const WT = { edge: 5.6, bold: 4, part: 2.8, small: 2, fine: 1.4 };
+  // Drafting-pen steps (0.7, 0.5, 0.35, 0.25, 0.18 mm), never heavier than a pencil, so the child's own line leads.
+  const WT = { edge: 2.8, bold: 2, part: 1.4, small: 1, fine: 0.7 };
   const BOX = { x0: 50, y0: 190, x1: 800, y1: 1020 };     // drawing must stay inside this (white space all round)
   const NAME = "Learning to Draw";
 
@@ -41,9 +41,44 @@
   }
 
   // ---------- drawing ----------
+  // Real curves (Bezier) through the points, sharp only where the path turns by more than CORNER degrees.
+  // On for the Gear Wars studio (kind K); the older sheets keep their printed outlines.
+  const CORNER = 48;
+  let soft = false;
+  const softly = fn => { const was = soft; soft = true; try { return fn(); } finally { soft = was; } };
+  function curveD(pts, close) {
+    pts.forEach(p => note(p[0], p[1]));
+    const p = pts.filter((q, i) => !i || Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) > 0.05);
+    if (close && p.length > 2 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < 0.05) p.pop();
+    const n = p.length, r = v => Math.round(v * 100) / 100;
+    if (n < 3) return "M" + p.map(q => r(q[0]) + " " + r(q[1])).join(" L");
+    const seg = i => { const a = p[i % n], b = p[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y); return [x / l, y / l, l]; };
+    // the direction through point i, or null at a corner or an open end; the shorter side counts more
+    const isCorner = i => { if (!close && (i === 0 || i === n - 1)) return true; const a = seg((i - 1 + n) % n), b = seg(i); return a[0] * b[0] + a[1] * b[1] < Math.cos(deg(CORNER)); };
+    // a side much longer than a neighbour it flows into is a straight edge meeting a curve (a wall, a door post)
+    const straight = i => { const j = (i + 1) % n, l = seg(i)[2]; return (!isCorner(i) && l > 2.6 * seg((i - 1 + n) % n)[2]) || (!isCorner(j) && l > 2.6 * seg(j)[2]); };
+    const dir = i => {
+      if (isCorner(i)) return null;
+      const a = seg((i - 1 + n) % n), b = seg(i), sa = straight((i - 1 + n) % n), sb = straight(i);
+      if (sa !== sb) return sa ? a : b;
+      if (sa) return null;
+      const x = a[0] * b[2] + b[0] * a[2], y = a[1] * b[2] + b[1] * a[2], l = Math.hypot(x, y);
+      return [x / l, y / l];
+    };
+    const T = p.map((_, i) => dir(i));
+    let out = "M" + r(p[0][0]) + " " + r(p[0][1]);
+    for (let i = 0; i < (close ? n : n - 1); i++) {
+      const j = (i + 1) % n, a = p[i], b = p[j], h = seg(i)[2] / 3;
+      if ((!T[i] && !T[j]) || straight(i)) { out += " L" + r(b[0]) + " " + r(b[1]); continue; }
+      const c2 = T[j] ? [b[0] - T[j][0] * h, b[1] - T[j][1] * h] : null, c1 = T[i] ? [a[0] + T[i][0] * h, a[1] + T[i][1] * h] : null;
+      const u = c1 || [a[0] + (c2[0] - a[0]) / 2, a[1] + (c2[1] - a[1]) / 2], v = c2 || [b[0] + (c1[0] - b[0]) / 2, b[1] + (c1[1] - b[1]) / 2];
+      out += ` C${r(u[0])} ${r(u[1])} ${r(v[0])} ${r(v[1])} ${r(b[0])} ${r(b[1])}`;
+    }
+    return out + (close ? " Z" : "");
+  }
   function line(pts, o = {}) {
     const { w = 5, c = INK, dash = null, close = false, fill = "none", cap = "round", join = "round" } = o;
-    return `<path d="${d(pts, close)}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="${join}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+    return `<path d="${soft && o.soft !== false ? curveD(pts, close) : d(pts, close)}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="${join}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
   }
   const ink = (pts, o = {}) => line(pts, Object.assign({ w: 5 }, o));
   const trace = (pts, o = {}) => line(pts, Object.assign({ w: 4, c: TRACE, dash: "11 9" }, o));
@@ -974,7 +1009,7 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     const ring = (y, a = -90, b = 90, grow = 0) => { const o = []; for (let i = 0; i <= 36; i++) o.push(at(a + (b - a) * i / 36, y, grow)); return o; };
     const thin = (pts, o = {}) => line(pts, Object.assign({ w: WT.fine }, o));
     const solid = (pts, o = {}) => line(pts, Object.assign({ w: WT.part, close: true, fill: "#fff" }, o));
-    const hill = (pts) => line(pts, { w: WT.fine, c: TRACE });
+    const hill = (pts, o = {}) => line(pts, Object.assign({ w: WT.fine, c: TRACE }, o));
 
     // two suns to choose from, and clouds
     [[105, 250], [745, 250]].forEach(([x, y]) => {
@@ -987,7 +1022,7 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     // far country: two ridges and a small castle, thin and grey so it sits back
     s += hill([[50, 790], [105, 762], [160, 748], [215, 766], [300, 812], [420, 800], [560, 770], [650, 742], [720, 760], [800, 800]]);
     s += hill([[50, 862], [140, 836], [240, 858], [330, 880], [500, 862], [600, 836], [700, 852], [800, 838]]);
-    s += hill([[118, 756], [118, 724], [126, 724], [126, 732], [134, 732], [134, 724], [142, 724], [142, 740], [160, 740], [160, 712], [170, 696], [180, 712], [180, 749]]);
+    s += hill([[118, 756], [118, 724], [126, 724], [126, 732], [134, 732], [134, 724], [142, 724], [142, 740], [160, 740], [160, 712], [170, 690], [180, 712], [180, 749]], { soft: false });
     for (let x = 640; x <= 770; x += 26) s += hill([[x, 836], [x + 9, 808], [x + 18, 836]]);
 
     // where the tower will go next: faint dots to build on, or ignore
@@ -998,7 +1033,7 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     let row = 0;
     for (let y = BASE; y - 34 >= TOP; y -= 34, row++) {
       if (y < BASE) s += thin(ring(y));
-      for (let t = -80 + (row % 2) * 10; t < 84; t += 20) s += thin([at(t, y), at(t, y - 34)], { w: 1.2 });
+      for (let t = -80 + (row % 2) * 10; t < 84; t += 20) s += thin([at(t, y), at(t, y - 34)], { w: WT.fine });
     }
     s += thin(ring(TOP + 4));
     s += line([at(-90, BASE), at(-90, TOP)], { w: WT.edge }) + line([at(90, BASE), at(90, TOP)], { w: WT.edge });   // the silhouette stays on top of the stone joints
@@ -1055,7 +1090,7 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
 
     // a blank banner to design
     const b = at(66, 566);
-    s += line([b, [716, b[1] - 16]], { w: WT.part }) + dot(720, b[1] - 17, 6, INK);
+    s += line([b, [716, b[1] - 16]], { w: WT.part }) + dot(720, b[1] - 17, 4, INK);
     s += solid([[620, b[1] - 3], [706, b[1] - 14], [706, b[1] + 118], [663, b[1] + 96], [620, b[1] + 130]], { w: WT.part });
 
     // ground, grass, two small guards for scale
@@ -1079,27 +1114,27 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     const side = sg => spine.map((p, i) => { const a = spine[Math.max(0, i - 1)], c = spine[Math.min(spine.length - 1, i + 1)], len = Math.hypot(c[0] - a[0], c[1] - a[1]); return [p[0] - sg * (c[1] - a[1]) / len * wid[i], p[1] + sg * (c[0] - a[0]) / len * wid[i]]; });
     s += solid([...side(1), ...side(-1).reverse()], { w: WT.bold });
     [[620, 880], [618, 900], [636, 892], [654, 886], [650, 906], [668, 902], [672, 922]].forEach(([x, y]) => { s += thin(earc(x, y, 9, 9, 20, 160)); });
-    s += solid([[744, 854], [722, 838], [736, 806], [762, 836]], { w: WT.bold });
+    s += solid([[744, 854], [730, 850], [721, 839], [724, 822], [736, 804], [752, 815], [762, 833], [757, 847]], { w: WT.bold });
 
     // ivy climbing round the foot of the wall: its leaves turn and shrink with the curve
     const vine = []; for (let i = 0; i <= 24; i++) vine.push(at(-88 + i * 1.7 + 5 * Math.sin(i / 3), 944 - i * 5.6));
     s += thin(vine);
     for (let i = 2; i <= 24; i += 3) { const [x, y] = vine[i], sg = i % 2 ? 1 : -1, k = 0.55 + i / 70;
-      s += solid([[x, y], [x + sg * 8 * k, y - 11 * k], [x + sg * 18 * k, y - 8 * k], [x + sg * 14 * k, y + 2 * k]], { w: 1.2 }); }
+      s += solid([[x, y], [x + sg * 5 * k, y - 8 * k], [x + sg * 13 * k, y - 11 * k], [x + sg * 22 * k, y - 9 * k], [x + sg * 17 * k, y - 1 * k], [x + sg * 8 * k, y + 2 * k]], { w: WT.fine }); }
     // two birds, far off
-    s += hill([[560, 268], [573, 258], [584, 268], [595, 258], [608, 268]]) + hill([[612, 292], [621, 285], [629, 292], [637, 285], [646, 292]]);
+    s += [[584, 268, 24], [629, 292, 17]].map(([x, y, r]) => hill([[x - r, y - r * 0.1], [x - r * 0.62, y - r * 0.42], [x - r * 0.25, y - r * 0.3], [x, y], [x + r * 0.25, y - r * 0.3], [x + r * 0.62, y - r * 0.42], [x + r, y - r * 0.1]])).join("");
 
     s += `<g transform="translate(-6,54)">`;
     // how light falls on a round thing: a small worked example
     s += line(circ(84, 520, 9), { w: WT.fine, close: true }) + thin([[97, 530], [116, 546]]) + thin([[108, 547], [116, 546], [115, 537]]);
     s += line(earc(140, 556, 24, 7, 0, 360), { w: WT.fine, close: true }) + thin([[116, 556], [116, 640]]) + thin([[164, 556], [164, 640]]) + thin(earc(140, 640, 24, 7, 0, 180));
-    for (let i = 0; i < 9; i++) s += thin([[150, 568 + i * 9], [163, 562 + i * 9]], { w: 1.2 });
-    for (let i = 0; i < 4; i++) s += thin([[155, 570 + i * 18], [163, 578 + i * 18]], { w: 1.2 });
+    for (let i = 0; i < 9; i++) s += thin([[150, 568 + i * 9], [163, 562 + i * 9]], { w: WT.fine });
+    for (let i = 0; i < 4; i++) s += thin([[155, 570 + i * 18], [163, 578 + i * 18]], { w: WT.fine });
     s += "</g>";
     return frame(rc, s);
   }
 
-  const CATS = { A: catA, B: catB, C: catC, D: catD, E: catE, F: catF, G: catG, H: catH, I: catI, J: catJ, K: catK };
+  const CATS = { A: catA, B: catB, C: catC, D: catD, E: catE, F: catF, G: catG, H: catH, I: catI, J: catJ, K: rc => softly(() => catK(rc)) };
   const CATEGORIES = {
     A: { name: "Lines", icon: "〰️", about: "Straight, zigzag, wavy, loops and spirals: the hand learns to steer." },
     B: { name: "Shapes", icon: "🔺", about: "Circles, squares, triangles and friends, from tracing to on your own." },
@@ -1141,7 +1176,7 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
   }
   const kit = { W, H, BOX, WT, INK, TRACE, GUIDE, PREV, line, solid, ink, trace, dot, dotted, text, rect, circ, earc, starPts, heartPts, smooth, ribbon, gearPts, sample, move, deg, icon, turnBox };
   // A draft sheet: fn(kit) returns the body. Also returns every point drawn, for the margin check.
-  function draft(rc, fn) { seen = []; try { const out = frame(rc, fn(kit)); return { svg: out, pts: seen }; } finally { seen = null; } }
+  function draft(rc, fn) { seen = []; try { const out = frame(rc, rc.cat === "K" ? softly(() => fn(kit)) : fn(kit)); return { svg: out, pts: seen }; } finally { seen = null; } }
 
   root.LTD = { W, H, BOX, NAME, svg, measured, codeOf, CATEGORIES, STEPS, LETTERS: L, stepSvg, stepCount, kit, draft };
 })(typeof window !== "undefined" ? window : globalThis);

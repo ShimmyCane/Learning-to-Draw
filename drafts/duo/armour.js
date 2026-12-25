@@ -40,10 +40,10 @@ module.exports = {
       let o = "";
       o += solid(m([[262,548],[286,512],[303,545]]).concat(m([[262,548]])), { w: WT.part });   // triangle jewel
       o += solid(m([[318,500],[346,496],[350,524],[322,528],[318,500]]), { w: WT.part });      // square jewel
-      const c = m([[384,507]])[0]; o += solid(circ(c[0], c[1], 16), { w: WT.part }) + dot(c[0], c[1], 5, INK);
+      const c = m([[384,507]])[0]; o += solid(circ(c[0], c[1], 16), { w: WT.part }) + dot(c[0], c[1], 3, INK);
       const sp = []; for (let i = 0; i <= 40; i++) { const a = i * 0.3, r = 34 * (1 - i / 46); sp.push([305 - r * Math.cos(a), 655 - r * Math.sin(a)]); }
       o += line(m(sp), { w: WT.part });                                                         // cheek scroll
-      [[354,640],[354,668],[354,696],[376,654],[376,682],[397,668]].forEach(p => { const q = m([p])[0]; o += dot(q[0], q[1], 6, INK); }); // breathing holes
+      [[354,640],[354,668],[354,696],[376,654],[376,682],[397,668]].forEach(p => { const q = m([p])[0]; o += dot(q[0], q[1], 4, INK); }); // breathing holes
       return o;
     }
     function shoulder(m) {           // the finished example: three plates and one-way shapes
@@ -55,7 +55,7 @@ module.exports = {
       const sp = []; for (let i = 0; i <= 36; i++) { const a = i * 0.3, r = 30 * (1 - i / 42); sp.push([165 + r * Math.cos(a), 808 - r * Math.sin(a)]); }
       o += line(m(sp), { w: WT.part });
       o += solid(m([[220,775],[282,812],[232,815],[240,800],[220,775]]), { w: WT.part });       // pointed flag
-      [[118,880],[150,875],[182,874],[105,940],[137,934]].forEach(p => { const q = m([p])[0]; o += dot(q[0], q[1], 5, INK); });
+      [[118,880],[150,875],[182,874],[105,940],[137,934]].forEach(p => { const q = m([p])[0]; o += dot(q[0], q[1], 2.8, INK); });
       return o;
     }
 
@@ -64,7 +64,7 @@ module.exports = {
     s += solid([[330,715],[425,750],[520,715],[520,740],[425,778],[330,740]], { w: WT.small });
     s += solid(evenGear(cx, 858, 66, 14), { w: WT.part }) + solid(circ(cx, 858, 44), { w: WT.fine }) + line(heartPts(cx, 858, 28), { w: WT.part, close: true });
     s += line([[310,948],[540,948]], { w: WT.fine }) + line([[308,975],[542,975]], { w: WT.fine });
-    s += both(m => [330,358,386].map(x => { const q = m([[x,961]])[0]; return dot(q[0], q[1], 5, INK); }).join(""));
+    s += both(m => [330,358,386].map(x => { const q = m([[x,961]])[0]; return dot(q[0], q[1], 2.8, INK); }).join(""));
     s += solid([[398,937],[452,937],[452,987],[398,987]], { w: WT.part });
 
     s += shoulder(p => p) + shoulder(M);                          // 1: see it
@@ -74,7 +74,7 @@ module.exports = {
     const dome = earc(cx, 540, 185, 170, 180, 360);
     s += solid(dome.concat([[610,625],[590,700],[500,722],[cx,740],[350,722],[260,700],[240,625]]), { w: WT.edge });
     s += line(earc(cx, 540, 162, 147, 196, 344), { w: WT.fine });
-    s += both(m => [[283,452],[320,416],[368,394]].map(p => { const q = m([p])[0]; return dot(q[0], q[1], 4.5, INK); }).join(""));
+    s += both(m => [[283,452],[320,416],[368,394]].map(p => { const q = m([p])[0]; return dot(q[0], q[1], 2.5, INK); }).join(""));
     const band = [[241,530],[300,492],[360,476],[cx,470],[490,476],[550,492],[609,530],[608,575],[550,540],[490,524],[cx,518],[360,524],[300,540],[242,575]];
     s += solid(band.concat([band[0]]), { w: WT.part });
     s += both(m => solid(m([[278,575],[340,558],[402,562],[402,598],[340,604],[290,595],[278,575]]), { w: WT.part })
@@ -101,7 +101,7 @@ module.exports = {
     s += text(715, 650, "2", { size: 56, anchor: "middle", font: "gear", weight: 700 });
     s += text(190, 255, "3", { size: 56, anchor: "middle", font: "gear", weight: 700 });
     // pencils beside 2 and 3
-    const pencil = (x, y) => solid([[x,y],[x+8,y-22],[x+48,y-62],[x+66,y-44],[x+26,y-4],[x,y]], { w: WT.part }) + line([[x+8,y-22],[x+26,y-4]], { w: WT.fine });
+    const pencil = (x, y) => solid([[x,y],[x+8,y-22],[x+48,y-62],[x+66,y-44],[x+26,y-4],[x,y]], { w: WT.part, soft: false }) + line([[x+8,y-22],[x+26,y-4]], { w: WT.fine });
     s += pencil(728, 700) + pencil(216, 262);
     return s;
   }

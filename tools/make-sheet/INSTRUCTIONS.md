@@ -20,13 +20,15 @@ module.exports = {
   draw(k) { let s = ""; return s; }
 };
 ```
+**Curves are real curves.** Every line bends smoothly through its points and stays sharp only where it turns by more than 48°. So give a round thing enough points to bend (a feather side needs 4 or 5, a tip is one point), never one lone corner where a curve belongs. For a deliberate straight-edged shape with shallow corners pass `soft: false`.
+
 Kit `k` (functions return an SVG string unless they say points; a point is [x, y]):
 `k.line(pts,{w,c,dash,close,fill})` · `k.solid(pts,{w})` white fill, hides what is behind · `k.trace(pts)` · `k.dot(x,y,r,colour)` · `k.dotted(pts,gap,r)` · `k.text(x,y,"1",{size,anchor:"middle",font:"gear",weight:700})`
 points: `k.circ(cx,cy,r)` · `k.earc(cx,cy,rx,ry,from,to)` · `k.starPts(cx,cy,R,r)` · `k.heartPts(cx,cy,R)` · `k.gearPts(x,y,r,teeth)` · `k.smooth(pts)` · `k.ribbon(pts,halfWidths)` · colours `k.INK k.PREV k.GUIDE`
 
 Page 850 × 1100. Draw only inside x 50–800, y 190–1020; fill it. No solid black areas.
 
-**Line weights** (`k.WT`, always pass `{ w: … }`): `edge` outline of the one main thing · `bold` big things in front, arrows to read · `part` pieces of it · `small` little figures, straps · `fine` texture, and far things in `k.PREV`. Never use another number. Squint: the main shape stays, the texture goes. Why: `gear-wars/lineweights.md`.
+**Line weights** (`k.WT`, always pass `{ w: … }`): `edge` outline of the one main thing · `bold` big things in front, arrows to read · `part` pieces of it · `small` little figures, straps · `fine` texture, and far things in `k.PREV`. Never use another number. They are light on purpose: the child draws and traces over them, so keep dots small and add no solid black. Squint: the main shape stays, the texture goes. Why: `gear-wars/lineweights.md`.
 
 Draw and look: `node tools/draft.js <file> <png>`, then open the png with the Read tool.
 

@@ -22,7 +22,7 @@ if (words > 12) problems.push(words - 4 + " pieces of text on the page: the chil
 if (/NaN|undefined/.test(out.svg)) problems.push("the SVG contains NaN or undefined");
 (async () => {
   const { chromium } = require("playwright");
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 850, height: 1100 } });
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 850, height: 1100 }, deviceScaleFactor: 2 });
   await p.setContent('<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"><body style="margin:0">' + out.svg.replace('width="8.5in" height="11in"', 'width="850" height="1100"'));
   await p.waitForTimeout(600); await p.screenshot({ path: png }); await b.close();
   console.log(problems.length ? "❌ " + problems.join("\n❌ ") : "✅ checks pass");

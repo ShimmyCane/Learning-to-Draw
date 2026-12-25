@@ -1,0 +1,144 @@
+// The Long Hall (LD-K10, type 10). Notes 4 to 8: the knights, the right side, the footprints, the numbers and the floor stars.
+// Rule: every line going away runs to one point, the keyhole in the far door (425, 480).
+// Layout: at(X,Y,Z): X -1 left wall, +1 right wall; Y 530 floor, -285 ceiling; Z 0 near, 3 far wall.
+// knight(k, foot, f, mode): local units, height 385, y up from the feet; screen = foot + (dx, -dy) * f
+// mode: "near" (part outline, feather plume), "mid" (small, horns), "far" (small, crescent), "dash" (dashed silhouette, no crest)
+function knight(k, foot, f, mode) {
+  const { WT } = k;
+  const M = pts => pts.map(([x, y]) => [foot[0] + x * f, foot[1] - y * f]);
+  const dash = mode === "dash";
+  const OW = mode === "near" ? WT.part : WT.small;
+  const IW = WT.fine;
+  const outline = (pts) => dash ? k.line(M(pts), { w: WT.small, c: k.TRACE, dash: "7 7", close: true }) : k.solid(M(pts), { w: OW });
+  const detail = pts => dash ? "" : k.line(M(pts), { w: IW });
+  const circL = (cx, cy, r) => outline(k.circ(cx, cy, r));
+  const mirror = pts => pts.map(([x, y]) => [-x, y]);
+  const both = pts => outline(pts) + outline(mirror(pts));
+  let s = "";
+  if (!dash) {
+    if (mode === "near") {                                   // tall feather plume
+      s += outline([[-7, 348], [-16, 362], [-15, 378], [-6, 388], [4, 386], [14, 376], [13, 362], [7, 348]]);
+      if (!dash) s += detail([[-2, 352], [-6, 376]]) + detail([[4, 352], [8, 374]]);
+    } else if (mode === "mid") {                             // a pair of horns
+      s += outline(k.ribbon([[-8, 344], [-22, 362], [-34, 380]], [5, 4, 1.5])) + outline(k.ribbon([[8, 344], [22, 362], [34, 380]], [5, 4, 1.5]));
+    } else {                                                 // crescent moon
+      const pts = []; for (let a = 100; a <= 260; a += 10) pts.push([16 * Math.cos(a * Math.PI / 180), 368 + 16 * Math.sin(a * Math.PI / 180)]);
+      for (let a = 245; a >= 115; a -= 10) pts.push([9 + 14 * Math.cos(a * Math.PI / 180), 368 + 14 * Math.sin(a * Math.PI / 180)]);
+      s += outline(pts);
+    }
+  }
+  // boots, toes turned slightly out; leg plates to 150, knee caps at 95
+  s += outline([[-46, 8], [-40, 0], [-4, 0], [-4, 40], [-32, 40], [-36, 24]]) + outline([[46, 8], [40, 0], [4, 0], [4, 40], [32, 40], [36, 24]]);
+  s += both([[-38, 40], [-6, 40], [-8, 150], [-34, 150]]);
+  s += circL(-21, 95, 15) + circL(21, 95, 15);
+  // skirt: three overlapping plates 150 to 200, flaring to 84 wide; each lower plate overlaps the one above
+  s += both([[-30, 150], [30, 150], [33, 172], [-33, 172]]);
+  s += both([[-33, 166], [33, 166], [38, 188], [-38, 188]]);
+  s += both([[-38, 182], [38, 182], [42, 200], [-42, 200]]);
+  if (!dash) for (const x of [-16, 0, 16]) s += detail([[x * 0.8, 152], [x * 1.1, 198]]);
+  // breastplate 200 to 290, waist 56, shoulders 90, with a gear on the chest
+  s += outline([[-28, 200], [28, 200], [36, 236], [44, 268], [45, 290], [-45, 290], [-44, 268], [-36, 236]]);
+  s += detail([[-24, 214], [-30, 240]]) + detail([[24, 214], [30, 240]]) + detail([[0, 204], [0, 290]]);
+  const g = M([[0, 246]])[0];
+  if (!dash) s += k.line(k.gearPts(g[0], g[1], 14 * f, 8), { w: IW, close: true, fill: "#fff" });
+  // round shoulder caps with a rim line
+  s += circL(-46, 276, 17) + circL(46, 276, 17);
+  if (!dash) s += k.line(M(k.circ(-46, 276, 11)), { w: IW, close: true }) + k.line(M(k.circ(46, 276, 11)), { w: IW, close: true });
+  // arms hang to the gauntlets, which meet at the front on the hilt at 210
+  s += outline(k.ribbon([[-42, 262], [-50, 236], [-36, 216], [-10, 210]], [12, 10, 9, 8])) + outline(k.ribbon([[42, 262], [50, 236], [36, 216], [10, 210]], [12, 10, 9, 8]));
+  s += circL(-10, 210, 7) + circL(10, 210, 7);
+  // helmet 290 to 350: rounded top, pointed chin, eye slit, breathing holes; neck ring below
+  s += outline([[-26, 288], [-14, 282], [0, 280], [14, 282], [26, 288]]);
+  s += outline([[-34, 300], [-34, 322], [-26, 342], [-10, 352], [10, 352], [26, 342], [34, 322], [34, 300], [16, 298], [0, 284], [-16, 298]]);
+  if (!dash) {
+    s += k.line(M([[-26, 322], [26, 322]]), { w: IW }) + k.line(M([[-26, 326], [-6, 326]]), { w: IW, close: false });
+    for (const x of [-14, -6, 2, 10]) s += detail([[x, 304], [x, 310]]);
+  }
+  // sword: hilt at 210, long blade point resting on the floor between the boots
+  s += outline([[-16, 212], [16, 212], [16, 208], [-16, 208]]);
+  s += outline([[-4, 208], [4, 208], [3, 210], [-3, 210]]);
+  s += outline([[-6, 208], [6, 208], [3, 80], [0, 0], [-3, 80]]);
+  return s;
+}
+module.exports = {
+  rc: { cat: "K", type: 10, level: 2, title: "The Long Hall", how: "", inspired: "Felix Gear Wars" },
+  draw(k) {
+    const at = (X, Y, Z) => { const t = 1 / (1 + Z); return [425 + 370 * X * t, 480 + Y * t]; };
+    const { WT } = k;
+    let s = "";
+    // far wall with the arched double door (Z = 3), its keyhole on (425, 480)
+    s += k.solid([at(-1, 530, 3), at(-1, -285, 3), at(1, -285, 3), at(1, 530, 3)], { w: WT.bold });
+    const DX = 0.45, DT = -60, DR = 168;
+    const arch = []; for (let i = 0; i <= 24; i++) { const a = Math.PI * (1 - i / 24); arch.push(at(DX * Math.cos(a), DT - DR * Math.sin(a), 3)); }
+    s += k.solid([at(-DX, 530, 3), ...arch, at(DX, 530, 3)], { w: WT.bold });
+    s += k.line([at(0, 530, 3), at(0, DT - DR, 3)], { w: WT.fine });
+    for (const X of [-0.3, -0.15, 0.15, 0.3]) s += k.line([at(X, 530, 3), at(X, DT, 3)], { w: WT.fine });
+    for (const sg of [-1, 1]) {
+      for (const Y of [220, -20]) s += k.line([at(sg * DX, Y + 20, 3), at(sg * 0.3, Y + 20, 3), at(sg * 0.3, Y - 20, 3), at(sg * DX, Y - 20, 3)], { w: WT.fine });
+      const r = at(sg * 0.2, 120, 3);
+      s += k.line(k.circ(r[0], r[1], 6 / 4 * 1.6), { w: WT.fine, close: true, fill: "#fff" });
+    }
+    s += k.line(k.heartPts(425, 480, 9), { w: WT.small, close: true, fill: "#fff" });
+    // floor tiles
+    for (const X of [-1, -0.6, -0.2, 0.2, 0.6, 1]) s += k.line([at(X, 530, 0), at(X, 530, 3)], { w: WT.fine, c: k.PREV });
+    for (const Z of [0, 0.25, 0.55, 0.95, 1.5, 2.2, 3]) s += k.line([at(-1, 530, Z), at(1, 530, Z)], { w: WT.fine, c: k.PREV });
+    // a small four-point star, flat on the floor, in every other tile of the left half
+    const Xs = [-1, -0.6, -0.2], Zs = [0, 0.25, 0.55, 0.95, 1.5, 2.2, 3];
+    for (let i = 0; i < Xs.length - 1; i++) for (let j = 0; j < Zs.length - 1; j++) {
+      if ((i + j) % 2) continue;
+      const cx = (Xs[i] + Xs[i + 1]) / 2, cz = (Zs[j] + Zs[j + 1]) / 2, sc = 0.07;
+      const pts = k.starPts(0, 0, 1, 0.4, 4).map(([x, y]) => at(cx + sc * x, 530, cz + sc * y));
+      s += k.line(pts, { w: WT.fine, c: k.PREV, close: true });
+    }
+    // footprints: the creature came out of the door toward us. Long pad, three fat toes with a claw line each, toes toward the viewer.
+    const print = (X, Z) => {
+      const pad = []; for (let i = 0; i < 24; i++) { const a = 2 * Math.PI * i / 24; pad.push(at(X + 0.05 * Math.cos(a), 530, Z + 0.1 * Math.sin(a))); }
+      let o = k.solid(pad, { w: WT.part });
+      for (const tx of [-0.06, 0, 0.06]) {
+        const tr = []; for (let i = 0; i < 16; i++) { const a = 2 * Math.PI * i / 16; tr.push(at(X + tx + 0.03 * Math.cos(a), 530, Z - 0.13 + 0.028 * Math.sin(a))); }
+        o += k.solid(tr, { w: WT.small });
+        o += k.line([at(X + tx, 530, Z - 0.155), at(X + tx, 530, Z - 0.19)], { w: WT.small });
+      }
+      return o;
+    };
+    const walk = [2.4, 2.1, 1.8, 1.55, 1.35, 1.15, 0.95, 0.78, 0.62, 0.5];
+    walk.forEach((Z, i) => { s += print(i % 2 ? 0.1 : -0.1, Z); });
+    s += print(-0.16, 0.22) + print(0.16, 0.22);
+    // the columns and the beams, far to near, with the three knights on the left and the child's marks on the right
+    const beam = Z => k.solid([at(-1, -285, Z), at(1, -285, Z), at(1, -235, Z), at(-1, -235, Z)], { w: WT.part }) +
+      k.solid([at(-1, -235, Z), at(1, -235, Z), at(1, -235, Z + 0.12), at(-1, -235, Z + 0.12)], { w: WT.fine });
+    const column = (sg, z0, w) => {
+      const cx0 = sg * 1, cx1 = sg * 0.86, z1 = z0 + 0.1 * (1 + z0);
+      let o = "";
+      o += k.solid([at(cx0, 530, z0), at(cx1, 530, z0), at(cx1, -285, z0), at(cx0, -285, z0)], { w });
+      o += k.solid([at(cx1, 530, z0), at(cx1, 530, z1), at(cx1, -285, z1), at(cx1, -285, z0)], { w: WT.part });
+      for (const Y of [300, 80, -100, -200]) o += k.line([at(cx0, Y, z0), at(cx1, Y, z0)], { w: WT.fine });
+      o += k.solid([at(cx0, 530, z0), at(cx0, 470, z0), at(cx1, 470, z0), at(cx1, 530, z0)], { w: WT.part });
+      o += k.solid([at(cx0, -240, z0), at(cx1, -240, z0), at(cx1, -285, z0), at(cx0, -285, z0)], { w: WT.part });
+      return o;
+    };
+    const kn = (X, Z, mode) => { const foot = at(X, 530, Z); return knight(k, foot, 1 / (1 + Z), mode); };
+    const markRight = Z => {                               // the child's marks: a grey dot at head height, two grey footmarks
+      const h = at(0.7, 145, Z), o = [];
+      o.push(k.dot(h[0], h[1], 4));
+      for (const dx of [-0.05, 0.05]) { const p = at(0.7 + dx, 530, Z); o.push(k.line(k.circ(p[0], p[1], 3 / (1 + Z)), { w: WT.small, c: k.TRACE, close: true })); }
+      return o.join("");
+    };
+    // far to near: the knight at 1.3 (far), 0.75 (middle), 0.3 (nearest) on the left
+    s += beam(1.7) + column(-1, 1.7, WT.part) + column(1, 1.7, WT.part);
+    s += kn(-0.7, 1.3, "far") + markRight(1.3);
+    s += beam(1.0) + column(-1, 1.0, WT.part) + column(1, 1.0, WT.part);
+    s += kn(-0.7, 0.75, "mid") + markRight(0.75);
+    s += beam(0.5) + column(-1, 0.5, WT.part) + column(1, 0.5, WT.part);
+    s += kn(-0.7, 0.3, "near");
+    s += beam(0.1) + column(-1, 0.1, WT.bold) + column(1, 0.1, WT.bold);
+    s += kn(0.7, 0.3, "dash");
+    // dashed lines along the heads and along the feet, from the left row's X on the right, to the far wall
+    s += k.line([at(0.7, 145, 0.3), at(0.7, 145, 3)], { w: WT.fine, c: k.TRACE, dash: "9 9" });
+    s += k.line([at(0.7, 530, 0.3), at(0.7, 530, 3)], { w: WT.fine, c: k.TRACE, dash: "9 9" });
+    // numbers
+    const num = (x, y, n) => k.line(k.circ(x, y, 22), { w: WT.small, close: true, fill: "#fff" }) + k.text(x, y + 10, String(n), { size: 30, anchor: "middle", font: "gear", weight: 700 });
+    s += num(112, 262, 1) + num(738, 262, 2) + num(300, 960, 3);
+    return s;
+  }
+};

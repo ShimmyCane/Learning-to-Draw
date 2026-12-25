@@ -32,7 +32,7 @@ module.exports = {
     // ---- ARROWS: two chasing arcs. dir 1 = clockwise, -1 = anticlockwise, 0 = blank (child adds the points) ----
     const turn = (x, y, R, dir) => [200, 20].map(a => {
       const a0 = a, a1 = a + 130;
-      if (!dir) return line(earc(x, y, R, R, a0, a1, 14), { w: 5.6, dash: "0.1 10" });
+      if (!dir) return line(earc(x, y, R, R, a0, a1, 14), { w: 3.2, dash: "0.1 9" });
       const end = dir > 0 ? a1 : a0, tip = P(x, y, R, end + dir * (850 / R > 40 ? 40 : 850 / R));
       return line(earc(x, y, R, R, a0, a1, 14), { w: WT.bold }) + solid([P(x, y, R - 8, end), tip, P(x, y, R + 8, end)], { w: WT.part, fill: INK });
     }).join("");
@@ -52,14 +52,14 @@ module.exports = {
     // ---- sky ----
     s += line(circ(740, 236, 20), { w: WT.part, close: true });
     for (let a = 0; a < 360; a += 45) s += line([P(740, 236, 28, a), P(740, 236, 39, a)], { w: WT.small });
-    s += line([[330, 250], [340, 242], [350, 250]], { w: WT.small }) + line([[366, 270], [373, 264], [380, 270]], { w: WT.small });
+    s += line([[326, 247], [332, 241], [338, 244], [341, 250], [344, 244], [350, 241], [356, 247]], { w: WT.small }) + line([[363, 268], [367, 264], [371, 266], [373, 270], [375, 266], [379, 264], [383, 268]], { w: WT.small });
 
     // ---- one big gatehouse wall ----
     s += solid([[55, 320], [795, 320], [795, 960], [55, 960]], { w: WT.edge });
     for (let x = 55; x < 768; x += 50.7) s += solid([[x, 320], [x + 30, 320], [x + 30, 294], [x, 294]], { w: WT.part });
     for (let y = 346, row = 0; y < 950; y += 26, row++) {
-      s += line([[58, y], [792, y]], { w: 1.4, c: GUIDE });
-      for (let x = 75 + (row % 2) * 20; x < 785; x += 40) s += line([[x, y - 26], [x, y]], { w: 1.4, c: GUIDE });
+      s += line([[58, y], [792, y]], { w: WT.fine, c: PREV });
+      for (let x = 75 + (row % 2) * 20; x < 785; x += 40) s += line([[x, y - 26], [x, y]], { w: WT.fine, c: PREV });
     }
     s += line([[170, 294], [170, 220]], { w: WT.part }) + solid([[170, 220], [210, 233], [170, 246]], { w: WT.part });
     s += line([[630, 294], [630, 220]], { w: WT.part }) + solid([[630, 220], [670, 233], [630, 246]], { w: WT.part });
@@ -76,14 +76,14 @@ module.exports = {
     const E = M[4];
     // chain: leaves the RIGHT side of the last drum, so turning anticlockwise winds it up
     const cx = Math.round(E.x + 14);
-    for (let y = 520, i = 0; y < 770; y += 14, i++) s += i % 2 ? line([[cx, y - 3], [cx, y + 17]], { w: WT.part }) : solid(earc(cx, y + 7, 6, 10, 0, 360, 10), { w: WT.small });
+    for (let y = 520, i = 0; y < 770; y += 14, i++) s += i % 2 ? line([[cx, y - 3], [cx, y + 17]], { w: WT.part }) : solid(earc(cx, y + 7, 6, 10, -90, 270, 24), { w: WT.small });
     s += line([[350, 466], [320, 546]], { w: WT.edge });
     M.forEach((g, i) => { s += gear(g.x, g.y, g.n, g.ph) + turn(g.x, g.y, 25, i === 0 || i === 4 ? -1 : 0); });
     s += solid(circ(E.x, E.y, 14), { w: WT.part }) + dot(E.x, E.y, 4, INK);
 
     s += person(292, 603, false) + line([[299, 571], [320, 547]], { w: WT.part }) + solid(circ(320, 546, 8), { w: WT.part });
     // pencil on the first blank: "draw the points here"
-    s += solid([[456, 524], [471, 531], [502, 578], [489, 587], [458, 540]], { w: WT.part }) + line([[458, 540], [471, 531]], { w: WT.small }) + solid([[456, 524], [462, 527], [457, 531]], { w: WT.fine, fill: INK });
+    s += solid([[456, 524], [471, 531], [502, 578], [489, 587], [458, 540]], { w: WT.part, soft: false }) + line([[458, 540], [471, 531]], { w: WT.small }) + solid([[456, 524], [462, 527], [457, 531]], { w: WT.fine, fill: INK });
 
     // ---- the gate under the chain, lifted a little, with a gap below ----
     s += solid([[cx - 66, 960], [cx - 66, 815], ...earc(cx, 815, 66, 66, 180, 360, 20), [cx + 66, 960]], { w: WT.bold });
@@ -101,7 +101,7 @@ module.exports = {
     for (let i = 0; i < 10; i++) [[-0.31, 33], [-0.15, 46], [0.15, 46], [0.31, 33]].forEach(([f, r]) => ghost.push(P(G[1].x, G[1].y, r, G[1].ph + (i + f) * 36)));
     s += line(ghost, { w: WT.part, dash: "6 6", close: true }) + turn(G[1].x, G[1].y, 22, 0) + dot(G[1].x, G[1].y, 4, INK);
     // pencil above the dotted gear
-    s += solid([[232, 778], [236, 763], [262, 730], [275, 740], [247, 773]], { w: WT.part }) + line([[236, 763], [247, 773]], { w: WT.small });
+    s += solid([[232, 778], [236, 763], [262, 730], [275, 740], [247, 773]], { w: WT.part, soft: false }) + line([[236, 763], [247, 773]], { w: WT.small });
     // bell hung on the far gear: the prize
     s += line([[460, 870], [460, 886]], { w: WT.part }) + solid([[440, 920], [446, 896], [453, 886], [467, 886], [474, 896], [480, 920]], { w: WT.part }) + dot(460, 925, 5, INK);
 

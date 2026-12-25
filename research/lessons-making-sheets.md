@@ -9,6 +9,8 @@ Nine sheets, 2026-12-25: The Tower by hand, then eight by agents. **No child has
 - **Solve it yourself, point by point.** Faults found this way: answers already printed, a step with no solution, arrows that looked alike both ways, a gear that was not a true mirror.
 - **Few words does not mean few things.** Asked for fewer words, the maker also drew less. Ask for richness separately.
 - **Line weight by job** (`gear-wars/lineweights.md`). Agents choose a weight per object and drift heavy; give them the five steps.
+- **Keep it light.** The page is an invitation to draw over, so nothing printed is heavier than a pencil line. Heavy lines feel permanent (Jimmy).
+- **Curves are curves.** Shapes built from a few straight pieces look like cut paper: feathers, spirals, hills, a round cat with fourteen sides. The kit now bends every line (Jimmy).
 - **A new font changes widths.** Look again at every sheet that uses it.
 
 ## What each part of the team is good for

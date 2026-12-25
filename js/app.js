@@ -198,7 +198,7 @@
     });
   }
   function lazyThumb(img, key, makeSvg, width = 420) {
-    const go = () => { if (jpg.has(key)) { img.src = jpg.get(key); return; } try { toJpeg(makeSvg(), width).then(u => { jpg.set(key, u); img.src = u; }).catch(e => logError("picture " + key + ": " + e.message)); } catch (e) { logError("picture " + key + ": " + e.message); } };
+    const go = () => { if (jpg.has(key)) { img.src = jpg.get(key); return; } try { toJpeg(makeSvg(), width * Math.min(2, Math.ceil(root.devicePixelRatio || 1))).then(u => { jpg.set(key, u); img.src = u; }).catch(e => logError("picture " + key + ": " + e.message)); } catch (e) { logError("picture " + key + ": " + e.message); } };
     if (!("IntersectionObserver" in root)) { go(); return; }
     if (!io) io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); en.target._go(); } }), { rootMargin: "300px" });
     img._go = go; io.observe(img);
