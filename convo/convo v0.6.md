@@ -24,3 +24,7 @@ The site was merged. 40 roughs are in `drafts/sketches/`, sorted on `sort.html`.
 > My pass is done. Make an A/B/C/D of each yes, with A being the idea and B, C, D riffs with significantly more changes. Let me pick again.
 
 Round 1: 18 yes, 22 no (`drafts/sketches/round1.md`). 54 riffs made by Sonnet agents in `drafts/riffs/`.
+
+> I've made my choices, but this round could have been much better with 4x the effort. Do it again with the favourited sheets. Look critically. Develop the A–D and get them 80% there. Then let me review. Merge.
+
+42 picks developed in `drafts/finished/`, each with a second review pass. Review on `finished.html`.

@@ -38,7 +38,7 @@
     const now = new Date().toISOString();
     let list = reviews();
     // one rating of each sort per sheet and child: a new one replaces the old one. Notes and prints always add a row.
-    const old = kind === "printed" || code === NOTE ? null : list.find(r => r.code === code && r.kind === kind && (kind === "flag" ? r.status === "open" : r.who === who && (r.reason || "") === reason));
+    const old = kind === "printed" || code === NOTE || (kind === "flag" && code.startsWith("FINAL-")) ? null : list.find(r => r.code === code && r.kind === kind && (kind === "flag" ? r.status === "open" : r.who === who && (r.reason || "") === reason));
     const row = { code, kind, reason, who, score, note, status: kind === "flag" ? "open" : "done", resolution: "", created_at: old ? old.created_at : now, updated_at: now, resolved_at: null, synced: false };
     if (old) list = list.filter(r => r !== old);
     list.push(row); store.set(KEY, list); syncSoon();

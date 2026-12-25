@@ -49,3 +49,8 @@ More on the making: [`research/lessons-making-sheets.md`](../../research/lessons
 - What do the kids do first, where do they stop, and what do they show to someone?
 - Do the light lines print well on the home printer?
 - Do they understand 1, 2, 3 without words?
+
+## Rounds of choosing (2026-12-25)
+- Rough sketches are enough to choose an idea, and no more. Jimmy: the riff round "could have been much better" with about four times the effort per sheet.
+- What made the difference for the picks: one maker per three sheets with a brief that names the faults to avoid and asks for at least five renders, then a second agent who looks before reading the code and redraws the three worst things.
+- Check that every picture opens as an image, not only that it draws: one stray closing tag left a sheet blank.

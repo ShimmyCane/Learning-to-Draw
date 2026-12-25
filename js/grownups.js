@@ -11,6 +11,8 @@
     const yes = picks(), left = LTD_SKETCHES.filter(s => !s.options.every(o => answer(o.code))).length;
     $("sketches").innerHTML = LTD_SKETCHES.length ? `<div class="row"><div><b>Rough sketches</b><small>${left} set${left === 1 ? "" : "s"} to look at · ${yes.length} picked</small></div><a class="big go" href="sort.html">Choose</a></div>` +
       (yes.length ? `<div class="row">${yes.map(o => `<a href="sort.html"><img src="${esc(o.src)}" alt="${esc(o.name)}"></a>`).join("")}</div>` : "") : "";
+    const todo = LTD_FINISHED.filter(f => !["", "younger", "older"].some(w => APP.latest(f.code, "final", w))).length;
+    $("finished").innerHTML = LTD_FINISHED.length ? `<div class="row"><div><b>Developed sheets</b><small>${todo} of ${LTD_FINISHED.length} to review</small></div><a class="big go" href="finished.html">Review</a></div>` : "";
     $("who").innerHTML = BANK.WHO.map(([k, t]) => `<label><input type="radio" name="who" value="${k}"${k === APP.who() ? " checked" : ""}> ${t}</label>`).join("");
     const l = loved();
     $("loved").innerHTML = l.map(({ i, n }) => `<div class="row"><div><b>${esc(i.title)}</b><small>${esc(i.text)}</small><small>${esc(i.kind)} · ${esc(i.teaches)}</small></div><span style="flex:none">${"❤️".repeat(n)}</span></div>`).join("") || '<p class="small">No hearts yet. Tap them on the home page.</p>';
@@ -49,7 +51,7 @@
 
   // ---------- copy, account, problems ----------
   $("copy").addEventListener("click", async () => {
-    const text = ["Learning to Draw", "", "Loved ideas:", ...loved().map(x => `- ${x.i.title} (${x.n})`), "", "Picked sketches:", ...picks().map(o => `- ${o.name}: ${o.title}`), "", "Notes:", ...APP.openFlags().map(f => `- ${f.code === APP.NOTE ? "" : f.code + ": "}${f.note || f.reason}`)].join("\n");
+    const text = ["Learning to Draw", "", "Loved ideas:", ...loved().map(x => `- ${x.i.title} (${x.n})`), "", "Reviews:", ...LTD_FINISHED.map(f => { const r = ["", "younger", "older"].map(w => APP.latest(f.code, "final", w)).filter(Boolean).pop(); return r ? `- ${f.title} (${f.code}): ${["drop", "needs work", "keep"][r.score]}` : ""; }).filter(Boolean), "", "Picked sketches:", ...picks().map(o => `- ${o.name}: ${o.title}`), "", "Notes:", ...APP.openFlags().map(f => `- ${f.code === APP.NOTE ? "" : f.code + ": "}${f.note || f.reason}`)].join("\n");
     try { await navigator.clipboard.writeText(text); $("copy").textContent = "✅ Copied"; } catch (e) { APP.logError("Copy: " + e.message); $("copy").textContent = "Could not copy"; }
     setTimeout(() => { $("copy").textContent = "📋 Copy hearts and notes for Claude"; }, 2500);
   });
