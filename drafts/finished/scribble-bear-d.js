@@ -37,7 +37,7 @@ module.exports = {
     const back = [[255, 700], [292, 628], [340, 548], [400, 486], [470, 456], [550, 452], [625, 476], [695, 532], [752, 618], [784, 708], [790, 800], [772, 858], [730, 888], [650, 894], [450, 894], [300, 890]];
     s += S(back, WT.edge);
     // little tail on the rump
-    s += S(earc(781, 748, 17, 19, -105, 105), WT.bold) + tuft(783, 748, 5, 9);
+    s += S([[778, 728], [790, 729], [793, 736], [800, 741], [796, 749], [800, 758], [791, 761], [788, 769], [776, 767], [770, 748]], WT.bold) + tuft(782, 748, 5, 9);
     // fur along the ridge and down the rump
     [[322, 605, 118], [358, 552, 130], [398, 512, 142], [650, 512, 40], [705, 566, 52], [745, 640, 65], [765, 720, 80], [765, 800, 95]].forEach(([x, y, a]) => { s += tuft(x, y, a, 15); });
 
@@ -46,7 +46,7 @@ module.exports = {
     [[650, 725, 130], [603, 756, 115], [584, 805, 100], [720, 738, 40]].forEach(([x, y, a]) => { s += tuft(x, y, a, 13); });
     s += S([[704, 857], [664, 843], [590, 840], [530, 846], [502, 860], [490, 878], [500, 892], [540, 897], [640, 897], [696, 894], [716, 884], [720, 869], [706, 858]], WT.edge);
     s += L([[540, 857], [515, 862], [503, 861]], WT.part) + L([[545, 877], [518, 878], [492, 877]], WT.part);
-    [[505, 859], [494, 876], [506, 891]].forEach(([x, y]) => { s += S([[x - 4, y - 5], [x - 16, y - 1], [x - 20, y + 7], [x - 11, y + 3], [x - 3, y + 4]], WT.small); });
+    [[505, 859], [494, 876], [506, 891]].forEach(([x, y]) => { s += S([[x + 6, y - 6], [x - 6, y - 4], [x - 13, y + 5], [x - 3, y + 3], [x + 6, y + 5]], WT.part); });
     s += L([[560, 866], [590, 858], [628, 864]], WT.small);
 
     // ---------- castle on the shoulder ----------
@@ -85,7 +85,7 @@ module.exports = {
     s += S(ribbon([[cx - 9, 648], [cx - 25, 660], [rope(682) - 9, 680]], [8, 7, 6]), WT.part) + S(ribbon([[cx + 9, 648], [cx + 19, 674], [rope(700) + 9, 699]], [8, 7, 6]), WT.part);
     s += S([[rope(684) - 20, 678], [rope(684) - 3, 677], [rope(684) - 1, 686], [rope(684) - 19, 688]], WT.part) + S([[rope(702) + 2, 697], [rope(702) + 19, 697], [rope(702) + 20, 706], [rope(702) + 3, 707]], WT.part);
     // arms reaching up
-    [-1, 1].forEach(d => { s += S(ribbon([[cx + d * 10, 616], [cx + d * 31, 593], [rope(558) + d * 15, 563]], [8, 6.5, 5]), WT.part) + S(circ(rope(555) + d * 14, 557, 8), WT.part) + L([[rope(555) + d * 10, 555], [rope(555) + d * 18, 556]], WT.fine); });
+    [-1, 1].forEach(d => { s += S(ribbon([[cx + d * 11, 614], [cx + d * 28, 588], [rope(548) + d * 20, 552]], [7, 6, 4.5]), WT.part) + S(circ(rope(545) + d * 17, 545, 8), WT.part) + L([[rope(545) + d * 12, 543], [rope(545) + d * 21, 544]], WT.fine); });
     // tunic, belt, satchel strap
     s += S([[cx - 14, 606], [cx + 14, 606], [cx + 18, 636], [cx + 21, 656], [cx + 7, 651], [cx, 657], [cx - 7, 651], [cx - 21, 656], [cx - 18, 636]], WT.bold) + L([[cx - 17, 640], [cx, 643], [cx + 17, 640]], WT.part) + L([[cx - 12, 610], [cx + 14, 638]], WT.small, H);
     s += S([[cx + 9, 634], [cx + 27, 636], [cx + 26, 652], [cx + 10, 650]], WT.part) + L([[cx + 10, 640], [cx + 26, 642]], WT.fine);
@@ -107,7 +107,7 @@ module.exports = {
     // one to trace, then only trunks
     s += pine(620, 604, 0.95, { c: TRACE, dash: "7 8" }) + L([[620, 605], [620, 616]], WT.part);
     s += L(oakPts(657, 660, 22), WT.small, { c: TRACE, dash: "7 8", close: true }) + L([[657, 685], [657, 704]], WT.part);
-    const trunk = (x, y) => L([[x - 4, y - 18], [x - 4, y - 3], [x - 8, y]], WT.part, H) + L([[x + 4, y - 18], [x + 4, y - 3], [x + 8, y]], WT.part, H) + L([[x - 16, y + 3], [x + 17, y + 3]], WT.fine, H);
+    const trunk = (x, y) => S([[x - 9, y + 2], [x - 4, y - 5], [x - 3, y - 15], [x - 13, y - 27], [x - 9, y - 30], [x, y - 20], [x + 9, y - 31], [x + 13, y - 28], [x + 3, y - 15], [x + 4, y - 5], [x + 9, y + 2]], WT.part, H) + L([[x - 17, y + 3], [x + 18, y + 3]], WT.small, H);
     [[545, 556], [500, 622], [580, 678], [512, 710], [635, 530]].forEach(([x, y]) => { s += trunk(x, y); });
 
     // ---------- the near front leg, reaching back to the shoulder ----------
@@ -140,7 +140,7 @@ module.exports = {
     const paw = (x, y) => {
       let o = S([[x - 62, y + 22], [x - 60, y - 4], [x - 38, y - 24], [x, y - 30], [x + 40, y - 23], [x + 60, y - 2], [x + 62, y + 22], [x + 30, y + 32], [x - 30, y + 32]], WT.edge);
       [-31, 0, 31].forEach(d => { o += L([[x + d * 0.9, y + 4], [x + d, y + 18], [x + d, y + 31]], WT.part); });
-      [-46, -15, 16, 47].forEach(d => { o += S([[x + d - 6, y + 27], [x + d + 6, y + 27], [x + d + 5, y + 36], [x + d - 1, y + 43], [x + d, y + 35]], WT.small); });
+      [-46, -15, 16, 47].forEach(d => { o += S([[x + d - 6, y + 26], [x + d, y + 24], [x + d + 6, y + 26], [x + d + 3, y + 35], [x + d - 1, y + 40], [x + d - 4, y + 34]], WT.part); });
       return o + tuft(x - 30, y - 8, -100, 11) + tuft(x + 25, y - 10, -75, 11);
     };
     s += paw(132, 858) + paw(348, 858);
@@ -159,20 +159,33 @@ module.exports = {
     s += L(bank, WT.bold);
     for (let x = 70; x < 640; x += 47) s += L([[x, 903], [x + 3, 893]], WT.small, H) + L([[x + 6, 903], [x + 11, 895]], WT.small, H);
     const wave = (x, y, n) => { const p = []; for (let i = 0; i <= n * 2; i++) p.push([x + i * 13, y + (i % 2 ? -5 : 0)]); return L(p, WT.small); };
-    s += wave(70, 938, 3) + wave(190, 1000, 4) + wave(420, 952, 3) + wave(480, 1008, 3) + wave(70, 988, 2) + wave(360, 992, 2);
+    s += wave(70, 938, 3) + wave(190, 1000, 4) + wave(470, 1008, 3) + wave(70, 988, 2) + wave(360, 992, 2);
     // the rower, shushing everybody
     s += S(ribbon([[292, 966], [288, 946], [290, 932]], [13, 14, 11]), WT.part);
     s += S(circ(290, 920, 13), WT.part) + S([[272, 913], [290, 897], [308, 913], [290, 909]], WT.part) + dot(285, 917, 2, INK) + dot(297, 917, 2, INK);
     s += S(ribbon([[299, 948], [313, 958], [297, 946]], [5, 5, 4]), WT.small) + S([[288.5, 939], [289, 923], [292, 921], [295, 923], [295, 938], [300, 941], [299, 949], [291, 951], [286, 946]], WT.small) + L([[279, 928], [286, 928]], WT.small) + L([[297, 928], [304, 928]], WT.small);
     s += S([[222, 958], [270, 963], [320, 963], [372, 954], [352, 984], [310, 992], [262, 990], [236, 980]], WT.bold) + L([[232, 970], [295, 977], [362, 968]], WT.small);
     s += L([[268, 952], [226, 998]], WT.part, H) + S(ribbon([[232, 992], [214, 1010]], [3, 8]), WT.small) + L([[200, 1014], [214, 1017]], WT.small) + wave(365, 978, 1);
-    // mill house and its gear wheel
-    s += box(728, 858, 62, 60, WT.bold) + S([[718, 862], [759, 826], [799, 862]], WT.bold, H) + L([[730, 852], [788, 852]], WT.fine, H) + L([[741, 843], [777, 843]], WT.fine, H);
-    s += S([[748, 918], ...earc(761, 892, 13, 13, 180, 360), [774, 918]], WT.part);
-    s += S(gearPts(670, 942, 46, 12), WT.bold, H) + L(circ(670, 942, 34), WT.part);
-    for (let a = 0; a < 360; a += 60) { const r = a * Math.PI / 180; s += L([[670 + 9 * Math.cos(r), 942 + 9 * Math.sin(r)], [670 + 34 * Math.cos(r), 942 + 34 * Math.sin(r)]], WT.part, H); }
-    s += S(circ(670, 942, 10), WT.part) + dot(670, 942, 3.5, INK) + L([[680, 942], [728, 895]], WT.part, H);
-    s += wave(600, 994, 6) + wave(722, 950, 2) + wave(716, 975, 2);
+    // mill house on the water, its gear wheel on a level axle
+    s += box(734, 938, 58, 48, WT.bold) + S([[724, 942], [761, 908], [798, 942]], WT.bold, H) + L([[740, 930], [788, 930]], WT.fine, H);
+    s += S([[754, 986], ...earc(767, 964, 13, 13, 180, 360), [780, 986]], WT.part);
+    s += S(gearPts(690, 964, 40, 12), WT.bold, H) + L(circ(690, 964, 29), WT.part);
+    for (let a = 0; a < 360; a += 60) { const r = a * Math.PI / 180; s += L([[690 + 9 * Math.cos(r), 964 + 9 * Math.sin(r)], [690 + 29 * Math.cos(r), 964 + 29 * Math.sin(r)]], WT.part, H); }
+    s += S([[692, 960], [734, 960], [734, 968], [692, 968]], WT.part, H) + S(circ(690, 964, 9), WT.part) + dot(690, 964, 3.5, INK);
+    s += wave(640, 1010, 5) + wave(728, 992, 2);
+
+    // ---------- more small lives ----------
+    // a duck and two ducklings paddling past
+    const duck = (x, y, f) => S([[x - 22 * f, y - 10 * f], [x - 10 * f, y - 5 * f], [x + 4 * f, y - 8 * f], [x + 6 * f, y - 20 * f], [x + 14 * f, y - 24 * f], [x + 21 * f, y - 18 * f], [x + 29 * f, y - 14 * f], [x + 19 * f, y - 12 * f], [x + 19 * f, y - 2 * f], [x + 8 * f, y + 6 * f], [x - 12 * f, y + 5 * f]], WT.part) + dot(x + 14 * f, y - 18 * f, 2.2 * f, INK) + L([[x - 11 * f, y - 1 * f], [x - 2 * f, y + 1 * f], [x + 6 * f, y - 2 * f]], WT.small) + L([[x - 24 * f, y + 9 * f], [x + 18 * f, y + 9 * f]], WT.small, H);
+    s += duck(560, 970, 1.1) + duck(507, 976, 0.65) + duck(466, 973, 0.65);
+    // campers on the tip of an ear
+    s += S([[318, 618], [341, 582], [364, 618], [341, 621]], WT.bold, H) + S([[332, 619], [341, 598], [350, 619]], WT.small, H) + L([[341, 582], [341, 566]], WT.small, H) + S([[341, 566], [356, 571], [341, 577]], WT.small, H);
+    // a balloon come to see the snoring
+    const bx = 250, by = 310;
+    s += S([[bx - 10, by + 40], [bx - 34, by + 16], [bx - 40, by - 12], [bx - 28, by - 38], [bx, by - 48], [bx + 28, by - 38], [bx + 40, by - 12], [bx + 34, by + 16], [bx + 10, by + 40]], WT.bold);
+    s += L([[bx - 7, by + 40], [bx - 17, by - 8], [bx - 3, by - 47]], WT.small) + L([[bx + 7, by + 40], [bx + 17, by - 8], [bx + 3, by - 47]], WT.small);
+    s += L([[bx - 9, by + 41], [bx - 12, by + 62]], WT.small, H) + L([[bx + 9, by + 41], [bx + 12, by + 62]], WT.small, H);
+    s += S(circ(bx, by + 56, 7), WT.part) + dot(bx - 2, by + 56, 1.6, INK) + dot(bx + 3, by + 56, 1.6, INK) + S([[bx - 15, by + 62], [bx + 15, by + 62], [bx + 12, by + 80], [bx - 12, by + 80]], WT.part, H) + L([[bx - 14, by + 69], [bx + 14, by + 69]], WT.fine, H);
     return s;
   }
 };

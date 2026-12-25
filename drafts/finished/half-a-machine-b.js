@@ -2,7 +2,7 @@
 module.exports = {
   rc: { cat: "K", type: 91, level: 2, title: "Half a Crab Tank", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
-    const { WT, INK, PREV } = k;
+    const { WT, INK, PREV, TRACE } = k;
     let s = "";
     const S = (p, w = WT.part, o = {}) => k.solid(p, Object.assign({ w }, o));
     const L = (p, w = WT.small, o = {}) => k.line(p, Object.assign({ w }, o));
@@ -16,10 +16,10 @@ module.exports = {
     // ---------- the beach: a tide line along the top, sand, the trail it left ----------
     for (let y = 198; y <= 212; y += 14) { const w = []; for (let x = 52; x <= 798; x += 9) w.push([x, y + 7 * Math.sin((x + y * 3) / 17)]); s += L(w, WT.fine, y === 198 ? {} : { c: PREV }); }
     for (const [x, y] of [[62, 250], [276, 262], [300, 240], [58, 420], [290, 410], [70, 800], [100, 815], [255, 880], [240, 900], [380, 868], [392, 890], [60, 930], [210, 1008], [370, 1000], [285, 270], [72, 434]]) s += k.dot(x, y, 1.7, PREV);
-    // trail of pointed prints
-    for (const [x, y] of [[232, 862], [262, 896], [226, 918], [258, 952], [222, 974], [252, 1006]]) s += L([[x - 9, y], [x, y + 11], [x + 9, y]], WT.small, H);
-    s += L([[M, 192], [M, 436]], WT.small, { c: PREV, dash: "10 9", soft: false }) + L([[M, 835], [M, 1018]], WT.small, { c: PREV, dash: "10 9", soft: false });
-    s += L([[M, 436], [M, 835]], WT.small, { c: PREV, dash: "10 9", soft: false });
+    // a trail of little dents the small crab has left, in pairs
+    for (const [x, y] of [[236, 1006], [252, 986], [262, 1010], [276, 990]]) for (const d of [-5, 5]) s += S(k.ribbon([[x + d - 2, y + 5], [x + d, y], [x + d + 2, y - 5]], [0.6, 2.8, 0.6]), WT.fine);
+    s += L([[M, 192], [M, 436]], WT.small, { c: TRACE, dash: "10 9", soft: false }) + L([[M, 835], [M, 1018]], WT.small, { c: TRACE, dash: "10 9", soft: false });
+    s += L([[M, 436], [M, 835]], WT.small, { c: TRACE, dash: "10 9", soft: false });
 
     // ---------- legs: thigh, knee gear, shin, spiked foot ----------
     const leg = (hip, knee, ankle, tip) => {
@@ -62,7 +62,7 @@ module.exports = {
     s += S([[389, 268], [360, 264], [336, 276], [306, 270], [322, 286], [306, 304], [336, 300], [362, 290], [393, 296]], WT.part) + S(k.heartPts(358, 282, 9), WT.fine);
     const stalk = [[362, 478], [344, 440], [330, 400], [330, 368]];
     s += S(k.ribbon(stalk, [17, 12, 10, 11]), WT.bold);
-    for (const [x, y] of [[351, 455], [343, 438], [336, 420], [332, 402], [330, 386]]) s += L([[x - 14, y + 5], [x, y + 8], [x + 13, y - 3]], WT.small);
+    for (const [x, y] of [[351, 455], [343, 438], [336, 420], [332, 402], [330, 386]]) s += L([[x - 9, y + 3], [x, y + 6], [x + 9, y - 1]], WT.small);
     s += C(330, 346, 38, WT.edge) + C(333, 350, 24, WT.part) + k.dot(336, 353, 13, INK) + k.dot(331, 347, 4.5, "#fff");
     // a heavy riveted eyelid, frowning
     s += S([[292, 344], [296, 322], [312, 309], [334, 306], [356, 314], [368, 334], [346, 332], [318, 332]], WT.bold);
@@ -77,7 +77,7 @@ module.exports = {
     s += L(inner, WT.part);
     shell.slice(1, -1).forEach(([x, y]) => { s += rivet(M - (M - x) * 0.93, 640 + (y - 640) * 0.935, 4.5); });
     // armour seams
-    s += L([[261, 562], [296, 588], [334, 596], [366, 576]], WT.part) + L([[254, 704], [296, 672], [338, 668], [372, 694]], WT.part) + L([[254, 630], [288, 636], [312, 630]], WT.part) + L([[292, 517], [318, 545], [334, 596]], WT.part) + L([[300, 752], [318, 712], [338, 668]], WT.part);
+    s += L([[261, 562], [296, 588], [334, 596], [366, 576]], WT.part) + L([[254, 704], [296, 672], [338, 668], [388, 660]], WT.part) + L([[253, 628], [300, 637], [358, 620]], WT.part) + L([[292, 517], [318, 545], [334, 596]], WT.part) + L([[300, 752], [318, 712], [338, 668]], WT.part);
     for (const [x, y, n] of [[268, 596, 4], [262, 658, 4], [330, 722, 3]]) for (let i = 0; i < n; i++) s += L([[x + i * 9, y + 12], [x + i * 9 + 9, y - 3]], WT.fine, H);
     for (const [x, y, r] of [[330, 540, 8], [356, 522, 5], [279, 690, 6], [360, 764, 7]]) s += C(x, y, r, WT.small) + L(k.earc(x, y, r * 0.55, r * 0.55, 180, 300), WT.fine);
     // half a porthole with half a pilot inside
@@ -105,11 +105,12 @@ module.exports = {
     s += L([[M, 452], [M, 826]], WT.bold, H);                                                       // the fold itself
 
     // ---------- the child's half: the first stitches, and dots where joints could go ----------
-    s += k.dotted(shell.slice(0, 4).map(([x, y]) => [2 * M - x, y]), 13, 2.3);
-    for (const [x, y, r] of [[330, 346, 38], [147, 463, 24], [138, 558, 15], [122, 655, 15], [134, 752, 15], [196, 832, 15]]) s += L(k.circ(2 * M - x, y, r), WT.small, { c: PREV, close: true, dash: "2 7" }) + k.dot(2 * M - x, y, 3, PREV);
-    // one leg of the other side begun in dots
-    for (const p of [[[250, 590], [142, 543]], [[244, 621], [137, 573]], [[124, 556], [84, 585], [62, 652]], [[145, 570], [102, 603], [62, 652]]])
-      s += k.dotted(k.smooth(p.map(([x, y]) => [2 * M - x, y]), 8), 12, 1.9);
+    const mir = p => p.map(([x, y]) => [2 * M - x, y]);
+    s += k.dotted(k.smooth(mir(shell.slice(0, 4)), 8), 13, 2.6);
+    for (const [x, y, r] of [[330, 346, 38], [147, 463, 24], [138, 558, 15], [122, 655, 15], [134, 752, 15], [196, 832, 15]]) s += L(k.circ(2 * M - x, y, r), WT.part, { c: TRACE, close: true, dash: "5 8" }) + k.dot(2 * M - x, y, 3.2, TRACE);
+    // one leg of the other side begun in dots: thigh and shin, stopping short of the knee circle
+    for (const p of [[[224, 579], [152, 548]], [[219, 610], [147, 576]], [[125, 546], [85, 583], [62, 652]], [[141, 576], [101, 605], [62, 652]]])
+      s += k.dotted(k.smooth(mir(p), 8), 12, 2.1);
 
     // ---------- on the sand ----------
     // a starfish
@@ -122,10 +123,14 @@ module.exports = {
     s += S(sh, WT.part);
     for (let i = 1; i < 5; i++) { const a = (200 + i * 28) * Math.PI / 180; s += L([[128, 954], [128 + 37 * Math.cos(a), 955 + 37 * Math.sin(a)]], WT.fine, H); }
     s += S([[114, 954], [142, 954], [137, 965], [119, 965]], WT.part, H);
-    // weed, with leaves
-    for (const [p, w] of [[[[190, 1014], [182, 992], [192, 972], [184, 950]], 4], [[[190, 1014], [204, 996], [200, 978], [212, 964]], 3.5]]) {
+    // weed: two wavy stems, each leaf growing straight from its stem
+    for (const [p, w] of [[[[180, 1016], [172, 996], [184, 976], [176, 950]], 4], [[[196, 1016], [208, 1000], [202, 984], [214, 966]], 3.5]]) {
+      const q = k.smooth(p, 10), n = q.length;
       s += L(p, WT.part);
-      p.slice(1).forEach(([x, y], i) => { const d = i % 2 ? 1 : -1; s += S([[x, y], [x + 9 * d, y - 12], [x + 20 * d, y - 12], [x + 13 * d, y - 2]], WT.small); });
+      [0.36, 0.68, 0.99].forEach((t, i) => {
+        const [x, y] = q[Math.floor(t * (n - 1))], d = i % 2 ? -1 : 1;
+        s += S([[x, y], [x + 6 * d, y - 9], [x + 17 * d, y - 13], [x + 13 * d, y - 3]], WT.small) + L([[x, y], [x + 12 * d, y - 9]], WT.fine);
+      });
     }
     // a real little crab, waving at its enormous cousin
     const cx = 338, cy = 955;

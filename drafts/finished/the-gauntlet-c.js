@@ -6,8 +6,12 @@ module.exports = {
     const { WT, INK, PREV } = k;
     let s = "";
     const H = { soft: false };
-    const S = (p, w = WT.part, o = {}) => k.solid(p, Object.assign({ w }, o));
-    const L = (p, w = WT.small, o = {}) => k.line(p, Object.assign({ w }, o));
+    let F = [1, 0, 0];                                   // scale, shift x, shift y (line weights stay true)
+    const T = p => p.map(([x, y]) => [F[1] + F[0] * x, F[2] + F[0] * y]);
+    const frame = (m, x0, y0, x1, y1) => { F = [m, x1 - m * x0, y1 - m * y0]; };     // old point (x0,y0) goes to (x1,y1)
+    const S = (p, w = WT.part, o = {}) => k.solid(T(p), Object.assign({ w }, o));
+    const L = (p, w = WT.small, o = {}) => k.line(T(p), Object.assign({ w }, o));
+    const dot = (x, y, r, c) => { const q = T([[x, y]])[0]; return k.dot(q[0], q[1], r * F[0], c); };
     const C = (x, y, r, w = WT.small) => S(k.circ(x, y, r, 24), w);
     const arc = (x, y, rx, ry, a, b) => k.earc(x, y, rx, ry, a, b);
     const G = (p, w = WT.fine) => L(p, w, { c: PREV });
@@ -15,15 +19,13 @@ module.exports = {
 
     // ---- far country ----
     const cloud = (x, y, m) => G([].concat(arc(x, y, 30 * m, 18 * m, 180, 300), arc(x + 36 * m, y - 9 * m, 30 * m, 24 * m, 210, 330), arc(x + 70 * m, y, 28 * m, 17 * m, 250, 360), [[x + 98 * m, y]], [[x - 30 * m, y]]), WT.small);
-    s += cloud(92, 232, 0.8) + cloud(640, 262, 0.95);
-    s += G(k.smooth([[50, 748], [92, 728], [140, 738], [200, 790], [262, 822], [340, 832], [420, 790], [500, 778], [600, 815], [700, 790], [800, 805]]), WT.small);
-    s += G(k.smooth([[50, 838], [140, 812], [230, 846], [320, 862]]), WT.small);
-    // a little far castle on the left hill
-    s += S([[62, 738], [62, 668], [70, 668], [70, 678], [80, 678], [80, 668], [90, 668], [90, 696], [112, 696], [112, 640], [126, 610], [140, 640], [140, 738]], WT.fine, H);
-    s += G([[126, 610], [126, 590]]) + G([[126, 591], [146, 596], [126, 603]]) + G([[120, 652], [120, 668]]) + G([[132, 652], [132, 668]]) + G([[73, 694], [73, 708]]) + G(arc(101, 736, 8, 14, 180, 360));
-    [[330, 835, 13], [358, 838, 17], [548, 800, 12]].forEach(([x, y, r]) => { s += G(arc(x, y - r, r * 0.75, r, 0, 360)) + G([[x, y], [x, y + 14]]); });
+    s += cloud(84, 226, 0.6) + cloud(668, 250, 0.75);
+    s += G(k.smooth([[50, 735], [96, 716], [150, 730], [214, 772], [300, 790], [390, 760], [480, 752], [580, 782], [700, 766], [800, 776]]), WT.small);
+    s += G(k.smooth([[50, 790], [140, 768], [240, 802], [330, 816]]), WT.small);
+    s += S([[62, 722], [62, 660], [70, 660], [70, 670], [80, 670], [80, 660], [90, 660], [90, 686], [112, 686], [112, 636], [126, 606], [140, 636], [140, 724]], WT.fine, H);
+    s += G([[126, 606], [126, 586]]) + G([[126, 587], [146, 592], [126, 599]]) + G([[120, 648], [120, 664]]) + G([[132, 648], [132, 664]]);
+    [[318, 790, 13], [346, 793, 17], [520, 765, 12]].forEach(([x, y, r]) => { s += G(arc(x, y - r, r * 0.75, r, 0, 360)) + G([[x, y], [x, y + 14]]); });
 
-    // ---- feathers drifting down ----
     const feather = (x, y, deg, len) => {
       const a = deg * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), P = (u, v) => [x + u * c - v * n, y + u * n + v * c];
       const q = (u, v) => P(u * len, v * len);
@@ -32,7 +34,9 @@ module.exports = {
       for (const u of [.14, .26, .38, .6, .72, .83]) o += L([q(u, -.01), q(u + .07, -.07), q(u + .1, -.12)], WT.fine) + L([q(u, -.005), q(u + .07, .05), q(u + .1, .1)], WT.fine);
       return o;
     };
-    s += feather(724, 312, -66, 80) + feather(70, 420, 70, 84);
+    // the knight stands smaller and lower, so the sky is the bird's
+    const M0 = 0.72, TOP = 814;                           // TOP: top of the battlements
+    frame(M0, 800, 832, 768, TOP);
 
     // ---- the knight: far arm, body, head ----
     s += S(k.ribbon([[718, 575], [768, 630], [780, 690]], [32, 25, 20]), WT.bold);
@@ -64,7 +68,7 @@ module.exports = {
     }
     // face in profile
     s += S(M([[-30, -46], [-47, -30], [-52, -16], [-50, -8], [-59, -1], [-67, 6], [-70, 12], [-65, 17], [-58, 16], [-52, 18], [-50, 25], [-44, 30], [-49, 37], [-46, 50], [-32, 58], [-10, 58], [14, 46], [30, 20], [34, -30]]), WT.bold);
-    s += C(...P(-33, -12), 9, WT.small) + k.dot(...P(-36, -15), 4, INK);
+    s += C(...P(-33, -12), 9, WT.small) + dot(...P(-36, -15), 4, INK);
     s += L(M([[-46, -29], [-35, -35], [-21, -30]]), WT.part);
     s += L(M([[-44, 30], [-37, 28], [-31, 23]]), WT.part) + L(M([[-31, 19], [-29, 27]]), WT.fine);      // a hopeful smile
     s += L(M([[-24, 14], [-16, 18]]), WT.fine) + L(M([[-28, 19], [-19, 23]]), WT.fine) + L(M([[-56, 12], [-52, 10]]), WT.fine);
@@ -129,29 +133,24 @@ module.exports = {
     // ---- a snail taking the long way to the perch ----
     s += S([[484, 672], [496, 668], [500, 650], [507, 642], [512, 652], [510, 668], [535, 678], [556, 690], [530, 690], [500, 683]], WT.part);
     s += C(526, 661, 19, WT.part) + L([[526, 661], [531, 658], [533, 665], [526, 671], [517, 666], [516, 655], [525, 648], [538, 651], [543, 662]], WT.small);
-    s += L([[501, 648], [492, 632]], WT.small) + L([[508, 645], [509, 627]], WT.small) + C(491, 629, 4, WT.fine) + C(510, 624, 4, WT.fine) + k.dot(490, 629, 1.6, INK) + k.dot(509, 624, 1.6, INK);
+    s += L([[501, 648], [492, 632]], WT.small) + L([[508, 645], [509, 627]], WT.small) + C(491, 629, 4, WT.fine) + C(510, 624, 4, WT.fine) + dot(490, 629, 1.6, INK) + dot(509, 624, 1.6, INK);
 
     // ---- the castle wall in front ----
-    const top = 872, merl = [[50, 150], [410, 512], [592, 694], [772, 800]];
-    const wall = [[50, 1020], [50, top - 40]];
-    merl.forEach(([a, b], i) => { if (i) wall.push([a, top], [a, top - 40]); else wall.push([a, top - 40]); wall.push([b, top - 40]); if (b < 800) wall.push([b, top]); });
-    wall.push([800, 1020]);
+    F = [1, 0, 0];
+    const top = TOP + 24, base = 866, merl = [[50, 156], [222, 328], [470, 574], [640, 700], [756, 800]];
+    const wall = [[50, base], [50, TOP]];
+    merl.forEach(([a, b], i) => { if (i) wall.push([a, top], [a, TOP]); wall.push([b, TOP]); if (b < 800) wall.push([b, top]); });
+    wall.push([800, base]);
     s += S(wall, WT.edge, H);
-    merl.forEach(([a, b]) => { s += L([[a, top - 28], [b, top - 28]], WT.small, H); });
-    const rows = [900, 940, 980, 1020];
-    s += L([[50, rows[0]], [800, rows[0]]], WT.part, H);
-    for (let r = 0; r < 3; r++) {
-      s += L([[50, rows[r + 1]], [800, rows[r + 1]]], WT.small, H);
-      for (let x = 50 + (r % 2 ? 40 : 88); x < 795; x += 94) s += L([[x, rows[r]], [x + (r % 2 ? 2 : -2), rows[r + 1]]], WT.small, H);
-    }
-    for (const [x, y] of [[84, 920], [250, 962], [430, 918], [700, 960], [620, 1002], [160, 1000], [770, 922], [365, 1003]]) s += G([[x, y], [x + 9, y + 3], [x + 18, y]]) + G([[x + 4, y + 9], [x + 11, y + 10]]);
-    s += G([[520, 942], [532, 955], [528, 966], [540, 978]]);
-    // ivy
-    const vine = k.smooth([[776, 874], [752, 902], [762, 935], [736, 955], [736, 990], [714, 1012]]);
+    merl.forEach(([a, b]) => { s += L([[a, TOP + 9], [b, TOP + 9]], WT.small, H); });
+    s += L([[50, top + 6], [800, top + 6]], WT.small, H);
+    for (let x = 96; x < 790; x += 88) s += L([[x, top + 6], [x, base]], WT.small, H);
+    const vine = k.smooth([[790, 818], [772, 834], [778, 848], [756, 860]]);
     s += L(vine, WT.small);
-    for (let i = 3; i < vine.length; i += 5) { const [x, y] = vine[i], g = (i % 2) ? 1 : -1; s += S([[x, y], [x + g * 8, y - 11], [x + g * 19, y - 10], [x + g * 22, y], [x + g * 12, y + 7]], WT.fine) + L([[x, y], [x + g * 15, y - 3]], WT.fine); }
+    for (let i = 3; i < vine.length; i += 5) { const [x, y] = vine[i], g = (i % 2) ? 1 : -1; s += S([[x, y], [x + g * 6, y - 8], [x + g * 14, y - 7], [x + g * 15, y], [x + g * 8, y + 5]], WT.fine); }
 
     // ---- a mouse with home-made wings, sure the glove is for her ----
+    frame(M0, 100, 832, 103, TOP);
     const wing = sg => { const X = u => 100 + sg * u; let o = S([[X(14), 792], [X(30), 762], [X(46), 748], [X(46), 764], [X(49), 778], [X(40), 780], [X(44), 794], [X(33), 794], [X(34), 807], [X(14), 808]], WT.part);
       return o + L([[X(14), 797], [X(40), 758]], WT.fine) + L([[X(14), 800], [X(43), 778]], WT.fine) + L([[X(14), 804], [X(36), 793]], WT.fine); };
     s += wing(-1) + wing(1);
@@ -160,13 +159,13 @@ module.exports = {
     s += S(arc(90, 830, 10, 5, 0, 360), WT.part) + S(arc(112, 830, 10, 5, 0, 360), WT.part);
     s += C(80, 747, 13, WT.part) + C(120, 747, 13, WT.part) + C(80, 747, 7, WT.fine) + C(120, 747, 7, WT.fine);
     s += S([[82, 754], [100, 747], [118, 754], [121, 768], [111, 782], [100, 788], [89, 782], [79, 768]], WT.bold);
-    s += C(92, 765, 5, WT.fine) + C(108, 765, 5, WT.fine) + k.dot(93, 764, 2.6, INK) + k.dot(109, 764, 2.6, INK) + C(100, 776, 3.5, WT.small);
+    s += C(92, 765, 5, WT.fine) + C(108, 765, 5, WT.fine) + dot(93, 764, 2.6, INK) + dot(109, 764, 2.6, INK) + C(100, 776, 3.5, WT.small);
     for (const sg of [-1, 1]) s += L([[100 + sg * 7, 778], [100 + sg * 27, 773]], WT.fine) + L([[100 + sg * 7, 781], [100 + sg * 26, 783]], WT.fine);
     s += L([[88, 790], [112, 808]], WT.small) + L([[112, 790], [88, 808]], WT.small) + C(100, 799, 3, WT.fine);   // the straps
     s += S([[88, 806], [96, 800], [98, 808], [90, 812]], WT.fine) + S([[112, 806], [104, 800], [102, 808], [110, 812]], WT.fine);
 
     // ---- a cat who also has plans ----
-    s += `<g transform="translate(151.75,125.4) scale(.85)">`;
+    frame(M0 * 0.88, 365, 838, 522, TOP);
     s += S(k.ribbon([[392, 826], [414, 844], [414, 878], [398, 908], [406, 936], [424, 938]], [9, 9, 9, 8, 8, 6]), WT.bold);
     for (const [a, b] of [[[405, 866], [421, 871]], [[396, 886], [412, 896]], [[392, 915], [407, 911]]]) s += L([a, b], WT.small);
     s += S([[351, 778], [340, 795], [330, 815], [332, 832], [350, 838], [386, 836], [401, 820], [397, 797], [383, 779]], WT.bold);
@@ -174,24 +173,77 @@ module.exports = {
     for (const x of [357, 376]) s += S(arc(x, 833, 10, 6, 0, 360), WT.part) + L([[x - 3, 834], [x - 3, 839]], WT.fine) + L([[x + 3, 834], [x + 3, 839]], WT.fine);
     s += S([[340, 757], [335, 728], [351, 737], [364, 733], [378, 737], [394, 726], [391, 756], [395, 772], [382, 785], [364, 788], [347, 784], [336, 771]], WT.bold);
     s += L([[341, 748], [340, 736], [348, 742]], WT.fine) + L([[389, 746], [390, 735], [381, 741]], WT.fine);
-    for (const x of [354, 376]) s += C(x, 753, 7, WT.small) + k.dot(x - 2, 750, 3.4, INK);
+    for (const x of [354, 376]) s += C(x, 753, 7, WT.small) + dot(x - 2, 750, 3.4, INK);
     s += S([[361, 764], [369, 764], [365, 769]], WT.small, H) + L([[365, 769], [360, 775], [355, 773]], WT.fine) + L([[365, 769], [370, 775], [375, 773]], WT.fine);
     for (const sg of [-1, 1]) s += L([[365 + sg * 14, 768], [365 + sg * 40, 763]], WT.fine) + L([[365 + sg * 14, 772], [365 + sg * 39, 776]], WT.fine);
     for (const d of [[[359, 736], [361, 744]], [[366, 735], [366, 744]], [[373, 736], [371, 744]]]) s += L(d, WT.small);
 
-    s += "</g>";
 
-    // ---- the start of the visitor: a tummy, two legs, two feet gripping the thumb ----
+    // ---- the start of the visitor: two feet gripping the thumb, and a first bit of tummy ----
+    F = [1, 0, 0];
+    const perch = 768 - M0 * 800 + M0 * 236, ground = TOP - M0 * (832 - 565);     // middle of the thumb
     const foot = x => {
       let o = "";
-      for (const t of [[[x, 528], [x, 548]], [[x, 548], [x - 15, 553], [x - 21, 565], [x - 19, 580]], [[x, 548], [x - 1, 564], [x + 1, 580]], [[x, 548], [x + 15, 554], [x + 21, 566], [x + 19, 580]]]) o += k.dotted(k.smooth(t), 7, 2.1);
+      for (const t of [[[x, ground - 40], [x, ground - 20]], [[x, ground - 20], [x - 15, ground - 15], [x - 21, ground - 3], [x - 19, ground + 11]], [[x, ground - 20], [x - 1, ground - 4], [x + 1, ground + 11]], [[x, ground - 20], [x + 15, ground - 14], [x + 21, ground - 2], [x + 19, ground + 11]]]) o += k.dotted(k.smooth(t), 7, 2.1);
       return o;
     };
-    // the underside of someone feathery: the child decides who
-    const tummy = [];
-    for (let i = 0; i < 5; i++) { const x = 172 + i * 30, y = [492, 510, 520, 510, 492][i]; tummy.push([x, y - (i < 2 ? 8 : 0)]); for (let j = 1; j < 8; j++) { const t = j / 8, ny = [492, 510, 520, 510, 492, 476][i + 1]; tummy.push([x + 30 * t, y + (ny - y) * t + 9 * Math.sin(Math.PI * t)]); } }
-    tummy.push([322, 476]);
-    s += foot(214) + foot(280) + k.dotted(tummy, 8, 2.1) + k.dotted(k.smooth([[172, 484], [160, 456], [162, 430]]), 9, 2.1) + k.dotted(k.smooth([[322, 476], [334, 450], [332, 426]]), 9, 2.1);
+    s += foot(perch - 30) + foot(perch + 30);
+    s += k.dotted(k.smooth([[perch - 72, ground - 92], [perch - 52, ground - 56], [perch - 24, ground - 44], [perch, ground - 40], [perch + 24, ground - 44], [perch + 52, ground - 56], [perch + 72, ground - 92]]), 9, 2.1);
+
+    // ---- four idea cards: feathers, claws, eyes, beaks ----
+    const card = x => {
+      const y = 878, w = 176, h = 140, r = 16;
+      return S([].concat(arc(x + r, y + r, r, r, 180, 270), arc(x + w - r, y + r, r, r, 270, 360), arc(x + w - r, y + h - r, r, r, 0, 90), arc(x + r, y + h - r, r, r, 90, 180), [[x, y + r]]), WT.part, H);
+    };
+    const X = [50, 241, 433, 624];
+    X.forEach(x => { s += card(x); });
+    // feathers: a quill, a round fluffy one, a long barred tail feather
+    s += feather(X[0] + 30, 990, -66, 92);
+    {
+      const cx = X[0] + 94, cy = 958;
+      s += S([[cx, cy + 40], [cx - 18, cy + 26], [cx - 24, cy + 4], [cx - 20, cy - 22], [cx - 4, cy - 46], [cx + 2, cy - 52], [cx + 14, cy - 36], [cx + 24, cy - 14], [cx + 22, cy + 16], [cx + 12, cy + 30]], WT.part);
+      s += L([[cx, cy + 52], [cx + 1, cy + 10], [cx + 1, cy - 34]], WT.part);
+      for (let i = 0; i < 5; i++) { const v = cy + 24 - i * 14; s += L([[cx + 1, v], [cx - 9, v - 6], [cx - 16, v - 14]], WT.fine) + L([[cx + 1, v], [cx + 10, v - 6], [cx + 17, v - 14]], WT.fine); }
+      const spine = [[X[0] + 134, 1004], [X[0] + 140, 960], [X[0] + 150, 922], [X[0] + 162, 892]];
+      s += S(k.ribbon(spine, [3, 13, 12, 2]), WT.part) + L(spine, WT.small);
+      const q = k.smooth(spine);
+      for (let i = 4; i < q.length - 3; i += 4) s += L([[q[i][0] - 11, q[i][1] - 2], [q[i][0], q[i][1] + 5], [q[i][0] + 11, q[i][1] + 1]], WT.small);
+    }
+    // claws: a hooked talon foot and a webbed paddle
+    {
+      const x = X[1] + 52, y = 928;
+      s += S(k.ribbon([[x, 886], [x + 2, 910], [x, y]], [9, 9, 11]), WT.part);
+      for (let v = 892; v < 924; v += 9) s += L([[x - 7, v], [x + 1, v + 4], [x + 9, v]], WT.fine);
+      for (const [mx, my, tx, ty] of [[-26, 10, -32, 42], [-2, 30, -4, 60], [26, 14, 30, 46]]) {
+        s += S(k.ribbon([[x, y], [x + mx, y + my], [x + tx, y + ty]], [9, 6.5, 5]), WT.part);
+        const d = tx < -10 ? -1 : 1, X0 = x + tx, Y0 = y + ty;
+        s += L([[x + mx - 5, y + my + 1], [x + mx + 5, y + my + 3]], WT.fine);
+        s += S([[X0 - 5, Y0 - 2], [X0 + 2 * d, Y0 - 6], [X0 + 10 * d, Y0 + 2], [X0 + 11 * d, Y0 + 13], [X0 + 5 * d, Y0 + 21], [X0 + 5 * d, Y0 + 10], [X0 - d, Y0 + 5]], WT.part);
+      }
+      s += C(x, y, 10, WT.part);
+      const u = X[1] + 128;
+      s += S(k.ribbon([[u, 886], [u, 908], [u, 930]], [7, 6, 7]), WT.part);
+      s += S([[u - 7, 928], [u - 22, 950], [u - 36, 996], [u - 18, 987], [u - 2, 1002], [u + 14, 987], [u + 34, 996], [u + 22, 950], [u + 7, 928]], WT.part);
+      s += L([[u - 2, 932], [u - 30, 990]], WT.small) + L([[u, 932], [u - 2, 996]], WT.small) + L([[u + 2, 932], [u + 28, 990]], WT.small);
+    }
+    // eyes: round owl, fierce eagle, sleepy
+    {
+      const x = X[2];
+      s += C(x + 48, 922, 30, WT.part) + C(x + 48, 922, 21, WT.small) + dot(x + 48, 922, 12, INK) + dot(x + 43, 916, 4, "#fff");
+      for (let a = 0; a < 360; a += 30) s += L([[x + 48 + 33 * Math.cos(a / 57.3), 922 + 33 * Math.sin(a / 57.3)], [x + 48 + 40 * Math.cos(a / 57.3), 922 + 40 * Math.sin(a / 57.3)]], WT.fine);
+      s += S([[x + 96, 918], [x + 114, 904], [x + 140, 906], [x + 160, 920], [x + 142, 938], [x + 116, 940]], WT.part) + C(x + 130, 922, 12, WT.small) + dot(x + 130, 922, 6, INK);
+      s += S([[x + 90, 896], [x + 120, 898], [x + 166, 914], [x + 164, 920], [x + 122, 908], [x + 94, 906]], WT.part);
+      s += S([[x + 58, 988], [x + 74, 972], [x + 92, 966], [x + 110, 972], [x + 126, 988], [x + 92, 1000]], WT.part) + L([[x + 58, 988], [x + 92, 983], [x + 126, 988]], WT.bold) + dot(x + 92, 990, 6, INK);
+      for (const d of [-22, 0, 22]) s += L([[x + 92 + d, 964 + Math.abs(d) / 4], [x + 92 + d * 1.3, 954 + Math.abs(d) / 4]], WT.small);
+    }
+    // beaks: hooked, long, and enormous
+    {
+      const x = X[3];
+      s += S([[x + 16, 896], [x + 44, 890], [x + 68, 900], [x + 74, 920], [x + 68, 938], [x + 62, 922], [x + 44, 916], [x + 16, 918]], WT.part) + S([[x + 16, 920], [x + 50, 920], [x + 42, 932], [x + 16, 934]], WT.part) + dot(x + 34, 902, 2.5, INK);
+      s += S([[x + 88, 900], [x + 100, 892], [x + 164, 934], [x + 160, 937], [x + 96, 916], [x + 88, 918]], WT.part) + L([[x + 90, 908], [x + 130, 920]], WT.small) + dot(x + 100, 901, 2.5, INK);
+      s += S([[x + 22, 954], [x + 62, 944], [x + 112, 950], [x + 144, 968], [x + 152, 990], [x + 130, 980], [x + 96, 978], [x + 22, 978]], WT.part) + S([[x + 22, 980], [x + 90, 982], [x + 128, 986], [x + 100, 1000], [x + 60, 1004], [x + 22, 998]], WT.part);
+      s += L([[x + 46, 949], [x + 42, 978]], WT.small) + L([[x + 118, 954], [x + 112, 978]], WT.small) + dot(x + 34, 964, 2.5, INK);
+    }
     return s;
   }
 };

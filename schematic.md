@@ -20,7 +20,8 @@ In one line: **see a picture, tap it, draw.** Everything for grown-ups is behind
 | `draw.html?code=LD-K1` | The paper fills the screen. Along the bottom: colour, pen size, eraser, undo, "…" (redo, zoom, save, start again), Done. Done asks one question, 😍 🙂 😕, which can be ignored. A pen beats a palm; two fingers zoom; the drawing stays on the device |
 | `grownups.html` | Rough sketches waiting for 👍 or 👎 (`data/sketches.js`), who is drawing, loved ideas, print several, notes, how it went, copy for Claude, family account, problems on this device |
 | `sort.html` | One idea at a time: rough A and its riffs B, C, D. Tap any to pick, 🔍 to look closer, Next. Picks show on the grown-ups page |
-| `finished.html` | One developed sheet at a time (from `drafts/finished/`), its rough a tap away: 👍 Keep, ✏️ Needs work, 👎 Drop, and notes |
+| `finished.html` | Stage 5: one developed sheet at a time, how it grew underneath: 👍 Keep, ✏️ Needs work, 👎 Drop, notes, a line-weight slider |
+| `testing.html` | Stage 6: kept sheets to print and try; ❤️ approves and posts it to the wall, a note sends it back |
 | `archive.html` | Every retired sheet |
 | `pack.html`, `review.html` | Only send old links to the grown-ups page |
 | `research/index.html` | What I was thinking (round 1), the ten kinds, topics tracked |

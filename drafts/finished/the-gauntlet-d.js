@@ -74,7 +74,7 @@ module.exports = {
     s += L(inner, WT.part, { soft: false });
     // hinge seams and rivets on the shell
     F.forEach((f, i) => {
-      for (const u of i === 4 ? [0.56] : [0.36, 0.69]) for (const g of [-1, 1]) {
+      for (const u of i === 4 ? [] : [0.36]) for (const g of [-1, 1]) {
         s += L([at(f, u, g * f.w), at(f, u + 0.035, g * (f.w - 11))], WT.part, H);
         s += C(...at(f, u, g * (f.w - 20)), 6, WT.part) + rivet(...at(f, u, g * (f.w - 20)), 2);
       }
@@ -92,7 +92,8 @@ module.exports = {
     // the strung finger and the dashed one
     s += L(route(0), WT.bold, H);
     s += k.trace(route(1), { w: 2.2, soft: false });
-    pul.forEach(([x, y], i) => { s += C(x, y, 17, WT.bold) + L(k.earc(x, y, 12, 12, 0, 360), WT.fine) + screw(x, y, 5, 0.6 + i); });
+    // gears on the palm axles: about a quarter of all the gears (two of eight) are left for the child, dotted
+    pul.forEach(([x, y], i) => { if (i === 3) { s += k.dotted(k.gearPts(x, y, 26, 10).concat([[x + 26, y]]), 9, 1.7) + C(x, y, 7, WT.small) + k.dot(x, y, 2.5, INK); } else { s += S(k.gearPts(x, y, 26, 10), WT.bold, H) + C(x, y, 15, WT.fine) + screw(x, y, 6, 0.6 + i); } });
     // eyelets on their little brackets, tip hooks
     rings.forEach(rr => rr.forEach(([x, y]) => { s += S([[x - 17, y - 4], [x - 7, y - 5], [x - 7, y + 5], [x - 17, y + 4]], WT.fine, H) + rivet(x - 17, y, 2.5) + L(k.circ(x, y, 9, 20), WT.bold) + L(k.circ(x, y, 4.5, 14), WT.fine); }));
     hooks.forEach(([x, y], i) => { s += S(k.circ(x, y, 7, 18), WT.bold) + rivet(x, y, 2.5); });
@@ -109,7 +110,7 @@ module.exports = {
 
     // ---- empty axles: the child's gears go here ----
     const axle = (x, y) => C(x, y, 11, WT.part) + C(x, y, 4, WT.small) + L([[x - 17, y], [x - 12, y]], WT.fine) + L([[x + 12, y], [x + 17, y]], WT.fine) + L([[x, y - 17], [x, y - 12]], WT.fine) + L([[x, y + 12], [x, y + 17]], WT.fine);
-    s += axle(525, 728) + axle(398, 668) + axle(298, 838);
+    s += axle(525, 728);
     s += k.dotted(k.gearPts(525, 728, 30, 10).concat([[555, 728]]), 9, 1.7);
 
     // ---- the wrist: a banded cuff bolted to the bench ----
@@ -159,6 +160,26 @@ module.exports = {
     s += S([[213, 866], [219, 877], [213, 883], [207, 877]], WT.small);
     s += S(k.ribbon([[122, 882], [134, 898], [150, 897]], [8, 7, 6]), WT.part) + C(152, 897, 7, WT.part);
     s += S(k.ribbon([[94, 882], [92, 906], [134, 908]], [8, 7, 5]), WT.part) + C(138, 908, 6, WT.part);
+
+    // ---- pinned drawings: more ways to make things move ----
+    const card = (x0, y0, x1, y1) => S([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], WT.part, H) + screw(x0 + 8, y0 + 8, 3.5) + screw(x1 - 8, y0 + 8, 3.5, 2.2);
+    const wheel = (x, y, r, teeth, rot) => { const q = k.gearPts(0, 0, r, teeth), c = Math.cos(rot * Math.PI / 180), n = Math.sin(rot * Math.PI / 180); return S(q.map(([a, b]) => [x + a * c - b * n, y + a * n + b * c]), WT.part, H) + C(x, y, r * 0.35) + k.dot(x, y, 2, INK); };
+    const arrow = (x, y, r, a0, a1) => { const p = k.earc(x, y, r, r, a0, a1, 16), e = p[p.length - 1], t = (a1 + (a1 > a0 ? 90 : -90)) * Math.PI / 180, head = d => [e[0] - 7 * Math.cos(t + d), e[1] - 7 * Math.sin(t + d)]; return L(p, WT.small) + L([head(0.6), e, head(-0.6)], WT.small, H); };
+    const go = (x0, y0, x1, y1) => { const t = Math.atan2(y1 - y0, x1 - x0), head = d => [x1 - 8 * Math.cos(t + d), y1 - 8 * Math.sin(t + d)]; return L([[x0, y0], [x1, y1]], WT.small, H) + L([head(0.55), [x1, y1], head(-0.55)], WT.small, H); };
+    // three gears in a row: each one turns the other way
+    s += card(606, 522, 800, 612);
+    { const y = 576, a = 645, b = a + (24 + 17) * 1.13, c = b + (17 + 24) * 1.13;
+      s += wheel(a, y, 24, 10, -12.6) + wheel(b, y, 17, 7, 180 - 0.85 * 360 / 7) + wheel(c, y, 24, 10, 180 - 0.35 * 36);
+      s += arrow(a, y - 4, 34, 235, 305) + arrow(b, y - 4, 26, 310, 230) + arrow(c, y - 4, 34, 235, 305); }
+    // rack and pinion: turning makes sliding
+    s += card(606, 620, 800, 700);
+    { const x = 690, y = 653, teeth = []; for (let i = 0; i < 12; i++) { const u = 624 + i * 13; teeth.push([u, 686], [u + 3, 678], [u + 8, 678], [u + 11, 686]); }
+      s += S([[620, 686], ...teeth, [784, 686], [784, 694], [620, 694]], WT.part, H) + wheel(x, y, 22, 10, 90 - 0.35 * 36) + arrow(x, y, 33, 205, 295) + go(728, 664, 782, 664); }
+    // a cam: a lopsided wheel bumps the rod up and down
+    s += card(50, 690, 164, 800);
+    { const x = 96, y = 768; s += S([[x, y - 30], [x + 13, y - 17], [x + 19, y], [x + 13, y + 15], [x, y + 21], [x - 14, y + 15], [x - 19, y], [x - 13, y - 17]], WT.bold) + C(x, y, 6) + k.dot(x, y, 2, INK);
+      s += S([[x - 4, 708], [x + 4, 708], [x + 4, 732], [x - 4, 732]], WT.part, H) + S([[x - 15, 732], [x + 15, 732], [x + 15, 738], [x - 15, 738]], WT.part, H) + S([[x - 13, 714], [x - 5, 714], [x - 5, 724], [x - 13, 724]], WT.small, H) + S([[x + 5, 714], [x + 13, 714], [x + 13, 724], [x + 5, 724]], WT.small, H);
+      s += arrow(x, y, 27, 325, 400) + go(138, 736, 138, 712) + go(138, 744, 138, 768); }
 
     // ---- a spider who likes string ----
     s += G([[150, 340], [172, 444]], WT.small, H);

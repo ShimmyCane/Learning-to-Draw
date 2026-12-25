@@ -23,7 +23,7 @@ module.exports = {
       const right = P([[1, 0], [0.95, 0.5], [0.82, 0.9], [0.64, 1.05], [0.44, 1.05], [0.34, 0.95], [0.38, 0.62], [0.26, 0.82], [0.17, 0.5], [0.12, 0.15]]);
       const quill = []; for (let u = 0; u <= 0.94; u += 0.094) quill.push(T(u * len, 0));
       if (started) {
-        const o = { c: PREV, dash: "8 9" };
+        const o = { c: "#8a8a8a", dash: "9 8" };
         let out = L(left.concat(right.slice(1)), WT.part, Object.assign({ close: true }, o)) + L(quill, WT.bold);
         for (let u = 0.18; u < 0.4; u += 0.07) out += L(P([[u, -0.05], [u + 0.06, -0.35], [u + 0.13, -0.6]]), WT.small) + L(P([[u, 0.05], [u + 0.06, 0.35], [u + 0.13, 0.65]]), WT.small);
         return out;
@@ -62,7 +62,7 @@ module.exports = {
       for (let t = 0.15; t < 0.9; t += 0.13) { const x = knee[0] + (foot[0] - knee[0]) * t, y = knee[1] + (foot[1] - knee[1]) * t; o += L([[x - 8, y - 2], [x, y + 3], [x + 8, y - 2]], WT.fine); }
       o += E(knee[0], knee[1], 11, 11, WT.bold);
       const [x, y] = foot;
-      for (const [dx, dy] of [[-28, 14], [46, 13], [30, 18]]) o += S(k.ribbon([[x, y - 2], [x + dx * 0.5, y + dy * 0.35], [x + dx, y + dy - 3]], [8, 5.5, 3]), WT.part) + L([[x + dx, y + dy - 6], [x + dx * 1.22, y + dy - 1], [x + dx * 1.2, y + dy + 2]], WT.part);
+      for (const [dx, dy] of [[-28, 14], [46, 13], [30, 18]]) o += S([[x + dx * 0.93, y + dy - 7], [x + dx * 1.24, y + dy - 1], [x + dx * 0.93, y + dy]], WT.part, hard) + S(k.ribbon([[x, y - 2], [x + dx * 0.5, y + dy * 0.35], [x + dx, y + dy - 3]], [8, 6, 4.5]), WT.part);
       return o + E(x, y - 1, 9, 8, WT.part);
     };
     s += leg([165, 725], [128, 852], [152, 974]) + leg([238, 730], [208, 862], [252, 975]);
@@ -90,12 +90,12 @@ module.exports = {
     s += E(204, 290, 12, 12, WT.part) + k.dot(208, 289, 6.5, INK) + k.dot(206, 286, 2, "#fff") + L([[190, 276], [204, 272], [220, 279]], WT.bold);
     s += L([[170, 306], [186, 316], [208, 318]], WT.fine);
     // flying goggles pushed up, and a tuft
-    s += L([[148, 280], [168, 262], [190, 258], [228, 270]], WT.edge);
+    s += L([[148, 280], [168, 262], [190, 258], [221, 269]], WT.edge);
     s += E(188, 256, 14, 12, WT.bold) + E(213, 260, 13, 11, WT.bold) + E(188, 256, 8, 7, WT.fine) + E(213, 260, 7, 6, WT.fine);
     s += L([[168, 254], [150, 232], [160, 234]], WT.part) + L([[174, 250], [168, 224], [180, 236]], WT.part);
 
     // ---------- the feathers: two done, one begun, four hooks waiting ----------
-    const hang = [[392, 407], [464, 372], [538, 385], [606, 398], [670, 363], [734, 326]];
+    const hang = [[404, 436], [464, 372], [538, 385], [606, 398], [670, 363], [734, 326]];
     const under = (i) => [hang[i][0], hang[i][1] + 34];
     hang.forEach(([x, y], i) => {
       const [hx, hy] = under(i);
@@ -108,9 +108,9 @@ module.exports = {
     s += bone(SH, EL, 25, 19) + bone(EL, WR, 19, 16) + bone(WR, TIP, 16, 7);
     s += joint(EL[0], EL[1], 27) + joint(WR[0], WR[1], 23) + E(TIP[0], TIP[1], 10, 10, WT.bold) + rivet(TIP[0], TIP[1], 4);
     // shoulder gear, meshing pinion and the long pushrod
-    s += gear(276, 562, 40, 14, WT.edge) + gear(315, 592, 13, 8, WT.bold);
+    s += gear(276, 562, 40, 14, WT.edge) + '<g transform="rotate(25.4 329.5 603)">' + gear(329.5, 603, 20, 7, WT.bold) + '</g>';
     // the crank that sets it all going
-    s += L([[315, 592], [350, 604], [350, 624]], WT.edge, hard) + S(k.ribbon([[350, 622], [350, 648]], [7, 7]), WT.bold, hard) + rivet(350, 606, 4);
+    s += L([[329.5, 603], [362, 616], [362, 634]], WT.edge, hard) + S([[355, 632], [369, 632], [372, 640], [369, 662], [362, 666], [355, 662], [352, 640]], WT.bold) + [644, 651, 658].map(y => L([[355, y], [369, y]], WT.small)).join("") + rivet(329.5, 603, 4) + rivet(362, 617, 4);
 
     // ---------- a passenger on the elbow ----------
     {
@@ -143,7 +143,8 @@ module.exports = {
     for (let x = 708; x < 786; x += 14) s += L([[x, 948], [x, 990]], WT.part, hard);
     s += S([[688, 942], [796, 942], [794, 952], [690, 952]], WT.bold, hard);
     // a spanner and two loose cogs
-    s += S([[566, 984], [574, 972], [584, 974], [580, 981], [588, 987], [618, 987], [624, 980], [634, 982], [632, 990], [624, 996], [616, 992], [588, 992], [578, 997], [568, 993]], WT.part, hard);
+    s += S([[580, 980], [616, 980], [616, 988], [580, 988]], WT.part, hard);
+    for (const [x, d] of [[574, -1], [622, 1]]) s += S([[x - d * 8, 978], [x - d * 3, 973], [x + d * 4, 973], [x + d * 10, 977], [x + d * 2, 980], [x + d * 2, 988], [x + d * 10, 991], [x + d * 4, 995], [x - d * 3, 995], [x - d * 8, 990]], WT.part, hard);
     s += gear(652, 978, 11, 8) + gear(322, 980, 9, 8);
     return s;
   }

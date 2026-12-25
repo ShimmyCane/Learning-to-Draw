@@ -88,9 +88,9 @@ module.exports = {
     // ---------- ropes and pulleys ----------
     const rope = (a, b) => { let o = L([a, b], WT.bold, hard); const d = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / d, ty = (b[1] - a[1]) / d;
       for (let u = 10; u < d - 6; u += 13) { const x = a[0] + tx * u, y = a[1] + ty * u; o += L([[x - ty * 3 - tx * 3, y + tx * 3 - ty * 3], [x + ty * 3 + tx * 3, y - tx * 3 + ty * 3]], WT.fine); } return o; };
-    const pulley = (x, y) => L([[x - 7, y - 20], [x, y], [x + 7, y - 20]], WT.bold, hard) + E(x, y, 15, 15, WT.bold) + L(k.circ(x, y, 9, 24), WT.fine, { close: true }) + rivet(x, y, 3.5);
+    const pulley = (x, y) => S([[x - 9, y - 31], [x + 9, y - 31], [x + 5, y], [x - 5, y]], WT.bold, hard) + rivet(x, y - 24, 2.5) + E(x, y, 15, 15, WT.bold) + L(k.circ(x, y, 9, 24), WT.fine, { close: true }) + rivet(x, y, 3.5);
     s += rope([455, 362], [383, 905]) + rope([640, 345], [468, 354]);
-    s += pulley(455, 347) + pulley(640, 344);
+    s += pulley(455, 351) + pulley(642, 348);
     s += rope([654, 348], [642, 430]);
 
     // ---------- the winch and its mouse ----------
@@ -131,22 +131,30 @@ module.exports = {
     }
 
     // ---------- the hook, the slings and the empty platform ----------
-    const HX = 642, HY = 468;
+    const HX = 642, HY = 428;
     s += S([[HX - 13, HY - 40], [HX + 13, HY - 40], [HX + 17, HY - 22], [HX, HY - 10], [HX - 17, HY - 22]], WT.bold) + rivet(HX, HY - 27, 6);
     s += S(k.ribbon([[HX, HY - 14], [HX + 2, HY + 6], [HX + 14, HY + 20], [HX, HY + 32], [HX - 15, HY + 24], [HX - 15, HY + 12]], [6, 6.5, 7, 7, 5, 1.5]), WT.bold);
-    const corners = [[490, 766], [756, 766], [530, 732], [794, 732]];
-    for (const c of [corners[0], corners[3]]) s += L([[HX - 2, HY + 29], [c[0], c[1]]], WT.bold, hard);
-    s += S([[478, 766], [518, 732], [798, 732], [758, 766]], WT.edge, hard);
-    for (const t of [0.25, 0.5, 0.75]) s += L([[478 + 40 * t, 766 - 34 * t], [758 + 40 * t, 766 - 34 * t]], WT.fine, hard);
-    s += S([[478, 766], [758, 766], [758, 783], [478, 783]], WT.edge, hard) + S([[758, 766], [798, 732], [798, 749], [758, 783]], WT.bold, hard);
-    for (const x of [490, 560, 618, 690, 746]) s += rivet(x, 775, 3);
-    for (const c of corners) s += E(c[0], c[1] - 2, 6, 4, WT.part);
-    // the bottom of the load, just begun
-    [[572, -1], [700, 1]].forEach(([x, d]) => { s += k.dotted([[x, 748], [x + d * 3, 726], [x + d * 4, 704], [x + d * 2, 682]], 11, 2.4); });
+    // a spreader beam keeps the two ropes wide apart, so the load has a big tall room
+    const BY = 492, drop = 766;
+    s += L([[HX - 2, HY + 29], [492, BY]], WT.bold, hard) + L([[HX - 2, HY + 29], [786, BY]], WT.bold, hard);
+    s += rope([486, BY + 14], [486, drop]) + rope([792, BY + 14], [792, drop - 32]);
+    s += S([[470, BY], [800, BY], [800, BY + 15], [470, BY + 15]], WT.edge, hard);
+    for (const x of [486, 560, 642, 718, 788]) s += rivet(x, BY + 7.5, 3);
+    s += S([[478, drop], [518, drop - 34], [798, drop - 34], [758, drop]], WT.edge, hard);
+    for (const t of [0.25, 0.5, 0.75]) s += L([[478 + 40 * t, drop - 34 * t], [758 + 40 * t, drop - 34 * t]], WT.fine, hard);
+    s += L([[486, drop - 60], [486, drop - 4]], WT.bold, hard);
+    s += S([[478, drop], [758, drop], [758, drop + 16], [478, drop + 16]], WT.edge, hard) + S([[758, drop], [798, drop - 34], [798, drop - 18], [758, drop + 16]], WT.bold, hard);
+    for (const x of [490, 560, 618, 690, 746]) s += rivet(x, drop + 8, 3);
+    for (const c of [[488, drop - 4], [792, drop - 32]]) s += E(c[0], c[1], 7, 4.5, WT.part);
+    // the load, just begun in three places: two sides and a top
+    s += k.dotted([[540, 746], [540, 680]], 11, 2.4) + k.dotted([[716, 746], [716, 680]], 11, 2.4);
+    s += k.dotted(k.smooth([[590, 572], [612, 552], [638, 544], [664, 552], [686, 572]]), 11, 2.4);
     // one passenger already aboard
+    s += `<g transform="translate(0,0)">`;
     s += S([[706, 755], [712, 748], [744, 751], [748, 740], [756, 742], [754, 758], [744, 760]], WT.part) + E(722, 742, 12, 12, WT.part) + L([[722, 742], [727, 741], [726, 748], [717, 748], [715, 738], [724, 733]], WT.fine);
     s += L([[749, 741], [747, 732]], WT.small) + L([[755, 742], [759, 733]], WT.small) + k.dot(747, 731, 2, INK) + k.dot(759, 732, 2, INK);
     for (const [a, b] of [[[464, 752], [456, 766]], [[466, 772], [462, 784]]]) s += L([a, b], WT.small);
+    s += "</g>";
     return s;
   }
 };

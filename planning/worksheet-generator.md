@@ -1,5 +1,7 @@
 # Worksheet generator
 
+**First read `planning/preferences.md`**: what Jimmy likes now, and what to repeat.
+
 Give this file to Claude with one line: *"Make a sheet from this: [an idea, or a number from the list of 200]."*
 It is built from fourteen drafts that Jimmy did not like, though the ideas behind them were right. So it puts choosing first and polishing last.
 

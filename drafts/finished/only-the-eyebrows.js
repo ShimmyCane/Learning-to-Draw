@@ -1,17 +1,22 @@
-// Only the Eyebrows. A portrait gallery: twelve identical sitters, only their eyebrows still to be painted.
+// Only the Eyebrows. A portrait gallery: four identical sitters, only their eyebrows still to be painted.
 module.exports = {
   rc: { cat: "K", type: 91, level: 2, title: "Only the Eyebrows", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT } = k;
     let s = "";
-    const S = (p, w = WT.part, o = {}) => k.solid(p, Object.assign({ w }, o));
-    const L = (p, w = WT.part, o = {}) => k.line(p, Object.assign({ w }, o));
+    const S = (p, w = WT.part, o = {}) => k.solid(T(p), Object.assign({ w }, o));
+    const L = (p, w = WT.part, o = {}) => k.line(T(p), Object.assign({ w }, o));
     const hard = { soft: false };
     const C = (x, y, r, w = WT.small) => S(k.circ(x, y, r), w);
     const E = (x, y, rx, ry, w = WT.small, a0 = 0, a1 = 360) => S(k.earc(x, y, rx, ry, a0, a1), w);
     const R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
     const at = (cx, cy) => pts => pts.map(p => [cx + p[0], cy + p[1]]);
     const both = half => half.concat(half.slice(1, -1).reverse().map(p => [-p[0], p[1]]));   // mirror a right half
+
+    // T maps the face and floor drawings to a bigger or smaller size without changing line weights
+    let T = p => p;
+    const zoom = (cx, cy, z) => p => p.map(([x, y]) => [cx + (x - cx) * z, cy + (y - cy) * z]);
+    const dot = (x, y, r, c) => { const [p] = T([[x, y]]); return k.dot(p[0], p[1], r, c); };
 
     // ---- one sitter: always exactly the same ----
     const face = (cx, ey) => {
@@ -36,7 +41,7 @@ module.exports = {
       // eyes: lids, iris, a glint
       [-1, 1].forEach(d => {
         o += S(P([[d * 8, 1], [d * 14, -6], [d * 22, -7], [d * 30, -4], [d * 34, 2], [d * 28, 7], [d * 20, 9], [d * 12, 6], [d * 8, 1]]), WT.small);
-        o += k.dot(cx + d * 20, ey + 1, 5.5, k.INK) + k.dot(cx + d * 20 - 1.8, ey - 1.2, 1.7, "#fff");
+        o += dot(cx + d * 20, ey + 1, 9, k.INK) + dot(cx + d * 20 - 1.8, ey - 1.2, 2.8, "#fff");
       });
       // nose, mouth, chin, cheeks
       o += L(P([[-1, 6], [-3, 15], [-7, 21], [-3, 25], [3, 24]]), WT.small);
@@ -45,25 +50,27 @@ module.exports = {
       return o;
     };
 
+    const FW = 369, FH = 328;
+
     // ---- four kinds of frame, each with a brass plate to name the sitter ----
     const frame = (x, y, type) => {
-      const w = 178, h = 200, cx = x + w / 2;
+      const w = FW, h = FH, cx = x + w / 2;
       let o = "";
       const shape = g => {
         const a = x + g, b = x + w - g, t = y + g, u = y + h - g;
         if (type === 0) return [[a, t], [b, t], [b, u], [a, u]];
-        if (type === 1) return [[a, u], [a, t + 52]].concat(k.earc(cx, t + 52, w / 2 - g, 52, 180, 360), [[b, t + 52], [b, u]]);
+        if (type === 1) return [[a, u], [a, t + 78]].concat(k.earc(cx, t + 78, w / 2 - g, 78, 180, 360), [[b, t + 78], [b, u]]);
         const c = 30 - g * 0.4; return [[a + c, t], [b - c, t], [b, t + c], [b, u - c], [b - c, u], [a + c, u], [a, u - c], [a, t + c]];
       };
       o += S(shape(0), WT.bold, hard) + L(shape(5), WT.fine, { close: true, soft: false }) + S(shape(12), WT.part, hard);
-      if (type === 0) [[8, 8], [w - 8, 8], [8, h - 8], [w - 8, h - 8]].forEach(([a, b]) => { o += C(x + a, y + b, 9) + k.dot(x + a, y + b, 2.5, k.INK); });
-      if (type === 1) o += C(cx, y + 3, 9, WT.part) + k.dot(cx, y + 3, 2.5, k.INK);
+      if (type === 0) [[8, 8], [w - 8, 8], [8, h - 8], [w - 8, h - 8]].forEach(([a, b]) => { o += C(x + a, y + b, 9) + dot(x + a, y + b, 2.5, k.INK); });
+      if (type === 1) o += C(cx, y + 8, 9, WT.part) + dot(cx, y + 8, 2.5, k.INK);
       if (type === 2) [[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14]].forEach(([a, b]) => { o += S(k.gearPts(x + a, y + b, 9, 8), WT.small, hard) + C(x + a, y + b, 3.5, WT.fine); });
       return o;
     };
     const plate = (x, y) => {
-      const cx = x + 89, b = y + 200;
-      return S([[cx - 40, b - 14], [cx + 40, b - 14], [cx + 46, b - 6], [cx + 40, b + 4], [cx - 40, b + 4], [cx - 46, b - 6]], WT.part, hard) + k.dot(cx - 37, b - 5, 2, k.INK) + k.dot(cx + 37, b - 5, 2, k.INK);
+      const cx = x + FW / 2, b = y + FH;
+      return S([[cx - 58, b - 16], [cx + 58, b - 16], [cx + 66, b - 6], [cx + 58, b + 4], [cx - 58, b + 4], [cx - 66, b - 6]], WT.part, hard) + dot(cx - 54, b - 6, 2.5, k.INK) + dot(cx + 54, b - 6, 2.5, k.INK);
     };
 
     // ---- the brows: two painted, one to trace ----
@@ -77,26 +84,30 @@ module.exports = {
           o += S(M([[5, -13], [11, -23], [18, -22], [22, -30], [28, -27], [35, -36], [37, -29], [44, -30], [40, -20], [26, -15], [5, -9]]), WT.bold);
           [[13, -17], [23, -20], [32, -24]].forEach(([a, b]) => { o += L(M([[a, b], [a + 6, b - 4]]), WT.fine); });
         }
-        if (kind === "trace") o += L(M([[8, -24], [14, -33], [23, -37], [32, -33], [39, -24]]), WT.edge, { c: k.TRACE, dash: "7 6" });
+        if (kind === "trace") o += L(M([[8, -24], [14, -33], [23, -37], [32, -33], [39, -24]]), WT.edge, { c: k.TRACE, dash: "10 9" });
       });
       return o;
     };
 
-    const types = [[0, 1, 2, 0], [2, 0, 1, 2], [1, 2, 0, 1]];
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-      const x = 52 + c * 189, y = 196 + r * 210, cx = x + 89, ey = y + 96;
-      s += frame(x, y, types[r][c]) + face(cx, ey) + plate(x, y);
-      if (r === 0 && c < 3) s += brows(cx, ey, ["worried", "cross", "trace"][c]);
-      // a starting dot or two for the first few, then nothing
-      if ((r === 0 && c === 3) || (r === 1 && c < 2)) [-38, -9, 9, 38].forEach(dx => { s += k.dot(cx + dx, ey - 25, 2.2, k.GUIDE); });
+    // four big portraits: one painted, one to trace, one with dots, one all yours
+    const types = [0, 1, 2, 0];
+    for (let i = 0; i < 4; i++) {
+      const x = 52 + (i % 2) * (FW + 8), y = 194 + Math.floor(i / 2) * (FH + 12), cx = x + FW / 2, ey = y + 157;
+      s += frame(x, y, types[i]);
+      T = zoom(cx, ey, 1.66);
+      s += face(cx, ey);
+      if (i === 0) s += brows(cx, ey, "cross");
+      if (i === 1) s += brows(cx, ey, "trace");
+      if (i === 2) [-38, -23, -9, 9, 23, 38].forEach(dx => { s += dot(cx + dx, ey - (Math.abs(dx) === 23 ? 33 : 24), 3.5, k.TRACE); });
+      T = p => p;
+      s += plate(x, y);
     }
 
     // ---- the gallery floor ----
-    const FL = 968;
-    s += L([[50, 938], [800, 938]], WT.small, hard) + L([[50, 946], [800, 946]], WT.fine, hard);
+    const FL = 988;
     s += L([[50, FL], [800, FL]], WT.part, hard);
-    [90, 250, 420, 590, 750].forEach(x => { s += L([[x, FL], [x + (x - 425) * 0.1, 1018]], WT.fine, { soft: false, c: k.PREV }); });
-    s += L([[50, 994], [800, 994]], WT.fine, { soft: false, c: k.PREV });
+    [90, 250, 420, 590, 750].forEach(x => { s += L([[x, FL], [x + (x - 425) * 0.06, 1018]], WT.fine, { soft: false, c: k.PREV }); });
+    T = zoom(425, 1014, 0.68);
 
     // a gear lift that raises the painter
     const lx = 130, ly = 954;
@@ -111,7 +122,7 @@ module.exports = {
     s += L(M([[-18, -10], [-42, -6], [-54, -22], [-46, -36], [-38, -30]]), WT.bold);                    // tail
     s += S(M([[-15, -12], [-6, -12], [-4, -4], [6, -1], [4, 1], [-17, 1]]), WT.part) + S(M([[5, -12], [15, -12], [18, -5], [28, -2], [26, 1], [6, 1]]), WT.part);
     s += S(M([[-12, -62], [10, -62], [19, -40], [25, -10], [0, -7], [-24, -10], [-19, -40]]), WT.bold);  // smock
-    s += L(M([[-22, -20], [0, -17], [23, -20]]), WT.fine) + k.dot(lx - 6, ly - 56, 2, k.INK) + k.dot(lx - 6, ly - 45, 2, k.INK) + k.dot(lx - 6, ly - 34, 2, k.INK);
+    s += L(M([[-22, -20], [0, -17], [23, -20]]), WT.fine) + dot(lx - 6, ly - 56, 2, k.INK) + dot(lx - 6, ly - 45, 2, k.INK) + dot(lx - 6, ly - 34, 2, k.INK);
     // the brush, held in the raised paw
     s += S(k.ribbon(M([[24, -38], [42, -72], [60, -108]]), [3, 3, 3]), WT.small);
     s += S(M([[55, -104], [64, -100], [68, -108], [60, -113]]), WT.small, hard) + S(M([[60, -113], [68, -108], [74, -118], [74, -131], [66, -124]]), WT.part);
@@ -122,7 +133,7 @@ module.exports = {
     // head
     s += C(lx - 27, ly - 100, 15, WT.part) + C(lx - 27, ly - 100, 8, WT.fine) + C(lx + 13, ly - 104, 15, WT.part) + C(lx + 13, ly - 104, 8, WT.fine);
     s += S(M([[-18, -96], [-2, -101], [12, -94], [22, -82], [36, -76], [30, -68], [14, -62], [-4, -60], [-18, -68], [-23, -84]]), WT.bold);
-    s += k.dot(lx + 30, ly - 86 - 0, 4.5, k.INK) + k.dot(lx + 4, ly - 90, 3.4, k.INK) + L(M([[7, -102], [14, -104], [19, -99]]), WT.bold);
+    s += dot(lx + 30, ly - 86 - 0, 4.5, k.INK) + dot(lx + 4, ly - 90, 3.4, k.INK) + L(M([[7, -102], [14, -104], [19, -99]]), WT.bold);
     s += L(M([[18, -71], [24, -69], [29, -71]]), WT.small) + L(M([[25, -74], [46, -70]]), WT.fine) + L(M([[24, -72], [42, -62]]), WT.fine);
     s += S(M([[-24, -96], [-20, -108], [-6, -112], [8, -106], [8, -100], [-8, -100]]), WT.part) + L(M([[-9, -112], [-8, -118]]), WT.part);
 
@@ -154,7 +165,7 @@ module.exports = {
     [-1, 1].forEach(d => { s += S(Q([[d * 34, -94], [d * 33, -128], [d * 8, -108]]), WT.bold, hard) + L(Q([[d * 29, -103], [d * 29, -118], [d * 17, -108]]), WT.fine, hard); });
     s += S(Q([[-30, -100], [-17, -109], [0, -111], [17, -109], [30, -100], [35, -86], [38, -73], [30, -70], [33, -63], [20, -60], [0, -55], [-20, -60], [-33, -63], [-30, -70], [-38, -73], [-35, -86]]), WT.bold);
     s += L(Q([[-5, -109], [-3, -101]]), WT.small) + L(Q([[3, -110], [3, -100]]), WT.small);
-    [-1, 1].forEach(d => { s += E(kx + d * 13, 974 - 84, 8, 7) + k.dot(kx + d * 13, 974 - 87, 4, k.INK); [0, 1, 2].forEach(i => { s += L(Q([[d * 16, -72 + i * 4], [d * 50, -78 + i * 9]]), WT.fine); }); });
+    [-1, 1].forEach(d => { s += E(kx + d * 13, 974 - 84, 8, 7) + dot(kx + d * 13, 974 - 87, 4, k.INK); [0, 1, 2].forEach(i => { s += L(Q([[d * 16, -72 + i * 4], [d * 50, -78 + i * 9]]), WT.fine); }); });
     s += L(Q([[-22, -99], [-13, -100], [-5, -96]]), WT.bold) + L(Q([[5, -103], [13, -109], [22, -105]]), WT.bold);      // one brow up
     s += S(Q([[-5, -75], [5, -75], [0, -69]]), WT.small, hard) + L(Q([[-9, -64], [-4, -62], [0, -68], [4, -62], [9, -64]]), WT.small);
     return s;

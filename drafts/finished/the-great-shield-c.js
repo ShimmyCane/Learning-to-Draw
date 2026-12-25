@@ -23,7 +23,7 @@ module.exports = {
     s += S([[74, 306], [116, 306], [108, 322], [82, 322]], WT.bold, H);
     s += P([[95, 306], [76, 290], [78, 264], [88, 276], [92, 246], [101, 222], [104, 252], [116, 266], [112, 242], [122, 270], [114, 294], [95, 306]], WT.part);
     s += fine([[95, 300], [86, 286], [96, 262], [106, 284], [95, 300]]);
-    s += L([[70, 372], [89, 372]], WT.bold, H) + C(68, 372, 4);
+    s += S([[58, 352], [70, 352], [70, 392], [58, 392]], WT.part, H) + C(64, 359, 2.5, WT.fine) + C(64, 385, 2.5, WT.fine) + S([[70, 367], [87, 367], [87, 377], [70, 377]], WT.part, H) + S([[85, 363], [105, 363], [104, 381], [86, 381]], WT.bold, H);
     // window with a moon
     s += S([[718, 372], [718, 270], ...k.earc(750, 270, 32, 40, 180, 360), [782, 372]], WT.bold, H);
     s += L([[750, 230], [750, 372]], WT.small, H) + L([[718, 312], [782, 312]], WT.small, H);
@@ -31,9 +31,10 @@ module.exports = {
     s += L(k.starPts(766, 342, 9, 4), WT.fine, { close: true, soft: false });
     s += S([[710, 372], [790, 372], [786, 384], [714, 384]], WT.part, H);
     // two meshing gears on the wall
-    const gear = (x, y, r, n) => S(k.gearPts(x, y, r, n), WT.part, H) + C(x, y, r * 0.62, WT.fine) + C(x, y, r * 0.2, WT.small) +
+    const gear = (x, y, r, n, rot) => { const q = 360 / n, p = []; for (let i = 0; i < n; i++) for (const [a, m] of [[0, 1], [0.2, 1.25], [0.5, 1.25], [0.7, 1]]) p.push([x + r * m * Math.cos(rad(rot + (i + a) * q)), y + r * m * Math.sin(rad(rot + (i + a) * q))]); return S(p, WT.part, H); } ;
+    const wheel = (x, y, r, n, rot) => gear(x, y, r, n, rot) + C(x, y, r * 0.62, WT.fine) + C(x, y, r * 0.2, WT.small) +
       [0, 90, 180, 270].map(a => fine([[x + r * 0.2 * Math.cos(rad(a + 45)), y + r * 0.2 * Math.sin(rad(a + 45))], [x + r * 0.62 * Math.cos(rad(a + 45)), y + r * 0.62 * Math.sin(rad(a + 45))]], H)).join("");
-    s += gear(750, 466, 30, 11) + gear(772, 516, 16, 7);
+    s += wheel(748, 462, 30, 11, 66 - 0.35 * 360 / 11) + wheel(770.5, 512.5, 19.1, 7, 246 - 0.85 * 360 / 7);   // meshed: same tooth size
     // floor
     s += L([[50, 984], [800, 984]], WT.bold, H);
     for (const x of [110, 205, 425, 640, 735]) s += far([[x, 984], [425 + (x - 425) * 1.12, 1018]], H);
@@ -99,11 +100,10 @@ module.exports = {
     // ---------- arms: elbows out, coming round from behind ----------
     for (const d of [-1, 1]) {
       const X = x => 425 + d * x;
-      const keys = [[X(200), 485], [X(278), 522], [X(322), 598], [X(302), 662], [X(245), 668]];
-      s += S(k.ribbon(keys, [28, 34, 40, 36, 38]), WT.edge);
+      s += S(k.smooth([[X(190), 462], [X(250), 484], [X(305), 530], [X(340), 594], [X(341), 648], [X(312), 690], [X(268), 704], [X(232), 692], [X(232), 650], [X(262), 638], [X(280), 610], [X(272), 572], [X(244), 538], [X(190), 515]], 10), WT.edge, H);
       // tufts of fur at the elbow and along the arm
       for (const [x, y] of [[340, 612], [338, 644], [322, 670]]) s += L([[X(x - 6), y - 6], [X(x + 17), y + 6], [X(x - 8), y + 10]], WT.part, H);
-      for (const [x, y, a] of [[262, 500, 0], [296, 532, 1], [320, 578, 1], [320, 622, 0], [298, 668, 1], [282, 560, 0], [296, 640, 0]]) s += fine([[X(x), y], [X(x + 12), y + 9 + a * 3], [X(x), y + 14]], H);
+      for (const [x, y, a] of [[262, 500, 0], [296, 532, 1], [316, 578, 1], [320, 622, 0], [294, 672, 1], [290, 562, 0], [298, 642, 0]]) s += fine([[X(x), y], [X(x + 12), y + 9 + a * 3], [X(x), y + 14]], H);
     }
 
     // ---------- the shield ----------
@@ -126,15 +126,19 @@ module.exports = {
     // ---------- the hands over the edge ----------
     for (const d of [-1, 1]) {
       const X = x => 425 + d * x;
-      // back of the hand, wrapped round the rim
-      s += S([[X(250), 540], [X(225), 548], [X(212), 575], [X(214), 640], [X(206), 690], [X(222), 718], [X(252), 724], [X(270), 696], [X(276), 630], [X(272), 566], [X(250), 540]], WT.edge);
-      [[564, 0], [607, 10], [650, 6], [693, -10]].forEach(([y, extra]) => {
-        const end = 174 - extra;
-        const f = k.smooth([[X(240), y - 21], [X(214), y - 20], [X(194), y - 15], [X(end + 4), y - 17], [X(end - 14), y - 5], [X(end - 10), y + 13], [X(end + 8), y + 19], [X(196), y + 16], [X(218), y + 21], [X(240), y + 20]]);
-        s += S([[X(end - 6), y - 8], [X(end - 27), y - 3], [X(end - 36), y + 16], [X(end - 22), y + 10], [X(end - 6), y + 10]], WT.part);
-        s += k.line(f, { w: WT.edge, fill: "#fff", soft: false });
-        s += fine([[X(212), y - 12], [X(206), y], [X(212), y + 11]]) + fine([[X(202), y - 8], [X(198), y], [X(202), y + 7]]);
-        s += fine([[X(end + 8), y - 10], [X(end), y], [X(end + 6), y + 13]]);
+      // one paw: four fingers wrapped round the rim, claws under the tips
+      const ends = [174, 164, 168, 184], outline = [[X(268), 552], [X(250), 540]];
+      [564, 607, 650, 693].forEach((y, i) => {
+        const e = ends[i];
+        outline.push([X(222), y - 20], [X(198), y - 17], [X(e + 4), y - 18], [X(e - 11), y - 9], [X(e - 13), y + 7], [X(e - 2), y + 17], [X(e + 18), y + 17], [X(206), y + 16], [X(222), y + 22]);
+        s += S([[X(e), y - 6], [X(e - 25), y], [X(e - 36), y + 19], [X(e - 18), y + 13], [X(e + 2), y + 12]], WT.part);
+      });
+      outline.push([X(246), 722], [X(266), 706], [X(276), 660], [X(277), 600]);
+      s += S(k.smooth(outline.concat([outline[0]]), 8), WT.edge, H);
+      [564, 607, 650, 693].forEach((y, i) => {
+        const e = ends[i];
+        if (i < 3) s += L([[X(222), y + 22], [X(246), y + 20]], WT.part);
+        s += fine([[X(212), y - 11], [X(206), y], [X(212), y + 10]]) + fine([[X(e + 10), y - 11], [X(e + 3), y], [X(e + 9), y + 11]]);
       });
       for (const y of [578, 630, 678]) s += fine([[X(258), y], [X(248), y + 8], [X(256), y + 16]]);
     }

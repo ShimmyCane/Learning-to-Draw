@@ -1,6 +1,11 @@
 module.exports = {
   rc: { cat: "K", type: 94, level: 2, title: "Inside the Elephant", how: "", inspired: "Felix Gear Wars" },
-  draw(k) {
+  draw(k0) {
+    let M = q => q, z = 1;
+    const at = (x0, y0, x1, y1, sc) => { z = sc; M = ([x, y]) => [x1 + (x - x0) * sc, y1 + (y - y0) * sc]; };
+    const home = () => { z = 1; M = q => q; };
+    const k = Object.assign({}, k0, { solid: (p, o) => k0.solid(p.map(M), o), line: (p, o) => k0.line(p.map(M), o),
+      dot: (x, y, r, c) => k0.dot(...M([x, y]), r * z, c), dotted: (p, g, r) => k0.dotted(p.map(M), g, r) });
     const { WT, smooth, earc, circ, ribbon, gearPts, heartPts } = k;
     let s = "";
     const S = (p, w = WT.part, o = {}) => k.solid(p, Object.assign({ w }, o));
@@ -18,10 +23,13 @@ module.exports = {
     s += L([[50, 976], [800, 976]], WT.bold, { soft: false });
     for (let x = 54, i = 0; x < 745; x += 52, i++) s += T(smooth([[x, 996 + (i % 2) * 7], [x + 8, 987 + (i % 2) * 7], [x + 30, 987 + (i % 2) * 7], [x + 40, 998 + (i % 2) * 7], [x, 996 + (i % 2) * 7]], 5), { soft: false });
 
+    at(735, 500, 766, 690, 0.55);
     // ---- tail ----
     s += S(ribbon([[735, 500], [772, 560], [778, 640], [766, 705]], [9, 7, 6, 5]), WT.bold);
     for (const [a, b] of [[775, 590], [778, 625], [775, 660]]) s += V([[a - 7, b], [a + 6, b - 2]]);
     s += C([[762, 698], [776, 700], [788, 734], [780, 760], [774, 744], [766, 772], [760, 748], [748, 762], [750, 730]], WT.part, 5) + T([[765, 712], [762, 742]]) + T([[773, 712], [776, 740]]);
+
+    home();
 
     // ---- legs ----
     const leg = (x, w, top, bottom, near) => {
@@ -33,19 +41,19 @@ module.exports = {
       else for (let y = bottom - 66; y < bottom - 30; y += 9) o += V([[x + h - 18, y + 6], [x + h - 6, y - 4]]);
       return o;
     };
-    s += leg(418, 62, 780, 958, false) + leg(604, 62, 780, 958, false);
-    s += leg(318, 84, 740, 976, true) + leg(682, 86, 730, 976, true);
+    s += leg(372, 62, 850, 958, false) + leg(630, 62, 850, 958, false);
+    s += leg(272, 84, 820, 976, true) + leg(722, 86, 820, 976, true);
 
-    // ---- body ----
-    s += C([[250, 430], [340, 362], [480, 346], [630, 362], [724, 428], [756, 540], [746, 670], [700, 772], [598, 836], [440, 848], [322, 812], [260, 710], [244, 560]], WT.edge);
-    s += T(smooth([[292, 405], [390, 372], [500, 368], [620, 386], [698, 444], [734, 544], [724, 660], [682, 750]]), { soft: false });
-    for (const [x, y] of [[320, 380], [380, 363], [612, 374], [668, 400], [712, 448], [736, 512], [742, 590], [733, 662], [708, 730], [662, 788], [590, 822], [430, 832], [352, 808], [292, 748]]) s += rivet(x, y, 3.5);
-    for (let i = 0; i < 5; i++) s += V([[728 - i * 11, 690 + i * 19], [748 - i * 11, 682 + i * 19]]);
+    // ---- body: nearly all of it is the window ----
+    s += C([[172, 420], [270, 322], [480, 298], [680, 312], [768, 372], [796, 520], [790, 720], [752, 850], [620, 902], [400, 906], [240, 880], [176, 760], [158, 590]], WT.edge);
+    for (const [x, y] of [[250, 326], [330, 314], [640, 320], [718, 344], [762, 384], [782, 470], [783, 620], [776, 740], [756, 820], [712, 860], [620, 888], [520, 892], [420, 892], [320, 884], [230, 854], [190, 772], [174, 680]]) s += rivet(x, y, 3.5);
 
+    at(690, 404, 712, 340, 0.8);
     // winding key
     s += S(ribbon([[690, 404], [722, 372], [744, 352]], [8, 8, 8]), WT.bold);
     s += C([[740, 350], [736, 318], [752, 300], [770, 312], [764, 338]], WT.bold) + C([[748, 354], [776, 344], [794, 358], [786, 376], [760, 374]], WT.bold);
     s += L(circ(752, 321, 7), WT.part, { close: true }) + L(circ(776, 360, 7), WT.part, { close: true }) + rivet(744, 352, 6) + rivet(692, 402, 11);
+    at(495, 356, 480, 314, 0.75);
 
     // ---- the howdah and its driver ----
     s += V([[398, 326], [398, 250]], { w: WT.bold }) + V([[592, 326], [592, 250]], { w: WT.bold });
@@ -59,24 +67,24 @@ module.exports = {
     s += T([[458, 289], [465, 292], [473, 289]]);
     s += S(ribbon([[490, 305], [512, 318], [536, 308]], [7, 6, 5]), WT.part) + C([[532, 300], [544, 298], [550, 306], [546, 315], [534, 314]], WT.part, 5) + T([[537, 305], [548, 306]]) + T([[537, 310], [547, 311]]);
     s += S(ribbon([[446, 306], [424, 318], [412, 304]], [7, 6, 5]), WT.part) + C([[418, 294], [406, 292], [400, 300], [404, 309], [416, 308]], WT.part, 5) + T([[413, 299], [402, 300]]) + T([[413, 304], [403, 305]]);
-    s += T([[411, 304], [340, 330], [262, 382]], { w: WT.small }) + T([[539, 310], [470, 344], [300, 372]], { w: WT.fine });
     // the rail in front of the driver
     s += Q([[378, 324], [614, 324], [606, 356], [386, 356]], WT.bold) + V([[382, 333], [612, 333]]);
     for (let x = 404; x < 600; x += 26) s += L(circ(x, 345, 5), WT.fine, { close: true });
     s += V([[606, 324], [644, 236]], { w: WT.part }) + S([[642, 240], [666, 236], [690, 248], [682, 254], [692, 268], [664, 262], [632, 263]], WT.part) + rivet(645, 234, 3);
 
+    home();
     // ---- the window into the belly ----
-    const win = [[356, 472], [420, 426], [530, 410], [644, 430], [708, 500], [720, 612], [692, 718], [616, 782], [480, 800], [384, 772], [338, 678], [332, 558]];
+    const win = [[222, 420], [304, 352], [480, 330], [660, 342], [746, 402], [766, 530], [764, 710], [728, 824], [610, 864], [420, 866], [272, 844], [208, 744], [196, 570]];
     s += C(win, WT.edge);
-    const inner = win.map(([x, y]) => [526 + (x - 526) * 0.935, 604 + (y - 604) * 0.935]);
+    const inner = win.map(([x, y]) => [482 + (x - 482) * 0.95, 600 + (y - 600) * 0.95]);
     s += L(smooth(inner.concat([inner[0]])), WT.part, { soft: false });
-    for (let i = 0; i < win.length; i++) { const a = win[i], b = win[(i + 1) % win.length]; for (const p of [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]) s += k.dot(526 + (p[0] - 526) * 0.968, 604 + (p[1] - 604) * 0.968, 2.4, k.INK); }
+    for (let i = 0; i < win.length; i++) { const a = win[i], b = win[(i + 1) % win.length]; for (const p of [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]) s += k.dot(482 + (p[0] - 482) * 0.975, 600 + (p[1] - 600) * 0.975, 2.4, k.INK); }
 
     // floor plank
-    s += Q([[372, 740], [682, 740], [668, 756], [386, 756]], WT.part);
-    for (const x of [430, 505, 585]) s += V([[x, 740], [x - 2, 756]]);
-    s += V([[396, 748], [420, 747]]) + V([[520, 749], [560, 748]]) + V([[620, 747], [650, 748]]);
+    s += Q([[232, 818], [738, 818], [712, 838], [258, 838]], WT.part);
+    for (const x of [320, 440, 560, 660]) s += V([[x, 818], [x - 2, 838]]);
 
+    at(655, 740, 704, 818, 0.82);
     // ---- the champion on the pedal machine ----
     const limb = (p, w) => S(ribbon(p, w), WT.part);
     const boot = (x, y) => C([[x - 4, y - 10], [x + 9, y - 9], [x + 10, y + 3], [x - 16, y + 4], [x - 16, y - 3], [x - 5, y - 3]], WT.part, 5);
@@ -109,11 +117,15 @@ module.exports = {
     s += S(ribbon([[598, 492], [620, 476], [648, 480], [662, 496]], [4, 8, 7, 1]), WT.part) + T([[612, 484], [634, 478], [652, 489]]);
     for (const [x, y] of [[642, 532], [652, 556]]) s += C([[x, y - 8], [x + 5, y + 1], [x, y + 6], [x - 5, y + 1]], WT.small, 5);
 
-    // ---- your machine: empty pegs, a first faint gear, and where the power must go ----
+    // ---- your machine: a big open field of pegs, a first faint gear, and where the power must go ----
+    home();
     const peg = (x, y) => S(circ(x, y, 9), WT.part) + k.dot(x, y, 3.2, k.INK);
-    s += peg(406, 566) + peg(466, 492) + peg(556, 462) + peg(652, 512) + peg(394, 652) + peg(424, 710) + peg(520, 556);
-    s += k.dotted(gearPts(406, 566, 31, 9).concat([gearPts(406, 566, 31, 9)[0]]), 7, 2.1);
+    for (const [x, y] of [[350, 430], [455, 390], [570, 420], [680, 440], [290, 520], [408, 512], [520, 500], [630, 540], [340, 610], [460, 600], [560, 610], [260, 660], [395, 708], [300, 762], [430, 784]]) s += peg(x, y);
+    s += k.dotted(gearPts(477, 700, 38, 11).concat([gearPts(477, 700, 38, 11)[0]]), 7, 2.1) + peg(477, 700);
+    // the wheel that lifts the trunk: the power has to get all the way up here
+    s += gear(292, 444, 40, 12) + spokes(292, 444, 40, 6);
 
+    at(90, 330, 68, 296, 0.66);
     // ---- the head and trunk, in one piece ----
     s += S(ribbon([[152, 528], [134, 576], [142, 604], [170, 616]], [11, 8, 5, 1]), WT.part);   // far tusk
     const keys = [[168, 470], [120, 548], [94, 650], [92, 750], [112, 822], [156, 850], [200, 836], [210, 798]], wid = [42, 36, 29, 23, 19, 16, 14, 12];
@@ -145,13 +157,16 @@ module.exports = {
     for (const [x, y] of [[244, 402], [268, 384], [300, 382]]) s += rivet(x, y, 3.5);
     s += T([[270, 444], [292, 478], [294, 530]]) + T([[292, 434], [310, 470], [312, 514]]) + rivet(250, 428, 8) + V([[245, 428], [255, 428]]);
 
+    home();
+    // the trunk rope, from the wheel up into the head
+    s += V([[288, 405], [204, 340]], { w: WT.part }) + V([[303, 405], [210, 328]], { w: WT.part }) + S(circ(204, 330, 11), WT.bold) + k.dot(204, 330, 3, k.INK);
+
     // ---- a ladder up to the window ----
-    for (const x of [466, 516]) s += Q([[x - 3, 764], [x + 4, 764], [x + 11 + (x - 491) * 0.3, 976], [x + 2 + (x - 491) * 0.3, 976]], WT.part);
-    for (let y = 790, i = 0; y < 970; y += 34, i++) s += Q([[469 - i * 1.3, y], [516 + i * 2.2, y], [517 + i * 2.2, y + 7], [468 - i * 1.3, y + 7]], WT.part);
-    s += L(smooth([[462, 770], [464, 752], [476, 756]]), WT.bold) + L(smooth([[514, 770], [516, 752], [528, 756]]), WT.bold);
+    for (const x of [470, 520]) s += Q([[x - 3, 832], [x + 4, 832], [x + 8, 976], [x, 976]], WT.part);
+    for (let y = 862; y < 970; y += 30) s += Q([[472, y], [524, y], [524, y + 7], [472, y + 7]], WT.part);
 
     // ---- a mouse who is not sure about all this ----
-    const mx = 226, my = 976;
+    const mx = 112, my = 976;
     s += L(smooth([[mx - 14, my - 8], [mx - 38, my - 4], [mx - 52, my - 18], [mx - 44, my - 34], [mx - 36, my - 28]]), WT.part, { soft: false });
     s += C([[mx - 16, my - 38], [mx - 22, my - 16], [mx - 12, my - 3], [mx + 12, my - 4], [mx + 18, my - 20], [mx + 10, my - 44]], WT.bold);
     s += S(circ(mx - 16, my - 76, 15), WT.bold) + L(circ(mx - 16, my - 76, 8), WT.fine, { close: true });
@@ -162,9 +177,7 @@ module.exports = {
     s += S(earc(mx - 7, my - 4, 10, 4, 0, 360), WT.part) + S(earc(mx + 13, my - 4, 10, 4, 0, 360), WT.part);
 
     // ---- spare parts ----
-    s += gear(764, 950, 20, 8, WT.part);
-    const coil = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * 6 * 2 * Math.PI; coil.push([92 + i * 0.5 + 6 * Math.sin(a), 962 - 11 * Math.cos(a)]); }
-    s += L(coil, WT.small);
+    s += gear(182, 954, 20, 8, WT.part);
     return s;
   }
 };

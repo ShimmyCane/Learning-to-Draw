@@ -2,7 +2,8 @@
 
 Purpose: easy follow-along drawing worksheets to print (Letter, one- or two-sided) for the kids: lines and shapes first, then letters, 3-D, and step-by-step things like a cat or a car. Lives inside the Felix Maze repo for now; self-contained so it can move to its own repo later (copy this folder, nothing outside it is used except the `../index.html` link back).
 
-- Design: `schematic.md` · Process (generate → review → print): `process.md` · Quality check: `qc.md` · Goals: `todo.md`
+- **Read `planning/preferences.md` before any drawing or review work.** After Jimmy reviews, run `node tools/save_reviews.js` first.
+- Design: `schematic.md` · Process (six stages): `process.md` · Quality check: `qc.md` · Goals: `todo.md`
 - Research: start at `research/README.md`; `research/topics.md` and `research/index.html` (a new "What I was thinking" panel per round)
 - Q&A history: `convo/` (never compact; start a new version instead)
 - AI notes: `04 AI/brief.md` and `04 AI/lessons.md`

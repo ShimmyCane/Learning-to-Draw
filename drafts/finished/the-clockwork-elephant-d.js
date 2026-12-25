@@ -52,7 +52,7 @@ module.exports = {
     };
     s += leg(112, 390, 30) + leg(205, 390, 36);
     // tail, a chain with a tassel
-    s += L([[66, 420], [54, 445], [60, 478]], WT.bold) + S([[60, 474], [52, 488], [52, 502], [57, 497], [61, 510], [66, 497], [71, 501], [68, 486]], WT.part) + L([[58, 482], [57, 494]], WT.fine) + L([[64, 482], [65, 494]], WT.fine);
+    s += L([[98, 410], [68, 424], [54, 448], [60, 478]], WT.bold) + S([[60, 474], [52, 488], [52, 502], [57, 497], [61, 510], [66, 497], [71, 501], [68, 486]], WT.part) + L([[58, 482], [57, 494]], WT.fine) + L([[64, 482], [65, 494]], WT.fine);
 
     // ---------- head ----------
     s += S([[92, 330], [110, 262], [140, 246], [176, 224], [214, 219], [250, 236], [278, 278], [292, 330], [288, 385], [262, 420], [215, 432], [160, 440], [105, 420]], WT.edge);
@@ -61,6 +61,7 @@ module.exports = {
     const keys = [[240, 355], [345, 352], [455, 368], [580, 362], [682, 400], [718, 475], [668, 552], [545, 585], [405, 572], [265, 588], [162, 630], [128, 700], [172, 765], [290, 792], [420, 778], [525, 798], [585, 845], [610, 905]];
     const wid = [50, 45, 42, 41, 40, 39, 38, 37, 35, 34, 33, 31, 30, 28, 26, 24, 21, 18];
     s += S(k.ribbon(keys, wid), WT.edge);
+    s += '<rect x="226" y="301" width="46" height="108" fill="#fff"/>';
     const sp = k.smooth(keys), W = sp.map((_, i) => { const t = i / 8, a = Math.min(wid.length - 1, Math.floor(t)), b = Math.min(wid.length - 1, a + 1); return wid[a] + (wid[b] - wid[a]) * (t - a); });
     const len = [0]; for (let i = 1; i < sp.length; i++) len.push(len[i - 1] + Math.hypot(sp[i][0] - sp[i - 1][0], sp[i][1] - sp[i - 1][1]));
     const total = len[len.length - 1];
@@ -87,7 +88,7 @@ module.exports = {
     s += L(across(total - 24, 5), WT.part) + L(across(total - 16, 5), WT.part);
     s += S([[591, 898], [586, 916], [590, 930], [602, 934], [622, 930], [636, 918], [636, 906], [628, 896]], WT.edge);
     s += S([[592, 923], [602, 915], [620, 909], [634, 909], [631, 919], [620, 928], [604, 931]], WT.part) + E(605, 923, 4.5, 3.5, WT.small) + E(621, 917, 4.5, 3.5, WT.small);
-    for (const [a, b] of [[[646, 938], [660, 950]], [[634, 945], [641, 960]], [[618, 948], [619, 963]]]) s += L([a, b], WT.small, { c: PREV });
+    for (const [a, b] of [[[646, 938], [660, 950]], [[634, 945], [641, 960]], [[618, 948], [619, 963]]]) s += L([a, b], WT.small);
 
     // ---------- collar, face, ear ----------
     s += S([[268, 296], [296, 304], [310, 355], [300, 406], [272, 412], [282, 356]], WT.bold);
@@ -99,12 +100,12 @@ module.exports = {
     // mouth, tusk with a gold band
     s += L([[258, 402], [246, 418], [228, 420]], WT.bold);
     s += S([[240, 388], [262, 420], [296, 448], [336, 456], [374, 436], [346, 440], [316, 430], [292, 410], [272, 382]], WT.edge);
-    s += L([[252, 410], [281, 390]], WT.part) + L([[263, 423], [292, 408]], WT.part) + L([[297, 440], [320, 447], [345, 446]], WT.fine);
+    s += L([[254, 407], [277, 391]], WT.part) + L([[267, 424], [291, 409]], WT.part) + L([[297, 440], [320, 447], [345, 446]], WT.fine);
     // headcloth with fringe and a plume
     s += S([[154, 232], [178, 214], [220, 212], [252, 236], [236, 252], [222, 272], [210, 250], [188, 244]], WT.bold);
     s += L([[166, 232], [190, 224], [222, 224], [240, 238]], WT.fine) + L(k.starPts(218, 238, 9, 4), WT.small, Object.assign({ close: true }, hard));
     s += S([[196, 214], [182, 197], [200, 200], [208, 192], [214, 204], [232, 197], [222, 214]], WT.part);
-    for (const x of [222]) s += L([[x, 272], [x - 4, 286]], WT.small) + L([[x, 272], [x + 4, 286]], WT.small) + L([[x, 272], [x, 288]], WT.small);
+    for (const x of [222]) s += L([[x, 272], [x - 4, 286]], WT.small) + L([[x, 272], [x + 4, 286]], WT.small) + L([[x, 272], [x, 288]], WT.small) + E(x, 272, 4, 4, WT.small);
     // the big ear, soft-edged like a leaf
     s += S([[182, 262], [150, 236], [106, 236], [72, 264], [58, 314], [66, 372], [88, 412], [112, 402], [132, 430], [156, 402], [178, 396], [190, 340]], WT.edge);
     s += L(k.smooth([[170, 274], [140, 254], [108, 255], [86, 278], [76, 318], [82, 366], [97, 392], [115, 383], [132, 405], [148, 383], [165, 375]]), WT.part, hard);
@@ -135,7 +136,7 @@ module.exports = {
       s += S([[x, y - 109], [x + 8, y - 124], [x + 24, y - 128], [x + 38, y - 116], [x + 24, y - 118], [x + 30, y - 106], [x + 16, y - 111], [x + 6, y - 107]], WT.part);
       s += S(k.ribbon([[x + 4, y - 50], [x - 14, y - 30], [x - 36, y - 38]], [8, 6.5, 5]), WT.bold);                        // arm
       s += E(x - 39, y - 39, 7, 7, WT.part) + L([[x - 45, y - 40], [x - 38, y - 38]], WT.fine);
-      s += L([[x - 40, y - 45], [x - 100, y - 28], [x - 170, y - 24], [x - 228, y - 36]], WT.small) + L([[x - 40, y - 33], [x - 52, y - 10], [x - 56, y - 2]], WT.small);
+      s += L([[x - 40, y - 45], [x - 100, y - 28], [x - 170, y - 24], [x - 236, y - 13]], WT.small);
     }
     // two saddles still waiting
     const waiting = (x, y) => {
@@ -150,8 +151,9 @@ module.exports = {
     s += waiting(430, 539) + waiting(352, 759);
 
     // a bird who has found a good perch
+    let perch = 999; for (let u = 0; u < total; u += 3) for (const v of [-1, 1]) { const q = at(u, v); if (Math.abs(q[0] - 705) < 6 && q[1] < perch) perch = q[1]; }
     {
-      const x = 705, y = 385;
+      const x = 705, y = perch - 24;
       s += L([[x - 5, y + 10], [x - 8, y + 24]], WT.part) + L([[x + 7, y + 10], [x + 7, y + 25]], WT.part) + L([[x - 14, y + 24], [x - 3, y + 24]], WT.small) + L([[x + 1, y + 25], [x + 12, y + 25]], WT.small);
       s += S([[x - 14, y - 6], [x, y - 14], [x + 16, y - 6], [x + 36, y - 18], [x + 32, y - 8], [x + 40, y - 6], [x + 20, y + 8], [x + 4, y + 13], [x - 12, y + 8]], WT.bold);
       s += E(x - 14, y - 14, 12, 12, WT.bold) + k.dot(x - 17, y - 17, 2.5, INK) + S([[x - 25, y - 17], [x - 39, y - 11], [x - 24, y - 9]], WT.part, hard);
@@ -161,13 +163,13 @@ module.exports = {
     // ---------- the mouse in the doorway ----------
     {
       const x = 372, y = 956;
-      s += '<g transform="translate(372 956) scale(1.25) translate(-372 -956)">';
+      s += '<g transform="translate(372 961) scale(1.25) translate(-372 -956)">';
       s += L(k.smooth([[x + 14, y + 18], [x + 30, y + 23], [x + 40, y + 14], [x + 38, y + 3], [x + 31, y + 2]]), WT.part);
       s += S([[x - 16, y + 24], [x - 18, y + 4], [x - 8, y - 10], [x + 8, y - 10], [x + 18, y + 6], [x + 16, y + 24]], WT.bold);
       s += E(x - 16, y - 34, 11, 11, WT.bold) + E(x + 16, y - 34, 11, 11, WT.bold) + E(x - 16, y - 34, 6, 6, WT.fine) + E(x + 16, y - 34, 6, 6, WT.fine);
       s += E(x, y - 18, 17, 15, WT.bold) + k.dot(x - 6, y - 24, 2.6, INK) + k.dot(x + 6, y - 24, 2.6, INK) + E(x, y - 12, 3.5, 2.6, WT.part);
       s += E(x, y - 5, 3, 4, WT.small);                                                  // mouth open: "oh"
-      for (const d of [-1, 1]) s += L([[x + d * 6, y - 12], [x + d * 24, y - 16]], WT.fine) + L([[x + d * 6, y - 10], [x + d * 23, y - 6]], WT.fine) + S(k.ribbon([[x + d * 11, y - 2], [x + d * 22, y + 4], [x + d * 25, y - 8]], [4.5, 4, 3.5]), WT.part) + E(x + d * 25, y - 11, 4.5, 4.5, WT.small) + E(x + d * 9, y + 24, 8, 4, WT.part);
+      for (const d of [-1, 1]) s += L([[x + d * 6, y - 12], [x + d * 24, y - 18]], WT.small) + L([[x + d * 6, y - 10], [x + d * 24, y - 9]], WT.small) + S(k.ribbon([[x + d * 11, y + 2], [x + d * 26, y + 8], [x + d * 32, y - 6]], [5, 4.5, 3.5]), WT.part) + E(x + d * 33, y - 9, 5.5, 5.5, WT.part) + L([[x + d * 31, y - 14], [x + d * 31, y - 9]], WT.fine) + L([[x + d * 35, y - 14], [x + d * 35, y - 9]], WT.fine) + E(x + d * 9, y + 24, 8, 4, WT.part);
       s += "</g>";
     }
 
@@ -175,11 +177,11 @@ module.exports = {
     s += S([[668, 964], [662, 992], [674, 992], [682, 964]], WT.part, hard) + S([[760, 964], [766, 992], [754, 992], [746, 964]], WT.part, hard);
     s += L([[668, 980], [760, 980]], WT.part, hard);
     s += S([[648, 952], [780, 952], [776, 966], [652, 966]], WT.bold, hard);
-    for (let x = 660; x < 776; x += 16) s += L([[x, 966], [x + 8, 976], [x + 16, 966]], WT.fine);
-    const nut = (x, y) => { const o = []; for (let a = 0; a <= 360; a += 15) { const c = Math.cos(a / 57.3); o.push([x + 34 * c, y + 17 * Math.sin(a / 57.3) * (1 - 0.34 * Math.exp(-c * c / 0.09))]); } return o; };
-    s += S(nut(692, 935), WT.bold);
-    for (const [a, b] of [[672, 934], [684, 944], [686, 930], [710, 934], [718, 944], [705, 946]]) s += L([[a, b], [a + 5, b - 3]], WT.small);
-    s += k.dotted(k.smooth(nut(752, 936)), 7, 1.8) + k.dotted(k.smooth(nut(722, 910)), 7, 1.8);
+    for (let x = 660; x < 764; x += 16) s += L([[x, 966], [x + 8, 976], [x + 16, 966]], WT.fine);
+    const nut = (x, y) => { const o = []; for (let a = 0; a <= 360; a += 15) { const c = Math.cos(a / 57.3); o.push([x + 30 * c, y + 17 * Math.sin(a / 57.3) * (1 - 0.34 * Math.exp(-c * c / 0.09))]); } return o; };
+    s += S(nut(682, 935), WT.bold);
+    for (const [a, b] of [[662, 934], [674, 944], [676, 930], [700, 934], [704, 944], [693, 946]]) s += L([[a, b], [a + 5, b - 3]], WT.small);
+    s += k.dotted(k.smooth(nut(748, 935)), 7, 2) + k.dotted(k.smooth(nut(715, 900)), 7, 2);
     return s;
   }
 };

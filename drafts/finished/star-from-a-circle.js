@@ -32,7 +32,7 @@ module.exports = {
     for (let i = 0; i < 24; i++) { const [x, y] = P(269.5, i * 15 - 90); s += i % 2 ? S(circ(x, y, 3.6, 16), WT.small) : S(starPts(x, y, 7, 3), WT.small, H); }
 
     // ---------- the hidden lines (very light: the child's) ----------
-    const faint = { c: GUIDE, soft: false };
+    const faint = { c: PREV, soft: false };
     const V = i => P(240, i * 30 - 90);
     s += L(circ(CX, CY, 240, 120), WT.small, faint) + L(circ(CX, CY, 120, 90), WT.small, faint);
     for (let i = 0; i < 6; i++) { const [x, y] = P(120, i * 60 - 90); s += L(circ(x, y, 120, 90), WT.small, faint); }
@@ -45,10 +45,13 @@ module.exports = {
     s += L([V(0), In(-60), V(2), In(0), V(4)], WT.edge, H);
 
     // ---------- the little gear that turns it, with a crank ----------
-    s += beam([150, 800], [128, 884], 8) + beam([172, 800], [194, 884], 8);
-    s += S(gearPts(164, 778, 40, 11), WT.bold, H) + L(circ(164, 778, 28), WT.part);
-    for (let a = 20; a < 360; a += 90) s += L([P(8, a, 164, 778), P(28, a, 164, 778)], WT.part, H);
-    s += S(ribbon([[164, 778], [128, 792], [100, 806]], [7, 6, 6]), WT.part) + S(circ(164, 778, 9), WT.part) + dot(164, 778, 3.5, INK);
+    s += beam([142, 806], [118, 884], 8) + beam([174, 806], [198, 884], 8);
+    // same tooth spacing as the great wheel, set so one tooth sits in its gap
+    const small = [];
+    for (let i = 0; i < 9; i++) [[0, 43], [7, 55], [21, 55], [28, 43]].forEach(([d, r]) => small.push(P(r, -52 + i * 40 + d, 158, 784)));
+    s += S(small, WT.bold, H) + L(circ(158, 784, 31), WT.part);
+    for (let a = 20; a < 360; a += 90) s += L([P(9, a, 158, 784), P(31, a, 158, 784)], WT.part, H);
+    s += S(ribbon([[158, 784], [128, 796], [100, 806]], [7, 6, 6]), WT.part) + S(circ(158, 784, 10), WT.part) + dot(158, 784, 3.5, INK);
     s += S([[72, 800], [101, 798], [103, 813], [73, 816]], WT.bold) + S(circ(100, 806, 4.5), WT.small);
 
     // ---------- the owl on top ----------

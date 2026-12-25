@@ -44,19 +44,25 @@ module.exports = {
       return (x, y) => [cx + c * x * 1.06 - n * y * flip * 1.06, cy + n * x * 1.06 + c * y * flip * 1.06];
     };
     const P = (T, a) => a.map(q => T(q[0], q[1]));
-    const handPts = [[36, -31], [56, -42], [80, -49], [108, -51], [134, -42], [149, -23], [152, 2], [142, 27], [120, 44], [92, 49], [66, 43], [48, 35], [36, 31]];
+    // eight different shapes; each begins and ends at the cuff
     const thumbPts = [[50, -26], [60, -54], [78, -72], [98, -78], [113, -72], [114, -60], [104, -52], [100, -40], [98, -28]];
+    const fingers = [[36, -30], [56, -40], [66, -58], [80, -72], [92, -70], [91, -56], [82, -44], [100, -47], [130, -50], [144, -43], [138, -32], [108, -27], [138, -25], [158, -18], [160, -6], [146, -1], [112, -2], [142, 4], [158, 11], [156, 23], [140, 25], [108, 21], [128, 29], [140, 39], [132, 49], [112, 47], [84, 45], [56, 42], [36, 31]];
+    const SHAPES = [
+      fingers,                                                                                                                      // knight's gauntlet
+      [[36, -31], [56, -42], [80, -49], [108, -51], [134, -42], [149, -23], [152, 2], [142, 27], [120, 44], [92, 49], [66, 43], [48, 35], [36, 31]],   // mitten
+      fingers,                                                                                                                      // five fingers
+      [[36, -30], [54, -48], [88, -63], [128, -61], [152, -42], [160, -10], [154, 24], [134, 48], [100, 56], [64, 48], [36, 31]],     // boxing glove
+      [[36, -30], [60, -50], [100, -64], [138, -54], [160, -28], [163, -12], [146, -20], [120, -18], [90, -4], [118, 6], [142, 18], [158, 20], [142, 40], [112, 52], [70, 46], [36, 31]],   // pincer
+      [[36, -30], [62, -42], [96, -56], [128, -63], [154, -62], [132, -44], [106, -24], [132, -17], [163, -1], [132, 12], [106, 17], [128, 34], [146, 56], [118, 54], [92, 48], [62, 44], [36, 31]],   // three claws
+      [[36, -28], [66, -36], [94, -44], [114, -58], [126, -72], [142, -71], [147, -57], [135, -47], [116, -32], [106, -17], [134, -13], [149, -18], [163, -7], [163, 8], [149, 16], [134, 9], [106, 12], [116, 27], [133, 40], [145, 52], [140, 67], [124, 68], [114, 56], [94, 41], [64, 39], [36, 31]],   // frog
+      [[36, -30], [70, -44], [108, -60], [142, -63], [162, -52], [152, -38], [164, -22], [151, -9], [157, 8], [141, 16], [139, 31], [116, 35], [88, 43], [60, 41], [36, 31]]   // flipper
+    ];
     const cuffPts = [[-6, -46], [8, -42], [22, -37], [39, -31], [40, 0], [39, 31], [22, 37], [8, 42], [-6, 46], [-13, 24], [-15, 0], [-13, -24]];
     const bandPts = [[34, -34], [46, -35], [50, 0], [46, 35], [34, 34], [38, 0]];
-    const glove = (T, w = WT.edge) => S(P(T, thumbPts), w) + S(P(T, handPts), w) + S(P(T, cuffPts), w) + S(P(T, bandPts), WT.part);
-    const dottedGlove = T => {
-      const out = [[-13, -24], [-6, -46], [8, -42], [22, -37], [39, -31], [56, -42], [80, -49], [108, -51], [134, -42], [149, -23], [152, 2], [142, 27], [120, 44], [92, 49], [66, 43], [48, 35], [39, 31], [22, 37], [8, 42], [-6, 46], [-13, 24], [-15, 0], [-13, -24]];
-      const blank = a => L(k.smooth(P(T, a)), 0.1, { close: true, fill: "#fff", c: "none", soft: false });
-      // white inside so the arm vanishes into it; the cuff is already drawn, the child traces the hand
-      return blank(thumbPts) + blank(handPts) + k.dotted(k.smooth(P(T, thumbPts.slice(1, 8)), 8), 11, 2.4) +
-        k.dotted(k.smooth(P(T, [[39, -31], [56, -42], [80, -49], [108, -51], [134, -42], [149, -23], [152, 2], [142, 27], [120, 44], [92, 49], [66, 43], [48, 35], [39, 31]]), 8), 11, 2.4) +
-        S(P(T, cuffPts), WT.edge) + S(P(T, bandPts), WT.part);
-    };
+    const outline = (T, i) => k.smooth(P(T, SHAPES[i]), 8);
+    const glove = (T, i) => (i === 1 ? S(P(T, thumbPts), WT.edge) : "") + S(outline(T, i), WT.edge, hard) + S(P(T, cuffPts), WT.edge) + S(P(T, bandPts), WT.part);
+    // white inside so the arm vanishes into it; the cuff is already drawn, the child traces the hand
+    const dottedGlove = (T, i) => S(outline(T, i), 0.1, { c: "none", soft: false }) + k.dotted(outline(T, i), 11, 2.5) + S(P(T, cuffPts), WT.edge) + S(P(T, bandPts), WT.part);
 
     // ---- far sea: bubbles and two little fish ----
     const bubble = (x, y, r) => L(k.circ(x, y, r), WT.small, { close: true }) + L(k.earc(x, y, r * 0.62, r * 0.62, 190, 265), WT.fine);
@@ -87,7 +93,7 @@ module.exports = {
 
     // ---- the eight arms (far ones first) ----
     const G = [
-      [222, 366, -132, -1], [628, 366, -48, 1], [218, 535, 184, -1], [632, 535, -4, 1],
+      [222, 366, -132, -1], [628, 366, -48, 1], [230, 535, 184, -1], [622, 535, -4, 1],
       [222, 704, 154, -1], [628, 704, 26, 1], [342, 832, 108, -1], [508, 832, 72, 1]
     ];
     const back = (i, d) => { const [x, y, g] = G[i], a = g * Math.PI / 180; return [x - Math.cos(a) * d, y - Math.sin(a) * d]; };
@@ -97,12 +103,12 @@ module.exports = {
       [[478, 456], [534, 458], [578, 434]],
       [[366, 484], [314, 520]],
       [[484, 484], [536, 520]],
-      [[374, 500], [344, 592], [304, 660]],
-      [[476, 500], [506, 592], [546, 660]],
+      [[374, 500], [346, 584], [308, 650]],
+      [[476, 500], [504, 584], [542, 650]],
       [[402, 500], [376, 605], [384, 708]],
       [[448, 500], [474, 605], [466, 708]]
     ];
-    const state = ["gauntlet", "mitten", "blank", "blank", "dots", "dots", "blank", "dots"];
+    const state = ["gauntlet", "mitten", "blank", "blank", "dots", "dots", "blank", "dots"];   // two finished, three to design, three to trace
     const sucker = [-1, 1, -1, 1, -1, 1, -1, 1];
     [6, 7, 4, 5, 2, 3, 0, 1].forEach(i => {
       {
@@ -115,16 +121,15 @@ module.exports = {
     // ---- the gloves ----
     G.forEach((g, i) => {
       const T = frame(...g);
-      if (state[i] === "dots") { s += dottedGlove(T); return; }
-      s += glove(T);
-      if (state[i] === "gauntlet") {                   // finished: plates like roof tiles
-        [118, 96, 74].forEach(x => { s += L(P(T, [[x - 2, x > 110 ? -48 : -49], [x + 10, -26], [x + 14, 0], [x + 10, 26], [x - 2, x > 110 ? 45 : 47]]), WT.part); });
-        [106, 84].forEach(x => [-30, 0, 30].forEach(y => { s += L(k.circ(...T(x + (y ? 0 : 4), y), 2.6), WT.small, { close: true }); }));
-        s += L(P(T, [[84, -68], [92, -54], [86, -44]]), WT.small) + L(P(T, [[98, -74], [104, -61], [100, -50]]), WT.small);
-        s += L(P(T, [[134, -24], [141, -8], [141, 10], [133, 26]]), WT.fine);
-        // a second lip on each plate, and pointed knuckle studs
-        [118, 96, 74].forEach(x => { s += L(P(T, [[x - 6, -44], [x + 5, -24], [x + 9, 0], [x + 5, 24], [x - 6, 41]]), WT.fine); });
-        [-31, -11, 10, 30].forEach(y => { const c = T(62, y); s += E(c[0], c[1], 8.5, 8.5, WT.part) + L(k.earc(c[0], c[1], 4.5, 4.5, 170, 280), WT.fine); });
+      if (state[i] === "dots") { s += dottedGlove(T, i); return; }
+      s += glove(T, i);
+      if (state[i] === "gauntlet") {                   // finished: jointed armour on every finger
+        const plate = (x, y, w) => L(P(T, [[x - 3, y - w], [x + 3, y], [x - 3, y + w]]), WT.part) + L(P(T, [[x - 8, y - w + 1], [x - 2, y], [x - 8, y + w - 1]]), WT.fine);
+        [[114, -38, 10], [130, -39, 9], [120, -13, 11], [140, -11, 8], [120, 10, 9], [140, 14, 8], [114, 33, 9]].forEach(a => { s += plate(...a); });
+        s += L(P(T, [[68, -48], [77, -46], [84, -45]]), WT.part) + L(P(T, [[74, -60], [84, -57], [91, -56]]), WT.part);
+        s += L(P(T, [[96, -47], [108, -27], [112, -2], [108, 21], [98, 45]]), WT.part);
+        [-34, -13, 9, 32].forEach(y => { const c = T(92, y); s += E(c[0], c[1], 8, 8, WT.part) + L(k.earc(c[0], c[1], 4, 4, 170, 280), WT.fine); });
+        [-24, -8, 8, 24].forEach(y => { s += L(k.circ(...T(62, y), 2.8), WT.small, { close: true }); });
         const c = T(13, 0);
         s += S(k.gearPts(c[0], c[1], 13, 9), WT.part, hard) + E(c[0], c[1], 5, 5, WT.small);
         [-30, 30].forEach(y => { s += L(k.circ(...T(6, y), 3), WT.small, { close: true }); });
@@ -141,9 +146,14 @@ module.exports = {
         const pom = []; for (let a = 0; a < 9; a++) for (let j = 0; j <= 6; j++) { const g = (a + j / 6) * Math.PI * 2 / 9, r = 12.5 + 4 * Math.sin(Math.PI * j / 6); pom.push([q[0] + r * Math.cos(g), q[1] + r * Math.sin(g)]); }
         s += S(pom, WT.part, hard) + L(k.earc(q[0], q[1], 6, 6, 20, 200), WT.fine);
       }
-      if (i === 2) s += k.dotted(k.heartPts(...T(98, 0), 21), 9, 2);
-      if (i === 3) [78, 108].forEach(x => { s += k.dotted(k.smooth(P(T, [[x, -44], [x + 12, 0], [x, 44]]), 8), 9, 2); });
-      if (i === 6) s += [[-23, 78], [2, 118], [23, 80]].map(([y, x]) => { const p = k.starPts(...T(x, y), 19, 8); return k.dotted(p.concat([p[0]]), 7.5, 1.9); }).join("");
+      if (i === 2) s += k.dotted(k.heartPts(...T(70, 4), 19), 9, 2);
+      if (i === 3) {                                   // the boxing glove's thumb and laces; stripes to start
+        s += L(P(T, [[50, -24], [76, -34], [112, -32], [130, -16], [124, -2], [108, -2], [96, -14], [62, -16]]), WT.part);
+        [-22, -8, 6, 20].forEach(y => { s += L(P(T, [[2, y], [18, y + 10]]), WT.small, hard) + L(P(T, [[18, y], [2, y + 10]]), WT.small, hard); });
+        s += k.dotted(k.smooth(P(T, [[100, 8], [130, 4], [155, 10]]), 8), 9, 2) + k.dotted(k.smooth(P(T, [[90, 30], [120, 28], [147, 32]]), 8), 9, 2);
+      }
+      if (i === 2) [-38, -13, 11, 34].forEach(y => { s += L(P(T, [[108, y - 9], [103, y], [108, y + 9]]), WT.fine); });
+      if (i === 6) { const p = k.starPts(...T(74, 2), 25, 11); s += k.dotted(p.concat([p[0]]), 8, 2); [[136, -59], [151, 0], [130, 55]].forEach(([x, y]) => { s += L(k.circ(...T(x, y), 7), WT.small, { close: true }); }); }
     });
 
     // ---- the head ----
