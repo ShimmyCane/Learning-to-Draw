@@ -1,6 +1,6 @@
-# Rough sketches
+# Rough sketches, round 1
 
-40 roughs for choosing, not for printing. Say yes or no on the site's `sort.html` (grown-ups page).
+40 roughs. Picks: `round1.md`.
 
 <table>
 <tr><td align="center" width="25%"><a href="a-feather-slowly.svg"><img src="a-feather-slowly.svg" width="200"></a><br>A Feather, Slowly</td><td align="center" width="25%"><a href="aztec-steps.svg"><img src="aztec-steps.svg" width="200"></a><br>Aztec Steps</td><td align="center" width="25%"><a href="bounce.svg"><img src="bounce.svg" width="200"></a><br>Bounce</td><td align="center" width="25%"><a href="chain-mail.svg"><img src="chain-mail.svg" width="200"></a><br>Chain Mail</td></tr>

@@ -4,12 +4,13 @@
   const { esc, store } = APP, $ = id => document.getElementById(id);
   const ideaOf = c => LTD_IDEAS.find(i => i.code === c);
   const loved = () => LTD_IDEAS.map(i => ({ i, n: APP.hearts(i.code) })).filter(x => x.n).sort((a, b) => b.n - a.n || a.i.title.localeCompare(b.i.title));
-  const answer = c => ["", "younger", "older"].map(w => APP.latest(c, "sketch", w)).filter(Boolean).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
+  const answer = c => ["", "younger", "older"].map(w => APP.latest(c, "pick", w)).filter(Boolean).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
 
+  const picks = () => LTD_SKETCHES.flatMap(s => s.options.map(o => Object.assign({ name: s.title + " " + o.letter }, o))).filter(o => { const a = answer(o.code); return a && a.score === 1; });
   function render() {
-    const ans = LTD_SKETCHES.map(s => [s, answer(s.code)]), yes = ans.filter(x => x[1] && x[1].score), left = ans.filter(x => !x[1]).length;
-    $("sketches").innerHTML = LTD_SKETCHES.length ? `<div class="row"><div><b>Rough sketches</b><small>${left} to sort · ${yes.length} yes</small></div><a class="big go" href="sort.html">Sort them</a></div>` +
-      (yes.length ? `<div class="row">${yes.map(([s]) => `<a href="sort.html"><img src="${esc(s.src)}" alt="${esc(s.title)}"></a>`).join("")}</div>` : "") : "";
+    const yes = picks(), left = LTD_SKETCHES.filter(s => !s.options.every(o => answer(o.code))).length;
+    $("sketches").innerHTML = LTD_SKETCHES.length ? `<div class="row"><div><b>Rough sketches</b><small>${left} set${left === 1 ? "" : "s"} to look at · ${yes.length} picked</small></div><a class="big go" href="sort.html">Choose</a></div>` +
+      (yes.length ? `<div class="row">${yes.map(o => `<a href="sort.html"><img src="${esc(o.src)}" alt="${esc(o.name)}"></a>`).join("")}</div>` : "") : "";
     $("who").innerHTML = BANK.WHO.map(([k, t]) => `<label><input type="radio" name="who" value="${k}"${k === APP.who() ? " checked" : ""}> ${t}</label>`).join("");
     const l = loved();
     $("loved").innerHTML = l.map(({ i, n }) => `<div class="row"><div><b>${esc(i.title)}</b><small>${esc(i.text)}</small><small>${esc(i.kind)} · ${esc(i.teaches)}</small></div><span style="flex:none">${"❤️".repeat(n)}</span></div>`).join("") || '<p class="small">No hearts yet. Tap them on the home page.</p>';
@@ -48,7 +49,7 @@
 
   // ---------- copy, account, problems ----------
   $("copy").addEventListener("click", async () => {
-    const text = ["Learning to Draw", "", "Loved ideas:", ...loved().map(x => `- ${x.i.title} (${x.n})`), "", "Sketches:", ...LTD_SKETCHES.map(s => { const a = answer(s.code); return `- ${s.title}: ${a ? (a.score ? "yes" : "no") : "no answer yet"}`; }), "", "Notes:", ...APP.openFlags().map(f => `- ${f.code === APP.NOTE ? "" : f.code + ": "}${f.note || f.reason}`)].join("\n");
+    const text = ["Learning to Draw", "", "Loved ideas:", ...loved().map(x => `- ${x.i.title} (${x.n})`), "", "Picked sketches:", ...picks().map(o => `- ${o.name}: ${o.title}`), "", "Notes:", ...APP.openFlags().map(f => `- ${f.code === APP.NOTE ? "" : f.code + ": "}${f.note || f.reason}`)].join("\n");
     try { await navigator.clipboard.writeText(text); $("copy").textContent = "✅ Copied"; } catch (e) { APP.logError("Copy: " + e.message); $("copy").textContent = "Could not copy"; }
     setTimeout(() => { $("copy").textContent = "📋 Copy hearts and notes for Claude"; }, 2500);
   });
