@@ -37,3 +37,9 @@
 - The child test worked for logic: it removed answers printed in step 2 and finished a cut shape properly.
 - Asked for few words, it drew very little: two sparse, easy pages. Richness has to be required, or supplied as parts.
 - Gear Wars studio sheets (kind K) now letter in Grandstander.
+
+## 2026-12-25 (Haiku with a Sonnet art director: two sheets)
+
+- `tools/make-sheet/ART-DIRECTOR.md`; drafts in `drafts/duo/`. Haiku draft, Sonnet notes with tested code, Haiku applies, twice.
+- A very large jump in quality, and Sonnet caught logic faults Haiku's own child test missed (unreadable turning arrows, a step 3 that could not be solved, a gear that was not a true mirror).
+- Be honest about who drew it: Haiku pasted Sonnet's code, for the gate the whole drawing. The Haiku rounds add little once Sonnet writes code; next time try Sonnet drawing straight from a Haiku draft or idea.

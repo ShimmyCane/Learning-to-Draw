@@ -10,6 +10,8 @@ Read `function catK` in `js/sheets.js` (The Tower) for how a good page is drawn:
 3. **Make your own** — a harder, open space where the child invents something using the rule.
 Mark them with big 1 2 3. No sentences. Use arrows, dotted outlines and a pencil mark to show what to do.
 
+**It must be rich.** The puzzle lives inside one big picture (a machine, a figure, a place), not three small icons on white. At least half the drawing area is the main picture, with many small things to discover. Plain and sparse counts as failed.
+
 ## The file
 One file only, the path you are given. Change no other file. Do not use git.
 ```js

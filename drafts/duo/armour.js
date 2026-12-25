@@ -1,0 +1,108 @@
+/* The Champion's Armour (LD-K8). Plan, for the child:
+   Task: a mirror. The middle line (x = 425) is a mirror: copy each left-side piece
+   across it, at the same height and the same distance from the line. Point x maps to 850 - x.
+   Layout (page coordinates), round 2 of the art director's notes:
+     step 1 (see it), y 750-985: three stacked shoulder plates each side, one-way shapes
+            (a spiral, a pointed flag, rivet rows). Both sides finished.
+     step 2 (try it): a three-feather wing on the LEFT of the helmet only (x 72-260,
+            y 350-580). On the right, grey dots at the mirrored feather tips
+            (762,350) (778,445) (768,535). Grey dots mark the jewels, spiral and last hole.
+     left only: triangle, square and circle jewels on the brow band, a big cheek spiral,
+            six breathing holes.
+     helmet: dome from y 370, square jaw to y 740, brow band, two eye slits, nose bar on the line.
+     step 3 (make your own): crest holder on the dome, dotted arch above it (y 200-350),
+            pencils by 2 and 3. Two small grey gears in the top corners.
+     chest: neck rings, heart gear centre (425,858), belt y 948-975.
+   Round 2 notes applied: mirror line drawn last on top; chest and corner gears use evenGear; arch drawn as two mirrored halves. */
+module.exports = {
+  rc: { cat: "K", type: 8, level: 2, title: "The Champion's Armour", how: "Copy across the line.", inspired: "Felix Gear Wars" },
+  draw(k) {
+    const { line, solid, dot, text, circ, earc, smooth, gearPts, heartPts, starPts, INK, PREV } = k;
+    const cx = 425;
+    const M = pts => pts.map(p => [850 - p[0], p[1]]);           // mirror
+    const both = (f) => f(p => p) + f(M);                          // draw a part on both sides
+    let s = "";
+    // a gear with a tooth pointing straight up, so its two halves are a true mirror (k.gearPts alone is not)
+    const evenGear = (x, y, r, teeth) => { const a = (-90 - 0.35 * 360 / teeth) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
+      return gearPts(x, y, r, teeth).map(p => [x + (p[0] - x) * c - (p[1] - y) * n, y + (p[0] - x) * n + (p[1] - y) * c]); };
+
+    function wing(m) {               // three feathers; (250,560) is the root on the helmet
+      const feathers = [
+        [[250,500],[190,470],[130,420],[88,350],[160,390],[215,430],[262,462]],
+        [[245,535],[180,525],[120,495],[72,445],[150,462],[200,488],[250,500]],
+        [[244,572],[180,580],[125,568],[82,535],[150,535],[200,532],[245,535]]];
+      return feathers.map(f => solid(m(f), { w: 4.5 })).join("")
+        + line(m([[140,410],[200,450],[240,480]]), { w: 2.5 })
+        + line(m([[125,475],[185,508],[235,520]]), { w: 2.5 })
+        + line(m([[130,553],[180,558],[232,552]]), { w: 2.5 });
+    }
+    function helmetBits(m) {         // everything the child copies on the helmet
+      let o = "";
+      o += solid(m([[262,548],[286,512],[303,545]]).concat(m([[262,548]])), { w: 4 });   // triangle jewel
+      o += solid(m([[318,500],[346,496],[350,524],[322,528],[318,500]]), { w: 4 });      // square jewel
+      const c = m([[384,507]])[0]; o += solid(circ(c[0], c[1], 16), { w: 4 }) + dot(c[0], c[1], 5, INK);
+      const sp = []; for (let i = 0; i <= 40; i++) { const a = i * 0.3, r = 34 * (1 - i / 46); sp.push([305 - r * Math.cos(a), 655 - r * Math.sin(a)]); }
+      o += line(m(sp), { w: 4 });                                                         // cheek scroll
+      [[354,640],[354,668],[354,696],[376,654],[376,682],[397,668]].forEach(p => { const q = m([p])[0]; o += dot(q[0], q[1], 6, INK); }); // breathing holes
+      return o;
+    }
+    function shoulder(m) {           // the finished example: three plates and one-way shapes
+      let o = "";
+      [[[62,985],[75,925],[135,900],[235,900],[295,930],[300,985],[240,962],[140,962]],
+       [[70,930],[90,865],[150,840],[240,845],[305,890],[305,940],[240,908],[135,906]],
+       [[86,875],[115,790],[190,750],[270,765],[325,830],[318,890],[240,852],[150,848]]]
+        .forEach(p => { o += solid(m(smooth(p.concat([p[0]]))), { w: 5 }); });
+      const sp = []; for (let i = 0; i <= 36; i++) { const a = i * 0.3, r = 30 * (1 - i / 42); sp.push([165 + r * Math.cos(a), 808 - r * Math.sin(a)]); }
+      o += line(m(sp), { w: 4 });
+      o += solid(m([[220,775],[282,812],[232,815],[240,800],[220,775]]), { w: 4 });       // pointed flag
+      [[118,880],[150,875],[182,874],[105,940],[137,934]].forEach(p => { const q = m([p])[0]; o += dot(q[0], q[1], 5, INK); });
+      return o;
+    }
+
+    // chest plate, neck rings
+    s += solid([[320,700],[530,700],[575,800],[545,1012],[305,1012],[275,800]], { w: 5.5 });
+    s += solid([[330,715],[425,750],[520,715],[520,740],[425,778],[330,740]], { w: 4 });
+    s += solid(evenGear(cx, 858, 66, 14), { w: 5 }) + solid(circ(cx, 858, 44), { w: 3.5 }) + line(heartPts(cx, 858, 28), { w: 4, close: true });
+    s += line([[310,948],[540,948]], { w: 3.5 }) + line([[308,975],[542,975]], { w: 3.5 });
+    s += both(m => [330,358,386].map(x => { const q = m([[x,961]])[0]; return dot(q[0], q[1], 5, INK); }).join(""));
+    s += solid([[398,937],[452,937],[452,987],[398,987]], { w: 4 });
+
+    s += shoulder(p => p) + shoulder(M);                          // 1: see it
+    s += wing(p => p);                                            // left wing only
+
+    // helmet
+    const dome = earc(cx, 540, 185, 170, 180, 360);
+    s += solid(dome.concat([[610,625],[590,700],[500,722],[cx,740],[350,722],[260,700],[240,625]]), { w: 6 });
+    s += line(earc(cx, 540, 162, 147, 196, 344), { w: 2.5 });
+    s += both(m => [[283,452],[320,416],[368,394]].map(p => { const q = m([p])[0]; return dot(q[0], q[1], 4.5, INK); }).join(""));
+    const band = [[241,530],[300,492],[360,476],[cx,470],[490,476],[550,492],[609,530],[608,575],[550,540],[490,524],[cx,518],[360,524],[300,540],[242,575]];
+    s += solid(band.concat([band[0]]), { w: 4.5 });
+    s += both(m => solid(m([[278,575],[340,558],[402,562],[402,598],[340,604],[290,595],[278,575]]), { w: 4.5 })
+      + line(m([[300,578],[345,572],[388,578]]), { w: 3 }));       // eye slits
+    s += solid([[411,470],[439,470],[434,715],[425,730],[416,715]], { w: 4.5 });         // nose bar
+    s += helmetBits(p => p);                                       // left only
+
+    // crest holder on top, and space above it
+    s += solid([[385,378],[398,348],[452,348],[465,378]], { w: 5 });
+    s += both(m => k.dotted(m(earc(cx, 348, 165, 145, 270, 180)), 24, 3));   // two halves from the top, so they match
+
+    // far-off gears in the top corners (clear of the right wing's space)
+    [92, 758].forEach(x => { s += line(evenGear(x, 230, 30, 12), { w: 2.5, c: PREV, close: true }) + line(circ(x, 230, 9), { w: 2.5, c: PREV }); });
+
+    // 2: a dot where each right feather tip goes
+    [[762,350],[778,445],[768,535]].forEach(p => { s += dot(p[0], p[1], 6, PREV); });
+    // and where the middle of each jewel, the spiral and the last hole go (all mirrored from the left)
+    M([[284,535],[334,511],[384,507],[305,655],[397,668]]).forEach(p => { s += dot(p[0], p[1], 5, PREV); });
+    // the mirror line, on top of everything so it is seen between the two sides
+    s += line([[cx,195],[cx,1015]], { w: 2.5, dash: "16 8 3 8" });
+
+    // numbers
+    s += text(80, 780, "1", { size: 56, anchor: "middle", font: "gear", weight: 700 });
+    s += text(715, 650, "2", { size: 56, anchor: "middle", font: "gear", weight: 700 });
+    s += text(190, 255, "3", { size: 56, anchor: "middle", font: "gear", weight: 700 });
+    // pencils beside 2 and 3
+    const pencil = (x, y) => solid([[x,y],[x+8,y-22],[x+48,y-62],[x+66,y-44],[x+26,y-4],[x,y]], { w: 3.5 }) + line([[x+8,y-22],[x+26,y-4]], { w: 2.5 });
+    s += pencil(728, 700) + pencil(216, 262);
+    return s;
+  }
+};
