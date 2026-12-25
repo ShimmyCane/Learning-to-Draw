@@ -7,8 +7,9 @@
   const answer = c => ["", "younger", "older"].map(w => APP.latest(c, "sketch", w)).filter(Boolean).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
 
   function render() {
-    $("sketches").innerHTML = LTD_SKETCHES.map(s => { const a = answer(s.code); return `<div class="row"><img src="${esc(s.src)}" alt=""><div><b>Rough sketch</b><small>${esc(s.title)}</small></div>
-      <button class="big ${a && a.score === 1 ? "go" : "quiet"}" data-sketch="${esc(s.code)}" data-v="1" aria-pressed="${!!a && a.score === 1}" type="button">👍 Finish it</button><button class="big ${a && a.score === 0 ? "" : "quiet"}" data-sketch="${esc(s.code)}" data-v="0" aria-pressed="${!!a && a.score === 0}" type="button">👎 Not this</button></div>`; }).join("");
+    const ans = LTD_SKETCHES.map(s => [s, answer(s.code)]), yes = ans.filter(x => x[1] && x[1].score), left = ans.filter(x => !x[1]).length;
+    $("sketches").innerHTML = LTD_SKETCHES.length ? `<div class="row"><div><b>Rough sketches</b><small>${left} to sort · ${yes.length} yes</small></div><a class="big go" href="sort.html">Sort them</a></div>` +
+      (yes.length ? `<div class="row">${yes.map(([s]) => `<a href="sort.html"><img src="${esc(s.src)}" alt="${esc(s.title)}"></a>`).join("")}</div>` : "") : "";
     $("who").innerHTML = BANK.WHO.map(([k, t]) => `<label><input type="radio" name="who" value="${k}"${k === APP.who() ? " checked" : ""}> ${t}</label>`).join("");
     const l = loved();
     $("loved").innerHTML = l.map(({ i, n }) => `<div class="row"><div><b>${esc(i.title)}</b><small>${esc(i.text)}</small><small>${esc(i.kind)} · ${esc(i.teaches)}</small></div><span style="flex:none">${"❤️".repeat(n)}</span></div>`).join("") || '<p class="small">No hearts yet. Tap them on the home page.</p>';
@@ -17,7 +18,6 @@
     $("facesBox").hidden = !went.length;
     $("faces").innerHTML = went.map(([r, rs]) => `<div class="row"><div><a href="sheet.html?code=${r.code}">${esc(r.title)}</a></div><span style="flex:none">${rs.map(([t, x]) => `${(BANK.FACES.find(f => f[0] === x.score) || [0, "·"])[1]}${x.who ? " " + t : ""}`).join(" · ")}</span></div>`).join("");
   }
-  $("sketches").addEventListener("click", e => { const b = e.target.closest("[data-sketch]"); if (b) APP.addReview({ code: b.dataset.sketch, kind: "rating", reason: "sketch", score: +b.dataset.v }); });
   $("who").addEventListener("change", e => { store.set("ltd.who", e.target.value); render(); });
   $("noteForm").addEventListener("submit", e => { e.preventDefault(); const t = $("note").value.trim(); if (!t) return; APP.addReview({ code: APP.NOTE, kind: "flag", reason: "other", note: t }); $("note").value = ""; });
   $("notes").addEventListener("click", e => { const b = e.target.closest("[data-done]"); if (!b) return; const f = APP.openFlags().find(x => x.code + "|" + x.created_at === b.dataset.done); if (f) APP.resolveFlag(f); });

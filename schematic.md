@@ -19,6 +19,7 @@ In one line: **see a picture, tap it, draw.** Everything for grown-ups is behind
 | `sheet.html?code=LD-K1` | One sheet: ✏️ Draw, 🖨️ Print; arrows or a swipe for the next. Archived sheets still open. An old step-by-step sheet (`guide: true`) shows its steps and a drawing pad (`js/steps.js`) |
 | `draw.html?code=LD-K1` | The paper fills the screen. Along the bottom: colour, pen size, eraser, undo, "…" (redo, zoom, save, start again), Done. Done asks one question, 😍 🙂 😕, which can be ignored. A pen beats a palm; two fingers zoom; the drawing stays on the device |
 | `grownups.html` | Rough sketches waiting for 👍 or 👎 (`data/sketches.js`), who is drawing, loved ideas, print several, notes, how it went, copy for Claude, family account, problems on this device |
+| `sort.html` | The rough sketches, one at a time: 👍 or 👎 moves to the next; the answers show on the grown-ups page |
 | `archive.html` | Every retired sheet |
 | `pack.html`, `review.html` | Only send old links to the grown-ups page |
 | `research/index.html` | What I was thinking (round 1), the ten kinds, topics tracked |
@@ -70,7 +71,7 @@ Level 1 has the most help (a dotted starter in the "Your turn" box, dots on ever
 | `config.js` | Family project URL + publishable key, table name |
 | `data/catalog.js` | The published sheets: one recipe each |
 | `data/ideas.js` | Made from `planning/gear-wars/worksheets.md` by `node tools/build_ideas.js` |
-| `data/sketches.js` | Rough sketches waiting for a yes or no |
+| `data/sketches.js` | Made from `drafts/sketches/*.js` by `node tools/build_sketches.js`, with an `.svg` beside each and a gallery README |
 
 ## Data
 
