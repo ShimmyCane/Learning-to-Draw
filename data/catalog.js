@@ -94,5 +94,5 @@ window.LTD_CATALOG = [
   { cat: "J", type: 5, retired: true, level: 2, title: "Build a vehicle", how: "Here are the wheels. Draw a car, a bus, a truck … on top.", inspired: "Leonardo da Vinci's machine drawings", about: "Leonardo da Vinci drew machines with wheels and gears long before anyone could build them." },
 
   // K. Gear Wars studio (art sheets: print one side only)
-  { cat: "K", type: 1, level: 2, oneSided: true, title: "The Tower", how: "Build the top. Colour one sun, then shade the side it can't reach.", inspired: "Felix Gear Wars", about: "Look up at a round tower: its rows of stone seem to arch, more and more the higher you look." }
+  { cat: "K", type: 1, level: 2, oneSided: true, title: "The Tower", how: "Build the top. Pick a sun. Shade.", inspired: "Felix Gear Wars", about: "Look up at a round tower: its rows of stone seem to arch, more and more the higher you look." }
 ];
