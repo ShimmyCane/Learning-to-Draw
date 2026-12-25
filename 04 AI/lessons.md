@@ -43,3 +43,23 @@
 - `tools/make-sheet/ART-DIRECTOR.md`; drafts in `drafts/duo/`. Haiku draft, Sonnet notes with tested code, Haiku applies, twice.
 - A very large jump in quality, and Sonnet caught logic faults Haiku's own child test missed (unreadable turning arrows, a step 3 that could not be solved, a gear that was not a true mirror).
 - Be honest about who drew it: Haiku pasted Sonnet's code, for the gate the whole drawing. The Haiku rounds add little once Sonnet writes code; next time try Sonnet drawing straight from a Haiku draft or idea.
+
+## 2026-12-25 (the whole loop: idea → pick → riff → develop → review → rework)
+
+Jimmy: "I feel like you've understood the assignment."
+
+**What worked**
+- **Let Jimmy choose cheaply, then spend.** Rough sketches for choosing; real effort only on the picks. A second round of variations without that effort disappointed.
+- **A second pair of eyes that looks before reading the code**, told to redraw the three worst things.
+- **Write the note into the brief, word for word.** Reworks answered the note when the helper saw Jimmy's own words.
+- **Turn praise into series.** "Love this" became games, gear machines, stories and kit sets, each with its own composition and theme handed out in advance so none was drawn twice.
+- **Show the process.** The rough beside the finished sheet was the feature Jimmy liked most: keep every judged version.
+- **Ask the paper.** A printed line-weight page settled what screens could not: light lines are enough.
+
+**What to watch**
+- Twenty helpers at once hit the usage limit and all stopped half way. Waves of six.
+- Helpers make extras and reuse names (five stories appeared under an old riff's name). Give exact file names and check the folder afterwards.
+- A note can be read two ways ("cull to 75% of gears"): take the reading that leaves the child something to do, and say so.
+- Open every picture as an image; one stray tag left a sheet blank.
+- A shell command with an unset variable waited on input until it timed out: set paths in each call.
+- Before publishing to the catalog, give each developed sheet its own code (several drafts share K numbers).
