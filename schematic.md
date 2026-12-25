@@ -19,6 +19,8 @@ Easy-to-follow drawing worksheets the kids can do at the table: start with lines
 | `review.html` | Open flags (✅ fixed / fine as is, 📋 copy the list for Claude) and a table of faces per sheet and child, with print counts |
 | `research/index.html` | What I was thinking (round 1), the ten kinds, topics tracked |
 
+**Planned:** kind K, Gear Wars studio (character design, hats, weapons; one side only): [`gear-wars/schematic.md`](gear-wars/schematic.md).
+
 ## The sheet (the template)
 
 - Letter portrait, 8.5 × 11 in; drawing units are 1/100 inch (850 × 1100).
