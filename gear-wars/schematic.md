@@ -85,6 +85,8 @@ Source of the designs: `Felix-Gear-Wars/js/art.js` (`cultHead`, `blade`, `DRAW`)
 3. `node tools/check_sheets.js`, look at each page, print.
 4. After the kids try them: K3, K5–K11.
 
+200 ideas for more: [`planning/gear-wars/worksheets.md`](../planning/gear-wars/worksheets.md)
+
 The idea, and a review of how close we are: [`idea.md`](idea.md)
 
 Line weights: [`lineweights.md`](lineweights.md) · test page `lineweights-test.pdf`
