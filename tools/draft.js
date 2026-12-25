@@ -15,13 +15,15 @@ try {
 const rc = mod.exports.rc, problems = [], { x0, y0, x1, y1 } = ctx.LTD.BOX;
 const off = out.pts.filter(([x, y]) => !(x >= x0 && x <= x1 && y >= y0 && y <= y1));
 if (off.length) problems.push(off.length + " points outside the drawing box (x " + x0 + "-" + x1 + ", y " + y0 + "-" + y1 + "), e.g. " + off.slice(0, 4).map(p => p.map(Math.round).join(",")).join(" "));
-if (!rc.how || rc.how.length > 70) problems.push("how: needed, 70 characters at most");
-if (!rc.about || rc.about.length > 100) problems.push("about: needed, 100 characters at most");
+if ((rc.how || "").length > 24 || (rc.how || "").split(/\s+/).length > 4) problems.push("how: empty, or four words at most");
+if (rc.about) problems.push("about: leave it out; the page has no explaining text");
+const words = (out.svg.match(/<text/g) || []).length;
+if (words > 12) problems.push(words - 4 + " pieces of text on the page: the child works it out from the drawing (numbers 1 2 3 are enough)");
 if (/NaN|undefined/.test(out.svg)) problems.push("the SVG contains NaN or undefined");
 (async () => {
   const { chromium } = require("playwright");
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 850, height: 1100 } });
-  await p.setContent('<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"><body style="margin:0">' + out.svg.replace('width="8.5in" height="11in"', 'width="850" height="1100"'));
+  await p.setContent('<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"><body style="margin:0">' + out.svg.replace('width="8.5in" height="11in"', 'width="850" height="1100"'));
   await p.waitForTimeout(600); await p.screenshot({ path: png }); await b.close();
   console.log(problems.length ? "❌ " + problems.join("\n❌ ") : "✅ checks pass");
   console.log("picture: " + png + " (open it with the Read tool and look)");

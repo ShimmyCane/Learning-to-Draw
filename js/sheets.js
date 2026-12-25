@@ -50,7 +50,7 @@
   function text(x, y, s, o = {}) {
     const { size = 28, anchor = "start", font = "hand", weight = 400, fill = INK } = o;
     note(x, y);
-    const fam = font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif";
+    const fam = font === "gear" ? "Grandstander, 'Trebuchet MS', sans-serif" : font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif";
     return `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${fam}" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(s)}</text>`;
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -598,12 +598,13 @@
   function frame(rc, body, opts = {}) {
     const code = codeOf(rc), lvl = "●".repeat(rc.level) + "○".repeat(3 - rc.level);
     const keep = seen; seen = null;                    // the header and footer are not part of the drawing area
+    const hand = rc.cat === "K" ? "gear" : "hand";     // Gear Wars studio has its own lettering
     const footer = [NAME + " #" + code, rc.title, rc.inspired ? "inspired by " + rc.inspired : ""].filter(Boolean).join(" · ");
     const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="8.5in" height="11in">
 <rect width="${W}" height="${H}" fill="#fff"/>${opts.defs ? `<defs>${opts.defs}</defs>` : ""}
-${text(60, 62, NAME + " #" + code, { size: 22, font: "ui", weight: 700 })}${text(790, 62, "Name ____________", { size: 24, anchor: "end" })}
-${text(60, 118, rc.title, { size: 46 })}${text(790, 112, lvl, { size: 22, anchor: "end", font: "ui" })}
-${text(60, 156, rc.how, { size: 26, fill: "#333" })}
+${text(60, 62, NAME + " #" + code, { size: 22, font: "ui", weight: 700 })}${text(790, 62, "Name ____________", { size: 24, anchor: "end", font: hand })}
+${text(60, 118, rc.title, { size: 46, font: hand, weight: hand === "gear" ? 700 : 400 })}${text(790, 112, lvl, { size: 22, anchor: "end", font: "ui" })}
+${rc.how ? text(60, 156, rc.how, { size: 26, fill: "#333", font: hand }) : ""}
 ${body}
 ${rc.about ? text(425, 1044, rc.about, { size: 15, anchor: "middle", font: "ui", fill: "#333", weight: 600 }) : ""}
 ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle", font: "ui", fill: "#333" })}

@@ -30,3 +30,10 @@
 - It follows the process, stays in the margins and fixes small faults. It does not reach The Tower: figures are boxes and circles, little to discover.
 - The biggest gains came from "compare with the worked example and redraw one part". Its self-scores are generous; do not use them as the gate.
 - Worth trying next: ready-made parts (heads, helmets, wings, hands) drawn by a stronger model for Haiku to compose, and a stronger model as the reviewer.
+
+## 2026-12-25 (Haiku, second trial: puzzle sheets with almost no words)
+
+- Three gated stages (shapes, detail, child test) with two sheets: `drafts/haiku2/`.
+- The child test worked for logic: it removed answers printed in step 2 and finished a cut shape properly.
+- Asked for few words, it drew very little: two sparse, easy pages. Richness has to be required, or supplied as parts.
+- Gear Wars studio sheets (kind K) now letter in Grandstander.
