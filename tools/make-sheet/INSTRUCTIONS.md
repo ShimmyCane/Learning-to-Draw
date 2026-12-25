@@ -1,4 +1,4 @@
-# Make one puzzle worksheet the child figures out
+# Make one drawing sheet the child figures out
 
 A printed drawing sheet for children, good enough that an adult wants a go. **Almost no words.** The child looks, works out the rule, then uses it.
 
@@ -31,6 +31,9 @@ Page 850 × 1100. Draw only inside x 50–800, y 190–1020; fill it. No solid b
 **Line weights** (`k.WT`, always pass `{ w: … }`): `edge` outline of the one main thing · `bold` big things in front, arrows to read · `part` pieces of it · `small` little figures, straps · `fine` texture, and far things in `k.PREV`. Never use another number. They are light on purpose: the child draws and traces over them, so keep dots small and add no solid black. Squint: the main shape stays, the texture goes. Why: `gear-wars/lineweights.md`.
 
 Draw and look: `node tools/draft.js <file> <png>`, then open the png with the Read tool.
+
+## Idea check (do not skip)
+Read `gear-wars/idea.md` first. After your first full render, answer its five questions honestly. Then write down **one bold change** that would bring the page closer to the idea: bigger, stranger, funnier, more left for the child. Try it. Keep whichever is better, and say which and why. The brief is a start, not a rule: you may change it.
 
 ## Three stages of your work. Do only the one you are asked for, then stop.
 - **Stage 1, the puzzle:** write the rule and the layout (x, y, width, height of each part) as a comment. Draw big shapes only. Render, look, fix.

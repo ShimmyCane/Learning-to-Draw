@@ -1,0 +1,2 @@
+# The Clockwork Elephant (LD-K13, type 13) → `drafts/round5/elephant.js`
+A magnificent war elephant in full costume, seen from the side, huge on the page. Part of its side is open like a cupboard, and inside it is a machine. The idea to work with: **outside and inside, soft cloth against hard metal.** A child designs the cloth and tassels, and invents what makes it go. Some of each is finished beautifully, the rest is theirs. Who is riding, or sleeping, inside? Everything else is yours to decide.

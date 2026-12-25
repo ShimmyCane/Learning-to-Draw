@@ -53,16 +53,18 @@ module.exports = {
 
     // ---- wedge A: a tall flame, a smaller flame inside, a centre vein, three half-circle arches (note 4) ----
     // flame profile: rounded foot at r0, widest (hw) at fraction 0.33, narrow point at r1
-    const flameHalf = (f, hw, peak = 0.33) => f <= peak ? hw * Math.sqrt(1 - Math.pow(1 - f / peak, 2)) : hw * Math.pow(1 - (f - peak) / (1 - peak), 1.3);
-    const flame = (i, r0, r1, hw) => {
-      const L = [], R = [];
-      for (let n = 0; n <= 30; n++) {
-        const f = n / 30, r = r0 + (r1 - r0) * f, w = flameHalf(f, hw);
-        L.push(at(i, 0.5 - w, r)); R.push(at(i, 0.5 + w, r));
-      }
-      return [...L, ...R.reverse()];
+    // flame half-width (fraction of the wedge) at each radius: the left side, the tip at 291 (note 2 of round 2)
+    const FLAME = [[208, 0.05], [214, 0.16], [224, 0.23], [236, 0.25], [250, 0.21], [262, 0.15], [274, 0.09], [284, 0.04], [291, 0]];
+    const hwAt = r => { for (let n = 0; n < FLAME.length - 1; n++) { const [r0, w0] = FLAME[n], [r1, w1] = FLAME[n + 1]; if (r >= r0 && r <= r1) return w0 + (w1 - w0) * (r - r0) / (r1 - r0); } return 0; };
+    // one flame: 8 points up the left side, the single tip, 8 mirrored down the right side; scale 1 = full, inner = 55% wide, 216 to 270
+    const flame = (i, scale = 1, rLo = 208, rHi = 291) => {
+      const pts = FLAME.map(([r, w]) => [rLo + (r - 208) / 83 * (rHi - rLo), w * scale]);
+      const L = pts.slice(0, 8).map(([r, w]) => at(i, 0.5 - w, r));
+      const tip = at(i, 0.5, pts[8][0]);
+      const R = pts.slice(0, 8).reverse().map(([r, w]) => at(i, 0.5 + w, r));
+      return [...L, tip, ...R];
     };
-    const OUTER = { r0: 208, r1: 290, hw: 0.26 }, INNER = { r0: 220, r1: 268, hw: 0.156 };
+    const OUTER = { r0: 208, r1: 291 };
     const ARCH_H = [26, 17, 9], ARCH_TOP = [191, 167, 143];           // half-widths and top radii of the nested arches
     // arch in the wedge's own frame: legs at tangential +-h from radius 125, a half circle on top
     const archPts = (i, h, top) => {
@@ -76,7 +78,7 @@ module.exports = {
     };
     const drawA = (i, mode) => {
       let o = "";
-      const outer = flame(i, OUTER.r0, OUTER.r1, OUTER.hw), inner = flame(i, INNER.r0, INNER.r1, INNER.hw);
+      const outer = flame(i), inner = flame(i, 0.55, 216, 270);
       const arches = ARCH_H.map((h, n) => archPts(i, h, ARCH_TOP[n]));
       if (mode === "outline") {
         o += line(outer, { w: WT.small, close: true, dash: DASH });
@@ -86,19 +88,19 @@ module.exports = {
       }
       o += solid(outer, { w: WT.bold });
       o += solid(inner, { w: WT.part });
-      o += line([at(i, 0.5, OUTER.r0 + 6), at(i, 0.5, OUTER.r1 - 10)], { w: WT.part });   // centre vein
-      [0.3, 0.5, 0.7].forEach(f => {
-        const r = OUTER.r0 + (OUTER.r1 - OUTER.r0) * f, w = flameHalf(f, OUTER.hw) * 0.6;
-        o += line([at(i, 0.5, r), at(i, 0.5 - w, r + 9)], { w: WT.small });
-        o += line([at(i, 0.5, r), at(i, 0.5 + w, r + 9)], { w: WT.small });
+      o += line([at(i, 0.5, 214), at(i, 0.5, 280)], { w: WT.part });   // centre vein
+      [236, 252, 266].forEach(r => {
+        const w = hwAt(r) * 0.7;
+        o += line([at(i, 0.5, r), at(i, 0.5 - w / 2, r + 5), at(i, 0.5 - w, r + 11)], { w: WT.small });
+        o += line([at(i, 0.5, r), at(i, 0.5 + w / 2, r + 5), at(i, 0.5 + w, r + 11)], { w: WT.small });
       });
       arches.forEach(a => { o += line(a, { w: WT.part }); });
       const mp = [];
       const addPts = pts => pts.forEach(p => mp.push(p));
       addPts(k.sample([...outer, outer[0]], 2)); addPts(k.sample([...inner, inner[0]], 2));
       arches.forEach(ar => addPts(k.sample(ar, 2)));
-      addPts(k.sample([at(i, 0.5, OUTER.r0 + 6), at(i, 0.5, OUTER.r1 - 10)], 2));
-      [0.3, 0.5, 0.7].forEach(f => { const r = OUTER.r0 + (OUTER.r1 - OUTER.r0) * f, w = flameHalf(f, OUTER.hw) * 0.6; addPts(k.sample([at(i, 0.5, r), at(i, 0.5 - w, r + 9)], 2)); addPts(k.sample([at(i, 0.5, r), at(i, 0.5 + w, r + 9)], 2)); });
+      addPts(k.sample([at(i, 0.5, 214), at(i, 0.5, 280)], 2));
+      [236, 252, 266].forEach(r => { const w = hwAt(r) * 0.7; addPts(k.sample([at(i, 0.5, r), at(i, 0.5 - w, r + 11)], 2)); addPts(k.sample([at(i, 0.5, r), at(i, 0.5 + w, r + 11)], 2)); });
       o += scaleRows(i, mp);
       return o;
     };

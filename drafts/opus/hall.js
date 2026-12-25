@@ -6,7 +6,12 @@
 function knight(k, foot, f, mode) {
   const { WT } = k;
   const M = pts => pts.map(([x, y]) => [foot[0] + x * f, foot[1] - y * f]);
-  const dash = mode === "dash";
+  if (mode === "dash") {                                   // one outer silhouette, white inside, dashed; one eye-slit line
+    const half = [[40, 0], [46, 8], [32, 40], [33, 150], [42, 200], [45, 262], [62, 276], [58, 292], [34, 300], [34, 322], [26, 342], [10, 352]];
+    const outer = half.concat(half.slice().reverse().map(([x, y]) => [-x, y]));
+    return k.solid(M(outer), { w: k.WT.small, c: k.TRACE, dash: "7 7" }) + k.line(M([[-20, 320], [20, 320]]), { w: k.WT.small, c: k.TRACE, dash: "7 7" });
+  }
+  const dash = false;
   const OW = mode === "near" ? WT.part : WT.small;
   const IW = WT.fine;
   const outline = (pts) => dash ? k.line(M(pts), { w: WT.small, c: k.TRACE, dash: "7 7", close: true }) : k.solid(M(pts), { w: OW });
@@ -62,7 +67,9 @@ function knight(k, foot, f, mode) {
 }
 module.exports = {
   rc: { cat: "K", type: 10, level: 2, title: "The Long Hall", how: "", inspired: "Felix Gear Wars" },
-  draw(k) {
+  draw(k0) {
+    // every line is straight (soft: false): columns, beams, walls and floor do not bend
+    const k = Object.assign({}, k0, { line: (p, o = {}) => k0.line(p, Object.assign({ soft: false }, o)), solid: (p, o = {}) => k0.solid(p, Object.assign({ soft: false }, o)) });
     const at = (X, Y, Z) => { const t = 1 / (1 + Z); return [425 + 370 * X * t, 480 + Y * t]; };
     const { WT } = k;
     let s = "";
