@@ -180,7 +180,7 @@
     if (!area) { area = document.createElement("div"); area.id = "printArea"; area.className = "printOnly"; document.body.append(area); }
     const pages = svgs.slice();
     if (duplex && pages.length % 2) pages.push(null);
-    area.innerHTML = pages.map((svg, i) => `<div class="print-sheet${duplex && flip === "short" && i % 2 ? " rot180" : ""}">${svg || blankPage()}</div>`).join("");
+    area.innerHTML = pages.map((svg, i) => `<div class="print-sheet${duplex && flip === "short" && i % 2 ? " rot180" : ""}">${svg ?? blankPage()}</div>`).join("");
     setTimeout(() => root.print(), 50);
   }
   const blankPage = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100" width="8.5in" height="11in"><rect width="850" height="1100" fill="#fff"/>

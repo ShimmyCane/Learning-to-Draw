@@ -31,6 +31,7 @@
     <a class="btn" id="prev">◀</a>
     <button class="btn go" id="print" type="button">🖨️ Print this one</button>
     <a class="btn" id="next">▶</a>
+    <a class="btn" id="drawOn" hidden>✏️ Draw on it</a>
   </div>
   <div class="layout">
     <div class="paper fit" id="page"></div>
@@ -66,6 +67,7 @@
     document.title = "Learning to Draw #" + rc.code;
     document.getElementById("sub").textContent = "#" + rc.code + " · " + rc.title + (rc.retired ? " (retired)" : "");
     const page = document.getElementById("page");
+    if (!rc.guide) { const d = document.getElementById("drawOn"); d.hidden = false; d.href = "draw.html?code=" + rc.code; }   // guide sheets have their own pad
     if (rc.guide) {
       // a guide sheet: one step at a time, with a drawing pad (the printed sheet is still the grid)
       page.className = "stepper";

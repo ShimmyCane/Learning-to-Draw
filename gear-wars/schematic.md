@@ -6,6 +6,8 @@
 
 > **Revised 2026-12-25:** the current artwork is well past the trace-and-copy proofs below (K1, K2, K4). See [`../research/where-they-are.md`](../research/where-they-are.md) for the new bar and three richer proof sheets. The layouts in `pages.svg` are the earlier, simpler idea.
 
+**Built:** K1 is now **The Tower** (a prototype, to be worked on together). The K1 to K11 table below is the earlier plan.
+
 ## What the other sheets teach
 
 | Seen in | Keep | Change for art sheets |

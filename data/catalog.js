@@ -91,5 +91,8 @@ window.LTD_CATALOG = [
   { cat: "J", type: 2, retired: true, level: 1, title: "Circles into things", how: "One is a sun. What will the others be?", inspired: "Joan Miró's circles" , about: "Joan Miró, a Spanish painter (1893–1983), filled his pictures with circles, stars and creatures." },
   { cat: "J", type: 3, retired: true, level: 1, title: "Finish the faces", how: "Give every face eyes, a nose, a mouth and hair.", inspired: "Paul Klee, Senecio (1922)" , about: "Klee's painting Senecio (1922) is a face made of a circle, some squares and two dots." },
   { cat: "J", type: 4, retired: true, level: 1, title: "What's in the jar?", how: "Fill the jar with anything you like.", inspired: "Giorgio Morandi's jars" , about: "Giorgio Morandi, an Italian painter (1890–1964), spent his life painting the same jars and bottles." },
-  { cat: "J", type: 5, retired: true, level: 2, title: "Build a vehicle", how: "Here are the wheels. Draw a car, a bus, a truck … on top.", inspired: "Leonardo da Vinci's machine drawings", about: "Leonardo da Vinci drew machines with wheels and gears long before anyone could build them." }
+  { cat: "J", type: 5, retired: true, level: 2, title: "Build a vehicle", how: "Here are the wheels. Draw a car, a bus, a truck … on top.", inspired: "Leonardo da Vinci's machine drawings", about: "Leonardo da Vinci drew machines with wheels and gears long before anyone could build them." },
+
+  // K. Gear Wars studio (art sheets: print one side only)
+  { cat: "K", type: 1, level: 2, oneSided: true, title: "The Tower", how: "Build the top. Colour one sun, then shade the side it can't reach.", inspired: "Felix Gear Wars", about: "Look up at a round tower: its rows of stone seem to arch, more and more the higher you look." }
 ];

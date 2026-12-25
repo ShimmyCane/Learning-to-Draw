@@ -15,11 +15,12 @@ Easy-to-follow drawing worksheets the kids can do at the table: start with lines
 |---|---|
 | `index.html` | Home: the ten kinds as collapsible groups of cards, ⭐ sheet of the day, 🖨️ Print in bulk, 🔍 Review |
 | `sheet.html?code=LD-A1` | One sheet. ◀ ▶, 🖨️ Print this one. A **guide** sheet (`guide: true`, kind H6–H8 so far) shows one step at a time with ◀ ▶ (and the arrow keys) and a drawing pad below; the printed sheet is only the step grid (8, 12 or 16 steps), and the kids draw on their own paper. Every guide scene runs in phases: steps 1–2 shapes and relationships (thin grey lines), the middle steps details (thin ink; eyes and other dots are hollow circles to colour in), and the last two retrace the picture in thin grey, then the outer shapes in heavier ink. **How did it go?** (Younger / Older, 😴 😊 😣) and **🚩 Flag** with a reason and a note |
+| `draw.html?code=LD-K1` | **Draw on the sheet** (button on every non-guide sheet): nine pen colours from Quick Detail plus any colour, four widths, eraser, undo and redo, pinch zoom, stylus beats palm. Colour multiplies under the black lines. Kept on the device per sheet; 💾 saves a picture |
 | `pack.html` | Print in bulk: pick kinds and levels, one- or two-sided (long or short edge flip), mix them up. Flagged sheets are left out |
 | `review.html` | Open flags (✅ fixed / fine as is, 📋 copy the list for Claude) and a table of faces per sheet and child, with print counts |
 | `research/index.html` | What I was thinking (round 1), the ten kinds, topics tracked |
 
-**Planned:** kind K, Gear Wars studio (character design, hats, weapons; one side only): [`gear-wars/schematic.md`](gear-wars/schematic.md).
+**Kind K, Gear Wars studio** (prototype: LD-K1 The Tower). Art sheets are `oneSided`: bulk print leaves their back empty. Plan: (character design, hats, weapons; one side only): [`gear-wars/schematic.md`](gear-wars/schematic.md).
 
 ## The sheet (the template)
 

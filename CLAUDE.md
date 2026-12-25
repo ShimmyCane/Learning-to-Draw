@@ -18,5 +18,6 @@ Rules:
 - First names only, no ages or schools; the children are "younger" and "older" in the data. Scans of drawings go in `private/` (ignored).
 - Inspiration stays inspiration (`research/inspiration.md`): an artwork gives the first idea; the sheet's goal is a fun worksheet, never a reproduction of the work or its composition.
 - Art is "inspired by", never traced, and properly attributed: `inspired` names the source and `about` tells one line about them, a couple of years above the kids' reading level. Living artists are fine with attribution.
+- Art sheets (`oneSided: true`) print on one side; `draw.html` draws on any non-guide sheet, and the drawing stays on the device.
 - Retire, don't delete: a replaced sheet gets `retired: true`; its code is never reused.
 - Supabase: Family project, app `learning-to-draw`, table `ltd_reviews` (`supabase/001_reviews.sql`). Not applied yet: see `04 AI/brief.md`.

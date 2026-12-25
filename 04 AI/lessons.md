@@ -16,3 +16,10 @@
 ## 2026-12-07 (Rockwell scenes, H6–H8)
 
 - **The checker doesn't measure text width.** Long footers (title + "inspired by …") ran off the page on two new sheets and the checker passed. Render every new sheet and look; keep the footer under about 95 characters (shorten the source name, keep the year in `about`).
+
+## 2026-12-25 (The Tower, K1; drawing on a sheet)
+
+- **Build the form from the rule.** Stone rows drawn as arcs that lift more the higher they are made the tower read as round at once.
+- **Render at full page width to judge it.** The print-mode screenshot was half size and hid overlaps (gear over a window, a crane floating in the air).
+- **`mix-blend-mode: multiply` on the drawing canvas** keeps the black lines over any colour, so no layered art is needed.
+- **Not yet tried on a real iPad** (pen, palm and pinch were simulated in Chromium).

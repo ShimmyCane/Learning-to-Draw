@@ -61,6 +61,9 @@
       const l = BANK.bank().filter(r => cats.has(r.cat) && levels.has(r.level) && !APP.isFlagged(r.code));
       return order ? order.map(c => l.find(r => r.code === c)).filter(Boolean).concat(l.filter(r => !order.includes(r.code))) : l;
     };
+    // Two-sided: an art sheet (oneSided) starts on a front and has an empty back, so ink cannot bleed into another page.
+    const layout = list => { if (sides !== "two") return list; const out = [];
+      list.forEach(r => { if (!r.oneSided) out.push(r); else { if (out.length % 2) out.push(null); out.push(r, ""); } }); return out; };
     function render() {
       document.getElementById("cats").innerHTML = Object.entries(LTD.CATEGORIES).map(([c, i]) => `<button class="tag${cats.has(c) ? " on" : ""}" data-cat="${c}" type="button">${i.icon} ${esc(i.name)}</button>`).join("");
       document.getElementById("levels").innerHTML = [1, 2, 3].map(n => `<button class="tag${levels.has(n) ? " on" : ""}" data-level="${n}" type="button">${"●".repeat(n)}${"○".repeat(3 - n)}</button>`).join("");
@@ -69,11 +72,11 @@
       document.getElementById("flipRow").hidden = sides !== "two";
       const list = chosen(), flagged = BANK.bank().filter(r => APP.isFlagged(r.code)).length;
       document.getElementById("n").textContent = list.length;
-      const paper = sides === "two" ? Math.ceil(list.length / 2) : list.length;
+      const laid = layout(list), paper = sides === "two" ? Math.ceil(laid.length / 2) : list.length;
       document.getElementById("how").textContent = `${list.length} pages on ${paper} sheet${paper === 1 ? "" : "s"} of paper.` + (flagged ? ` ${flagged} flagged sheet${flagged === 1 ? " is" : "s are"} left out.` : "") + (sides === "two" ? " Turn on two-sided printing in the print box too." : "");
       const box = document.getElementById("sheets"); box.innerHTML = "";
-      list.forEach((r, i) => {
-        const a = document.createElement("a"); a.className = "card"; a.href = "sheet.html?code=" + r.code;
+      list.forEach(r => {
+        const i = laid.indexOf(r), a = document.createElement("a"); a.className = "card"; a.href = "sheet.html?code=" + r.code;
         a.innerHTML = `${sides === "two" ? `<span class="side">${i % 2 ? "back" : "front"} ${Math.floor(i / 2) + 1}</span>` : ""}<img alt=""><b>${esc(r.title)}</b><div class="meta"><span>#${r.code}</span></div>`;
         box.append(a); APP.lazyThumb(a.querySelector("img"), r.code, () => LTD.svg(r), 300);
       });
@@ -86,7 +89,7 @@
     document.getElementById("print").addEventListener("click", () => {
       const list = chosen(); if (!list.length) return;
       list.forEach(r => APP.addReview({ code: r.code, kind: "printed" }));
-      APP.printPages(list.map(r => LTD.svg(r)), { duplex: sides === "two", flip });
+      APP.printPages(layout(list).map(r => r ? LTD.svg(r) : r), { duplex: sides === "two", flip });
     });
     render();
   })();
