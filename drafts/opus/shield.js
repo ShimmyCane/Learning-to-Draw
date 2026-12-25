@@ -14,14 +14,15 @@ module.exports = {
     const k_smooth = keys => k.smooth(keys);
     const FINGER_DEG = [168, 175, 182, 189, -9, -2, 5, 12];
     const DASH = "10 8";
+    const ring = (x, y, r) => line(circ(x, y, r, 14), { w: r >= 4 ? WT.small : WT.fine, close: true });   // open circle
     // clearance (note 5): nothing within 5 of a wedge line, a ring or the motif
     const RINGS = [105, 200, 295, 325], rad = Math.PI / 180;
     const BOUNDS = [0, 1, 2, 3, 4, 5].map(q => (-90 + 30 * q) * rad);
     const lineDist = (p, a) => Math.abs((p[0] - 425) * Math.sin(a) - (p[1] - 640) * Math.cos(a));
     const ringOK = p => { const d = Math.hypot(p[0] - 425, p[1] - 640); return RINGS.every(R => Math.abs(d - R) >= 5); };
     const clearOK = (pts, mp) => pts.every(p => ringOK(p) && BOUNDS.every(a => lineDist(p, a) >= 5) && mp.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= 5));
-    // rows of small U-shaped scales, opening outwards, each row shifted half a scale
-    const U_SCALE = [[-4.5, 3.5], [-4.5, -0.5], [-3, -3], [0, -4], [3, -3], [4.5, -0.5], [4.5, 3.5]];
+    // rows of small arcs on constant radius, open side facing the centre, each row shifted half a scale
+    const U_SCALE = [[-4.5, -3.5], [-4.5, 0.5], [-3, 3], [0, 4], [3, 3], [4.5, 0.5], [4.5, -3.5]];   // a small arc, open side facing the centre
     const scaleRows = (i, mp) => {
       let o = "";
       const th0 = (-90 + 30 * i) * rad, th1 = th0 + 30 * rad;
@@ -90,9 +91,9 @@ module.exports = {
       o += solid(inner, { w: WT.part });
       o += line([at(i, 0.5, 214), at(i, 0.5, 280)], { w: WT.part });   // centre vein
       [236, 252, 266].forEach(r => {
-        const w = hwAt(r) * 0.7;
-        o += line([at(i, 0.5, r), at(i, 0.5 - w / 2, r + 5), at(i, 0.5 - w, r + 11)], { w: WT.small });
-        o += line([at(i, 0.5, r), at(i, 0.5 + w / 2, r + 5), at(i, 0.5 + w, r + 11)], { w: WT.small });
+        const w = hwAt(r + 9) * 0.86;
+        o += line([at(i, 0.5, r), at(i, 0.5 - w / 2, r + 4), at(i, 0.5 - w, r + 9)], { w: WT.small });
+        o += line([at(i, 0.5, r), at(i, 0.5 + w / 2, r + 4), at(i, 0.5 + w, r + 9)], { w: WT.small });
       });
       arches.forEach(a => { o += line(a, { w: WT.part }); });
       const mp = [];
@@ -100,9 +101,9 @@ module.exports = {
       addPts(k.sample([...outer, outer[0]], 2)); addPts(k.sample([...inner, inner[0]], 2));
       arches.forEach(ar => addPts(k.sample(ar, 2)));
       addPts(k.sample([at(i, 0.5, 214), at(i, 0.5, 280)], 2));
-      [236, 252, 266].forEach(r => { const w = hwAt(r) * 0.7; addPts(k.sample([at(i, 0.5, r), at(i, 0.5 - w, r + 11)], 2)); addPts(k.sample([at(i, 0.5, r), at(i, 0.5 + w, r + 11)], 2)); });
-      o += scaleRows(i, mp);
-      return o;
+      [236, 252, 266].forEach(r => { const w = hwAt(r + 9) * 0.86; addPts(k.sample([at(i, 0.5, r), at(i, 0.5 - w, r + 11)], 2)); addPts(k.sample([at(i, 0.5, r), at(i, 0.5 + w, r + 11)], 2)); });
+      const tex = scaleRows(i, mp);
+      return tex + o;
     };
 
     // ---- wedge B: outline (half-given) or full ----
@@ -113,20 +114,20 @@ module.exports = {
       if (mode === "outline") {
         o += line(teeth, { w: WT.small, close: true, dash: DASH });                      // gear, dashed
         o += line(circ(gx, gy, 12), { w: WT.small, close: true, dash: DASH });          // hub, dashed
-        [0.14, 0.86].forEach(u => { o += dot(...at(i, u, 122), 3, INK) + dot(...at(i, u, 186), 3, INK); }); // fan's top and bottom dots
+        [0.14, 0.86].forEach(u => { o += ring(...at(i, u, 122), 2.5) + ring(...at(i, u, 186), 2.5); }); // fan's top and bottom dots
         return o;
       }
-      o += solid(teeth, { w: WT.bold });
-      o += line(circ(gx, gy, 12), { w: WT.part, close: true, fill: "#fff" });
-      o += dot(gx, gy, 3, INK);
       const mpB = k.sample([...teeth, teeth[0]], 2).concat(k.sample([...circ(gx, gy, 12), circ(gx, gy, 12)[0]], 2));
-      o += ringWaves(i, mpB);
+      const tex = ringWaves(i, mpB);                                                    // texture first (note 2 of round 2)
+      o += solid(teeth, { w: WT.bold });                                                // gear with a white fill
+      o += line(circ(gx, gy, 12), { w: WT.part, close: true, fill: "#fff" });           // hub
+      o += dot(gx, gy, 3, INK);
       for (let n = 0; n < 7; n++) {
         const u = 0.14 + n * 0.12;
         o += line([at(i, u, 122), at(i, u, 186)], { w: WT.fine });
-        o += dot(...at(i, u, 122), 3, INK) + dot(...at(i, u, 186), 3, INK);
+        o += ring(...at(i, u, 122), 2.5) + ring(...at(i, u, 186), 2.5);
       }
-      return o;
+      return tex + o;
     };
 
     let s = "";
@@ -141,26 +142,25 @@ module.exports = {
       s += line([[X(322), 1006], [X(390), 1006]], { w: WT.small });                              // sole line
       s += line([[X(345), 992], [X(380), 992]], { w: WT.small }) + line([[X(345), 1000], [X(380), 1000]], { w: WT.small }); // straps
     });
-    // head: plume, bowl, brim with rivets, ridge, face (note 1)
-    for (let k = 0; k < 5; k++) {
-      const base = [425, 208], end = [470 + 15 * k, 194 + 11.5 * k], mid = [(base[0] + end[0]) / 2, (base[1] + end[1]) / 2 - 2];
-      const spine = [base, mid, end];
-      s += solid(ribbon(spine, [1, 5, 1]), { w: WT.small });
-      s += line(k_smooth(spine), { w: WT.fine });
-    }
-    s += solid([...earc(425, 268, 82, 62, 180, 360)], { w: WT.bold });
+    // head (round 2 note 5): the face first, so the brim covers its top; then plume, bowl, brim, ridge
+    // face: rounded cheeks (a rounded box with bulging sides)
+    s += solid([[368, 270], [361, 285], [358, 302], [361, 320], [370, 340], [480, 340], [489, 320], [492, 302], [489, 285], [482, 270]], { w: WT.part });
+    [[397, 303], [453, 303]].forEach(([x, y]) => { s += solid(circ(x, y, 12), { w: WT.small }) + dot(x, y + 4, 3.5, INK); });
+    // plume: five plump feathers curling back, back ones first
+    [[74, -4, 14], [92, 2, 22], [104, 14, 26], [106, 32, 26], [98, 52, 20]].reverse().forEach(([dx, dy, up]) => {
+      const spine = [[424, 212], [424 + dx * 0.3, 212 + dy * 0.2 - up * 0.45], [424 + dx * 0.65, 212 + dy * 0.6 - up * 0.45], [424 + dx, 212 + dy]].map(([x, y]) => [x, Math.max(194, y)]);
+      s += solid(ribbon(spine, [1, 5, 6.5, 0.4]), { w: WT.small }) + line(spine.slice(0, 3).concat([[424 + dx * 0.88, Math.max(197, 212 + dy * 0.87)]]), { w: WT.fine });
+    });
+    // bowl
+    s += solid([...earc(425, 268, 82, 62, 180, 360), [500, 276], [350, 276]], { w: WT.bold });
+    // brim, with five open rivets (all visible)
     const sag = t => 262 + 10 * (1 - t * t);
     const brimTop = [], brimBot = [];
     for (let n = 0; n <= 20; n++) { const x = 335 + 180 * n / 20, t = (x - 425) / 90; brimTop.push([x, sag(t)]); brimBot.push([x, sag(t) + 18]); }
     s += solid([...brimTop, ...brimBot.reverse()], { w: WT.part });
-    [360, 393, 425, 457, 490].forEach(x => { const t = (x - 425) / 90; s += dot(x, sag(t) + 9, 3.5, INK); });
-    s += solid([[418, 262], [418, 210], [432, 210], [432, 262]], { w: WT.small });
-    s += solid([[362, 280], [488, 280], [488, 330], [362, 330]], { w: WT.part });
-    [[397, 306, -1], [453, 306, 1]].forEach(([x, y, sg]) => {
-      s += solid(circ(x, y, 13), { w: WT.small });
-      s += dot(x, y + 4, 5, INK);
-      s += line([[x - sg * 15, 290], [x + sg * 13, 284]], { w: WT.small });
-    });
+    [360, 393, 425, 457, 490].forEach(x => { const t = (x - 425) / 90; s += ring(x, sag(t) + 9, 2.5); });
+    // ridge: follows the bowl's curve, tapered toward the top
+    s += solid(ribbon([[425, 262], [425, 240], [425, 218], [425, 208]], [5, 4, 2, 0.3]), { w: WT.small });
     // ---- the shield: rim, inner rim, rings, rivets, wedge lines ----
     s += solid(circ(C, CY, 325), { w: WT.edge });
     s += line(circ(C, CY, 295), { w: WT.part, close: true });
@@ -168,7 +168,7 @@ module.exports = {
     s += line(circ(C, CY, 105), { w: WT.part, close: true });
     for (let i = 0; i < 12; i++) {
       s += line([at(i, 0, 105), at(i, 0, 295)], { w: WT.small });
-      [0.25, 0.75].forEach(u => { const ang = -90 + (i + u) * 30; if (!FINGER_DEG.some(f => Math.abs(((ang - f + 540) % 360) - 180) < 6)) s += dot(...at(i, u, 310), 4, INK); });
+      [0.25, 0.75].forEach(u => { const ang = -90 + (i + u) * 30; if (!FINGER_DEG.some(f => Math.abs(((ang - f + 540) % 360) - 180) < 6)) s += ring(...at(i, u, 310), 4); });
     }
 
     // ---- fingers: sausages over the rim, drawn after the shield (note 2) ----
@@ -176,12 +176,12 @@ module.exports = {
       const r = a * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r), vx = -uy, vy = ux;
       const P2 = (rho, tau) => [C + rho * ux + tau * vx, CY + rho * uy + tau * vy];
       const pts = [];
-      for (let n = 0; n <= 4; n++) pts.push(P2(305 + 30 * n / 4, 10));          // outer side, inner to outer
-      for (let n = 0; n <= 4; n++) pts.push(P2(335, 10 - 20 * n / 4));          // fingertip
-      for (let n = 0; n <= 4; n++) pts.push(P2(335 - 30 * n / 4, -10));         // inner side back
-      for (let n = 1; n < 12; n++) { const th = Math.PI * n / 12; pts.push(P2(305 - 10 * Math.sin(th), -10 * Math.cos(th))); }
+      for (let n = 0; n <= 4; n++) pts.push(P2(305 + 20 * n / 4, 10));          // outer side, inner to outer
+      for (let n = 1; n < 12; n++) { const th = Math.PI * n / 12; pts.push(P2(325 + 10 * Math.sin(th), 10 * Math.cos(th))); }   // round knuckle at the outer end
+      for (let n = 4; n >= 0; n--) pts.push(P2(305 + 20 * n / 4, -10));        // inner side back
+      for (let n = 1; n < 12; n++) { const th = Math.PI * n / 12; pts.push(P2(305 - 10 * Math.sin(th), -10 * Math.cos(th))); }   // round inner end
       s += solid(pts, { w: WT.part });
-      s += line([P2(326, -6), P2(326, 6)], { w: WT.small });                    // nail
+      s += line([P2(326, -5), P2(326, 5)], { w: WT.small });                    // nail
     });
 
     // ---- the three stages ----
@@ -190,7 +190,9 @@ module.exports = {
     // 3: wedges 8-11 stay empty
 
     // the middle: empty, with a gear-tooth edge round it
-    s += line(gearPts(C, CY, 80, 16), { w: WT.small, close: true });
+    // 12 teeth, one centred on each wedge (gearPts centres a tooth at 10.5 degrees, so turn it 4.5 to reach the wedge middle at 15)
+    const midGear = gearPts(C, CY, 80, 12).map(([x, y]) => { const a = 4.5 * rad, dx = x - C, dy = y - CY; return [C + dx * Math.cos(a) - dy * Math.sin(a), CY + dx * Math.sin(a) + dy * Math.cos(a)]; });
+    s += line(midGear, { w: WT.small, close: true });
 
     // the numbers, outside the rim beside their part
     s += text(735, 330, "1", { size: 48, anchor: "middle", font: "gear", weight: 700 });
