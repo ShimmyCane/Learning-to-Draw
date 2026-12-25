@@ -81,3 +81,8 @@ details summary { cursor: pointer; min-height: 44px; font-weight: 700; }
 .look { border: 0; background: none; font-size: 24px; width: 52px; height: 48px; }
 #zoom { position: fixed; inset: 0; background: #3b2f45e6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; z-index: 10; }
 #zoom img { max-width: 100%; max-height: calc(100% - 76px); min-height: 0; background: #fff; aspect-ratio: 850 / 1100; }
+
+/* finished.html: the note box */
+.say { display: flex; gap: 10px; align-items: flex-end; width: min(100%, 640px); margin: 0 auto; }
+.say textarea.field { min-height: 60px; }
+.notes { width: min(100%, 640px); margin: 0 auto; }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Review the sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="one">
+  <div class="bar"><a class="round" href="grownups.html" aria-label="Back">←</a><span class="small" id="count" role="status"></span>
+    <span class="middle"><button class="round" id="prev" type="button" aria-label="Sheet before">‹</button><button class="round" id="next" type="button" aria-label="Next sheet">›</button></span></div>
+  <div class="paper" id="page"></div>
+  <div class="middle"><button class="big quiet" id="was" type="button" aria-pressed="false">Show the rough</button></div>
+  <div class="middle"><button class="big quiet" data-v="2" type="button">👍 Keep</button><button class="big quiet" data-v="1" type="button">✏️ Needs work</button><button class="big quiet" data-v="0" type="button">👎 Drop</button></div>
+  <form class="say" id="say"><textarea class="field" id="note" aria-label="What to change" placeholder="What should change?"></textarea><button class="big quiet" type="submit">Save note</button></form>
+  <div class="notes" id="notes"></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="data/finished.js"></script>
+<script>
+/* One developed sheet at a time. Keep or Drop moves on; Needs work stays, so a note can be typed. */
+(function () {
+  const $ = id => document.getElementById(id), list = LTD_FINISHED, marks = [...document.querySelectorAll("[data-v]")];
+  if (!list.length) { $("count").textContent = "Nothing to review yet"; [$("prev"), $("next"), $("was"), $("say"), ...marks].forEach(x => { x.hidden = true; }); return; }
+  const answer = s => ["", "younger", "older"].map(w => APP.latest(s.code, "final", w)).filter(Boolean).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
+  let at = Math.max(0, list.findIndex(s => !answer(s))), rough = false, drawn = "";
+  function show() {
+    const s = list[at], a = answer(s), src = rough ? s.rough : s.src;
+    if (drawn !== src) { drawn = src; $("page").innerHTML = `<img src="${APP.esc(src)}" alt="${APP.esc(s.title)}" style="display:block;width:100%">`; }
+    $("count").textContent = `${at + 1} of ${list.length} · ${list.filter(x => !answer(x)).length} to go`;
+    marks.forEach(b => { const on = !!a && a.score === +b.dataset.v; b.setAttribute("aria-pressed", on); b.className = "big " + (on ? "go" : "quiet"); });
+    $("was").hidden = !s.rough; $("was").textContent = rough ? "Show the new one" : "Show the rough"; $("was").setAttribute("aria-pressed", rough);
+    $("notes").innerHTML = APP.openFlags().filter(f => f.code === s.code).map(f => `<p>📝 ${APP.esc(f.note)}</p>`).join("");
+    $("prev").disabled = !at; $("next").disabled = at === list.length - 1;
+  }
+  function keepNote() { const t = $("note").value.trim(); if (!t) return; $("note").value = ""; APP.addReview({ code: list[at].code, kind: "flag", reason: "other", note: t }); }
+  const go = d => { keepNote(); at = Math.max(0, Math.min(list.length - 1, at + d)); rough = false; show(); scrollTo(0, 0); };
+  marks.forEach(b => b.addEventListener("click", () => { APP.addReview({ code: list[at].code, kind: "rating", reason: "final", score: +b.dataset.v }); if (b.dataset.v === "1") $("note").focus(); else go(1); }));
+  $("say").addEventListener("submit", e => { e.preventDefault(); keepNote(); });
+  $("was").addEventListener("click", () => { rough = !rough; show(); });
+  $("prev").addEventListener("click", () => go(-1)); $("next").addEventListener("click", () => go(1));
+  APP.onReviews = show; show(); APP.init();
+})();
+</script>
+</body>
+</html>

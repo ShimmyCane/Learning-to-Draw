@@ -1,0 +1,46 @@
+# Round 2: Jimmy's picks (2026-12-25)
+
+42 sheets, being developed here.
+
+- a-feather-slowly-b: The Champion's Plume
+- fans-of-war: Fans of War
+- fans-of-war-c: Only the Eyes Show
+- half-a-machine: Half a Machine
+- half-a-machine-b: Half a Crab Tank
+- moustache-museum: Moustache Museum
+- only-the-eyebrows: Only the Eyebrows
+- only-the-eyebrows-d: What Did They See?
+- scribble-bear: Scribble Bear
+- scribble-bear-d: Bear Mountain
+- star-from-a-circle: Star From a Circle
+- star-from-a-circle-b: The Secret Shield
+- star-from-a-circle-c: Star Castle From Above
+- star-from-a-circle-d: Gear Duel
+- tell-it-backwards: Tell It Backwards
+- tell-it-backwards-b: How Did He Get Up There?
+- tell-it-backwards-c: Who Ate the Cake?
+- the-breakfast-engine: The Breakfast Engine
+- the-breakfast-engine-c: The Porridge Catapult
+- the-champions-armour: The Champion's Armour
+- the-champions-armour-c: Who Works the Armour?
+- the-champions-armour-d: Something Bit the Shield
+- the-clockwork-elephant-b: Inside the Elephant
+- the-clockwork-elephant-c: Parade From the Balcony
+- the-clockwork-elephant-d: The Very Long Trunk
+- the-crane-machine-b: The Crane Lifts What?
+- the-crane-machine-c: The Flapping Machine
+- the-crane-machine-d: The Clockwork Egg
+- the-gauntlet: The Gauntlet
+- the-gauntlet-b: Gloves for an Octopus
+- the-gauntlet-c: Who Lands on the Glove?
+- the-gauntlet-d: Inside the Iron Hand
+- the-great-shield-b: The Tortoise Knight
+- the-great-shield-c: Who Is Hiding?
+- the-great-shield-d: Behind My Shield
+- the-hat-tower-b: The House in the Hat
+- the-hat-tower-c: Timber!
+- the-hat-tower-d: Three Heads, No Hats
+- the-middle-is-missing-b: Knight In, Goat Up
+- the-shadow: The Shadow
+- the-shadow-b: Who Made the Monster?
+- the-shadow-c: Long Evening

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Draw one draft sheet to a PNG and check it. Usage: node tools/draft.js drafts/x/name.js out.png
+/* Draw one draft sheet to a PNG and check it. Usage: node tools/draft.js drafts/x/name.js out.png [x y w h]
    The draft file is: module.exports = { rc: { cat, type, level, title, how, inspired, about }, draw(k) { return svgString } }; */
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const [file, png] = process.argv.slice(2);
+const [file, png, ...crop] = process.argv.slice(2);                 // crop: x y w h in page units, to zoom in
 if (!file || !png) { console.log("usage: node tools/draft.js <draft.js> <out.png>"); process.exit(1); }
 const ctx = { console }; ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/sheets.js"), "utf8"), ctx);
@@ -20,11 +20,12 @@ if (rc.about) problems.push("about: leave it out; the page has no explaining tex
 const words = (out.svg.match(/<text/g) || []).length;
 if (words > 12) problems.push(words - 4 + " pieces of text on the page: the child works it out from the drawing (numbers 1 2 3 are enough)");
 if (/NaN|undefined/.test(out.svg)) problems.push("the SVG contains NaN or undefined");
+if ((out.svg.match(/<g\b/g) || []).length !== (out.svg.match(/<\/g>/g) || []).length) problems.push("unmatched <g> tags: the picture will not open as an image");
 (async () => {
   const { chromium } = require("playwright");
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 850, height: 1100 }, deviceScaleFactor: 2 });
   await p.setContent('<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"><body style="margin:0">' + out.svg.replace('width="8.5in" height="11in"', 'width="850" height="1100"'));
-  await p.waitForTimeout(600); await p.screenshot({ path: png }); await b.close();
+  await p.waitForTimeout(600); await p.screenshot(crop.length === 4 ? { path: png, clip: { x: +crop[0], y: +crop[1], width: +crop[2], height: +crop[3] } } : { path: png }); await b.close();
   console.log(problems.length ? "❌ " + problems.join("\n❌ ") : "✅ checks pass");
   console.log("picture: " + png + " (open it with the Read tool and look)");
 })();
