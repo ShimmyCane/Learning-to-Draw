@@ -1,119 +1,118 @@
-/* Light the Golem (LD-K2). Plan, for the child:
-   Task: circle one lamp (A or B) and shade what it cannot reach.
-   Art idea: light and shadow. The lamp sets which side is dark, which way the
-   ground shadow falls, and which side of each ball goes into shade.
-   Decision: A or B. Two pages with different lamps look different.
-   Layout (page coordinates):
-     lamp A (120,250), lamp B (730,250); dashed rays to the golem
-     head       330..450 x 330..470 (right side to x 480): the finished corner
-     torso      a barrel, 190..590 x 450..794, courses bend round it; heart gear at (390,600)
-     shoulders  rough balls at (160,480) and (620,480), r 62
-     arms       tapered ribbons from the shoulders down to the fists (r 50 at y 750)
-     pelvis     220..560 x 740..850
-     legs       ribbons at x 286 and 494, y 820..940; feet 206..360 and 420..574, y 940..1000
-     ground     y 1002; shadow outlines (dashed): A to the right, B to the left
-   Finished corner: the head's right side is hatched for lamp A. */
+/* Light the Golem (LD-K2). Redrawn 2026-12-25 from the first version.
+   Art idea: a stone golem made of rounded boulders, with a bird on its shoulder.
+   Two suns, no letters: the child picks one and shades the side it cannot reach.
+   Layout (page coordinates, drawing box x 50-800, y 190-1020):
+     suns         (120,250) and (730,250), dashed rays toward the golem
+     head         boulder centre (390,372), rx 80 ry 74, sunk into the shoulders
+     torso        boulder centre (390,620), rx 200 ry 172; chest panel (390,612), carved spiral begun
+     shoulders    boulders (168,500) and (612,500), r 60
+     arms         thick rounded ribbons from the shoulders to the fists (r 48 at y 748)
+     bird         on the right shoulder, (620,440)
+     hips         boulder centre (390,812), rx 170 ry 46
+     legs         stone columns at x 292 and 492, y 840..930
+     feet         flat boulders (290,962) and (492,962), rx 84 ry 40
+     ground       y 1002; dashed shadows: lamp A (left sun) throws to the right, lamp B to the left
+   Light: the left upper arm is shaded very lightly (three fine lines) as a taste. */
 module.exports = {
-  rc: { cat: "K", type: 2, level: 2, title: "Light the Golem", how: "Circle lamp A or B, then shade the side it cannot reach.",
-        inspired: "Felix Gear Wars", about: "Light falls on one side. The other side goes dark, and the shadow lies the other way." },
+  rc: { cat: "K", type: 2, level: 2, title: "Light the Golem", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
-    const { line, solid, dot, dotted, text, circ, earc, rect, ribbon, gearPts, INK, PREV, TRACE } = k;
+    const { line, solid, dot, circ, earc, ribbon, INK, PREV, TRACE, WT } = k;
     let s = "";
-    const dx = 30, dy = -16;                                  // each block's depth: up and to the right
 
-    // clip a line (point A, direction D) to a convex polygon; returns the segment or null
-    function clip(poly, A, D) {
-      const n = poly.length; let area = 0;
-      for (let i = 0; i < n; i++) { const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % n]; area += x0 * y1 - x1 * y0; }
-      const sg = Math.sign(area) || 1;
-      let t0 = -Infinity, t1 = Infinity;
-      for (let i = 0; i < n; i++) {
-        const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % n], ex = x1 - x0, ey = y1 - y0;
-        const c0 = sg * (ex * (A[1] - y0) - ey * (A[0] - x0)), c1 = sg * (ex * D[1] - ey * D[0]);
-        if (c1 === 0) { if (c0 < 0) return null; }
-        else if (c1 > 0) t0 = Math.max(t0, -c0 / c1);
-        else t1 = Math.min(t1, -c0 / c1);
-      }
-      return t0 < t1 ? [[A[0] + D[0] * t0, A[1] + D[1] * t0], [A[0] + D[0] * t1, A[1] + D[1] * t1]] : null;
-    }
-    // shade a face: short lines rising to the right, clipped inside it
-    function hatch(poly, step = 11) {
-      const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
-      let o = "";
-      for (let c = Math.min(...xs) + Math.min(...ys); c <= Math.max(...xs) + Math.max(...ys); c += step) {
-        const seg = clip(poly, [c, 0], [1, -1]);
-        if (seg) o += line(seg, { w: 2 });
-      }
-      return o;
-    }
-    // a block: right side (optionally shaded), top, front; solid, so it hides what is behind
-    function block(x, y, w, h, shade = false) {
-      const side = [[x + w, y], [x + w + dx, y + dy], [x + w + dx, y + h + dy], [x + w, y + h]];
-      const top = [[x, y], [x + dx, y + dy], [x + w + dx, y + dy], [x + w, y]];
-      const front = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-      return solid(side) + (shade ? hatch(side) : "") + solid(top) + solid(front);
-    }
-    // a rough stone ball: the radius wobbles so it reads as cut rock, not a ball bearing
-    function boulder(cx, cy, r, ph = 0) {
+    // a rounded boulder: the outline wobbles so it reads as cut rock, not a ball bearing
+    const rock = (cx, cy, rx, ry, ph = 0) => {
       const o = [];
       for (let i = 0; i <= 48; i++) {
-        const t = i / 48 * 2 * Math.PI, q = r * (1 + 0.05 * Math.sin(3 * t + ph) + 0.035 * Math.sin(5 * t + 2 * ph));
-        o.push([cx + q * Math.cos(t), cy + q * Math.sin(t)]);
+        const t = i / 48 * 2 * Math.PI, q = 1 + 0.045 * Math.sin(3 * t + ph) + 0.03 * Math.sin(5 * t + 2 * ph);
+        o.push([cx + rx * q * Math.cos(t), cy + ry * q * Math.sin(t)]);
       }
       return o;
-    }
-    const rock = (cx, cy, r, ph) => solid(boulder(cx, cy, r, ph));
+    };
+    const stone = (cx, cy, rx, ry, ph, w = WT.part) => solid(rock(cx, cy, rx, ry, ph), { w });
+    // moss: a few small open scallops along the top of a stone
+    const moss = (cx, cy, n) => {
+      let o = "";
+      for (let i = 0; i < n; i++) o += line(earc(cx + i * 13 - (n - 1) * 6.5, cy + (i % 2) * 4, 6, 4, 180, 360), { w: WT.fine });
+      return o;
+    };
 
-    // the two lamps, with dashed rays toward the golem
-    [[120, 250, "A"], [730, 250, "B"]].forEach(([x, y, L]) => {
-      s += line(circ(x, y, 22), { w: 3.5 });
+    // the two suns: no letters; each has dashed rays toward the golem
+    [[120, 250], [730, 250]].forEach(([x, y]) => {
+      s += line(circ(x, y, 22), { w: WT.part, close: true, fill: "#fff" });
       for (let a = 0; a < 360; a += 45) {
         const r = a * Math.PI / 180;
-        s += line([[x + 30 * Math.cos(r), y + 30 * Math.sin(r)], [x + 44 * Math.cos(r), y + 44 * Math.sin(r)]], { w: 3 });
+        s += line([[x + 30 * Math.cos(r), y + 30 * Math.sin(r)], [x + 44 * Math.cos(r), y + 44 * Math.sin(r)]], { w: WT.small });
       }
-      s += text(x, y + 88, L, { size: 34, anchor: "middle" });
     });
-    s += line([[160, 276], [250, 430]], { w: 2, c: PREV, dash: "8 10" }) + line([[690, 276], [580, 430]], { w: 2, c: PREV, dash: "8 10" });
+    s += line([[160, 276], [256, 420]], { w: WT.fine, c: PREV, dash: "8 10" });
+    s += line([[690, 276], [584, 420]], { w: WT.fine, c: PREV, dash: "8 10" });
 
-    // the ground, and the shadow each lamp throws (dashed: the child fills it)
-    s += line([[110, 1002], [700, 1002]], { w: 2.2, c: TRACE });
-    s += line([[560, 1000], [730, 1000], [706, 952], [536, 952]], { w: 2.5, c: TRACE, close: true, dash: "10 9" });   // lamp A: to the right
-    s += line([[220, 1000], [52, 1000], [76, 952], [244, 952]], { w: 2.5, c: TRACE, close: true, dash: "10 9" });     // lamp B: to the left
+    // ground, and the two shadows the child can fill (dashed)
+    s += line([[110, 1002], [700, 1002]], { w: WT.bold, c: TRACE });
+    s += line([[560, 1000], [730, 1000], [706, 952], [536, 952]], { w: WT.small, c: TRACE, close: true, dash: "10 9" });
+    s += line([[220, 1000], [52, 1000], [76, 952], [244, 952]], { w: WT.small, c: TRACE, close: true, dash: "10 9" });
 
-    // legs and feet, the hips, then the arms behind the torso
-    s += solid(ribbon([[290, 820], [288, 880], [286, 940]], [30, 26, 28])) + solid(ribbon([[490, 820], [492, 880], [494, 940]], [30, 26, 28]));
-    s += block(206, 940, 154, 60) + block(420, 940, 154, 60);
-    s += block(220, 740, 340, 110);
-    s += solid(ribbon([[160, 500], [150, 600], [151, 750]], [40, 34, 38])) + solid(ribbon([[620, 500], [630, 600], [629, 750]], [40, 34, 38]));
+    // legs and feet, the hips
+    s += solid(ribbon([[316, 820], [306, 880], [292, 932]], [44, 40, 40]), { w: WT.part });
+    s += solid(ribbon([[464, 820], [474, 880], [492, 932]], [44, 40, 40]), { w: WT.part });
+    s += stone(290, 962, 84, 40, 0.6) + stone(492, 962, 84, 40, 2.4);
+    s += stone(390, 800, 128, 50, 1.1);
 
-    // the torso: a barrel of stone, seen a little from above, so its courses bend round the body
-    const R = 200, ry = 34, bx = 390;
-    const at2 = (t, y) => [bx + R * Math.sin(t * Math.PI / 180), y + ry * Math.cos(t * Math.PI / 180)];
-    s += solid(earc(bx, 450, R, ry, 180, 360).concat(earc(bx, 760, R, ry, 0, 180)));
-    [500, 550, 600, 650, 700].forEach(y => { s += line(earc(bx, y, R, ry, 0, 180), { w: 2.2 }); });
-    [[450, 500, [-60, -20, 20, 60]], [500, 550, [-40, 0, 40]], [550, 600, [-60, -20, 20, 60]], [600, 650, [-40, 0, 40]], [650, 700, [-60, -20, 20, 60]], [700, 750, [-40, 0, 40]]]
-      .forEach(([y0, y1, ts]) => ts.forEach(t => { s += line([at2(t, y0), at2(t, y1)], { w: 2.2 }); }));
-    s += line([[238, 580], [246, 612], [232, 640], [244, 672]], { w: 2.2 });
-    s += line([[524, 470], [536, 500], [520, 528]], { w: 2.2 });
-    s += line(gearPts(390, 600, 44, 12), { w: 3.5, close: true, fill: "#fff" }) + line(circ(390, 600, 14), { w: 3 });
+    // arms behind the torso: thick, rounded, ending in fists
+    s += solid(ribbon([[168, 500], [150, 610], [154, 740]], [46, 40, 42]), { w: WT.part });
+    s += solid(ribbon([[612, 500], [630, 610], [626, 740]], [46, 40, 42]), { w: WT.part });
 
-    // the shoulders, cracked; the fists
-    s += rock(160, 500, 62, 0.4) + rock(620, 500, 62, 1.9);
-    s += line([[118, 460], [140, 472], [136, 490]], { w: 2.2 }) + line([[652, 520], [640, 540], [660, 554]], { w: 2.2 });
-    s += rock(151, 750, 50, 2.2) + rock(629, 750, 50, 0.7);
+    // the torso: one big boulder
+    s += solid(rock(390, 620, 200, 172, 0.3), { w: WT.edge });
+    // a few cracks and grit, short and curved
+    s += line([[254, 540], [268, 574], [258, 604], [274, 628]], { w: WT.fine });
+    s += line([[526, 668], [514, 700], [530, 730]], { w: WT.fine });
+    s += line([[330, 752], [352, 744], [372, 756]], { w: WT.fine });
+    s += moss(300, 486, 4);
+    // the chest panel: a sunken square with a carved spiral begun in it
+    s += solid([[322, 548], [458, 548], [460, 684], [320, 684]], { w: WT.part });
+    s += line(spiral(390, 616), { w: WT.part });
 
-    // the head, sunk between the shoulders: a heavy brow, two eyes, a flat grim mouth
-    s += block(330, 330, 120, 140, true);
-    s += line([[338, 352], [384, 366], [392, 372]], { w: 6 }) + line([[442, 352], [396, 366]], { w: 6 });   // a heavy stone brow
-    s += line([[354, 394], [380, 398]], { w: 5 }) + line([[404, 398], [430, 394]], { w: 5 });                // deep-set eyes
-    s += line([[432, 404], [424, 420], [438, 436]], { w: 2.2 }) + line([[360, 430], [390, 436], [420, 430]], { w: 3 });   // a crack, a flat mouth
+    // the shoulders
+    s += stone(168, 500, 60, 58, 0.4) + stone(612, 500, 60, 58, 1.9);
+    // one upper arm shaded very lightly: three short lines on the inside
+    s += line([[196, 540], [182, 580]], { w: WT.fine }) + line([[204, 560], [192, 598]], { w: WT.fine }) + line([[212, 580], [202, 614]], { w: WT.fine });
 
-    // grit on the stone
+    // the fists, with three rounded knuckles each (open circles, not black)
+    s += stone(154, 748, 48, 46, 2.2) + stone(626, 748, 48, 46, 0.7);
+    [[136, 716], [154, 710], [172, 716]].forEach(([x, y]) => { s += line(earc(x, y, 6, 6, 180, 360), { w: WT.fine }); });
+    [[608, 716], [626, 710], [644, 716]].forEach(([x, y]) => { s += line(earc(x, y, 6, 6, 180, 360), { w: WT.fine }); });
+
+    // the bird on the right shoulder: a small round body, head and beak
+    s += solid(earc(620, 444, 17, 11, 0, 360), { w: WT.small });
+    s += solid(circ(636, 428, 8), { w: WT.small });
+    s += line([[642, 425], [652, 429], [642, 433]], { w: WT.small });
+    s += dot(639, 426, 2, INK);
+    s += line([[606, 448], [592, 440], [588, 450]], { w: WT.small });
+
+    // the head: a boulder sunk between the shoulders, brow, two eyes, a flat mouth
+    s += solid(rock(390, 378, 80, 70, 0.8), { w: WT.part });
+    s += moss(340, 306, 3);
+    s += line([[340, 350], [372, 344], [384, 352]], { w: WT.part }) + line([[440, 350], [408, 344], [396, 352]], { w: WT.part });
+    s += dot(365, 382, 3.4, INK) + dot(415, 382, 3.4, INK);
+    s += line([[360, 420], [390, 426], [420, 420]], { w: WT.part });
+    s += line([[428, 390], [424, 402], [434, 410]], { w: WT.fine });
+
+    // grit on the big stone, dots kept small
     let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    for (let i = 0; i < 28; i++) {
-      const x = 215 + rnd() * 350, y = 470 + rnd() * 260;
-      if (Math.hypot(x - 390, y - 600) > 64 && Math.abs(y - 540) > 8 && Math.abs(y - 650) > 8) s += dot(x, y, 2.4, TRACE);
+    for (let i = 0; i < 22; i++) {
+      const x = 240 + rnd() * 300, y = 470 + rnd() * 300;
+      if (Math.hypot((x - 390) / 200, (y - 620) / 172) < 0.9 && Math.abs(x - 390) > 80) s += dot(x, y, 2, TRACE);
     }
     return s;
+
+    function spiral(cx, cy) {
+      const pts = [];
+      for (let i = 0; i <= 60; i++) {
+        const t = i / 60 * 3.2 * Math.PI, r = 3 + t * 4.4;
+        pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+      }
+      return pts;
+    }
   }
 };

@@ -1,5 +1,7 @@
 # Make one drawing sheet the child figures out
 
+> Start with [`planning/worksheet-generator.md`](../../planning/worksheet-generator.md). This file is the reference for the drawing kit.
+
 A printed drawing sheet for children, good enough that an adult wants a go. **Almost no words.** The child looks, works out the rule, then uses it.
 
 Read `function catK` in `js/sheets.js` (The Tower) for how a good page is drawn: far things first, white fills hide what is behind, much to discover, one rule behind the whole drawing.

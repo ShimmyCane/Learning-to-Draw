@@ -81,7 +81,12 @@ module.exports = {
     s += k.line([at(0, 530, 3), at(0, DT - DR, 3)], { w: WT.fine });
     for (const X of [-0.3, -0.15, 0.15, 0.3]) s += k.line([at(X, 530, 3), at(X, DT, 3)], { w: WT.fine });
     for (const sg of [-1, 1]) {
-      for (const Y of [220, -20]) s += k.line([at(sg * DX, Y + 20, 3), at(sg * 0.3, Y + 20, 3), at(sg * 0.3, Y - 20, 3), at(sg * DX, Y - 20, 3)], { w: WT.fine });
+      for (const Y of [220, -20]) {                       // iron hinge: a strap from the door edge, ending in a curling leaf
+        s += k.line([at(sg * DX, Y + 20, 3), at(sg * 0.3, Y + 20, 3), at(sg * 0.3, Y - 20, 3), at(sg * DX, Y - 20, 3)], { w: WT.fine });
+        const c = at(sg * 0.3, Y, 3), spiral = [];
+        for (let a = 0; a <= 330; a += 22) { const r = 14 * (1 - a / 430); const t = (sg > 0 ? a : -a) * Math.PI / 180; spiral.push([c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]); }
+        s += k.line(spiral, { w: WT.fine });
+      }
       const r = at(sg * 0.2, 120, 3);
       s += k.line(k.circ(r[0], r[1], 6 / 4 * 1.6), { w: WT.fine, close: true, fill: "#fff" });
     }
@@ -126,6 +131,7 @@ module.exports = {
       for (const Y of [300, 80, -100, -200]) o += k.line([at(cx0, Y, z0), at(cx1, Y, z0)], { w: WT.fine });
       o += k.solid([at(cx0, 530, z0), at(cx0, 470, z0), at(cx1, 470, z0), at(cx1, 530, z0)], { w: WT.part });
       o += k.solid([at(cx0, -240, z0), at(cx1, -240, z0), at(cx1, -285, z0), at(cx0, -285, z0)], { w: WT.part });
+      o += k.line([at(cx0, 455, z0), at(cx1, 455, z0)], { w: WT.fine }) + k.line([at(cx0, -255, z0), at(cx1, -255, z0)], { w: WT.fine });   // one moulding line at the foot and the capital
       return o;
     };
     const kn = (X, Z, mode) => { const foot = at(X, 530, Z); return knight(k0, foot, 1 / (1 + Z), mode); };
@@ -143,10 +149,10 @@ module.exports = {
     s += beam(0.5) + column(-1, 0.5, WT.part) + column(1, 0.5, WT.part);
     s += kn(-0.7, 0.3, "near");
     s += beam(0.1) + column(-1, 0.1, WT.bold) + column(1, 0.1, WT.bold);
-    s += kn(0.7, 0.3, "dash");
-    // dashed lines along the heads and along the feet, from the left row's X on the right, to the far wall
+    // dashed lines along the heads and along the feet, from the left row's X on the right, to the far wall; drawn before the dashed knight so its white fill hides them
     s += k.line([at(0.7, 180, 0.3), at(0.7, 180, 3)], { w: WT.fine, c: k.TRACE, dash: "7 7" });
     s += k.line([at(0.7, 530, 0.3), at(0.7, 530, 3)], { w: WT.fine, c: k.TRACE, dash: "7 7" });
+    s += kn(0.7, 0.3, "dash");
     // numbers
     const num = (x, y, n) => k.line(k.circ(x, y, 22), { w: WT.small, close: true, fill: "#fff" }) + k.text(x, y + 10, String(n), { size: 30, anchor: "middle", font: "gear", weight: 700 });
     s += num(112, 262, 1) + num(738, 262, 2) + num(425, 932, 3);

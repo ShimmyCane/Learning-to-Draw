@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: a simpler Learning to Draw</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff7e3;color:#3b2f45;font:500 18px Quicksand,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+h1,h2{font-family:"Patrick Hand",cursive;font-weight:400;margin:0}h1{font-size:34px}h2{font-size:28px;margin:34px 0 14px}
+section{display:none;min-height:100vh;min-height:100dvh;padding:20px clamp(16px,4vw,44px) 100px}section.on{display:block}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px;margin-top:18px}
+.pic{border:0;background:#fff;border-radius:18px;padding:14px;box-shadow:0 3px 12px #3b2f4526;aspect-ratio:.86;display:grid;place-items:center}
+svg.p{width:100%;height:100%;fill:none;stroke:#3b2f45;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.idea{background:#fff;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.idea b{font:24px "Patrick Hand",cursive;display:block}.heart{border:0;background:none;font-size:30px;min-width:48px;min-height:48px;filter:grayscale(1);opacity:.45}.heart[aria-pressed=true]{filter:none;opacity:1}
+.gear{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;border:0;background:#ffe08a;font-size:26px;box-shadow:0 3px 10px #3b2f4540}
+.big{border:0;border-radius:18px;padding:16px 30px;min-height:60px;font-weight:700;font-size:21px;background:#ffe08a}.big.g{background:#bfe9d8}
+.back{border:0;background:#fff;border-radius:50%;width:52px;height:52px;font-size:22px}
+.paper{background:#fff;margin:14px auto;height:calc(100dvh - 210px);aspect-ratio:.77;max-width:100%;box-shadow:0 3px 14px #3b2f4530;padding:5%}
+.mid{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+#draw{padding:0;background:#e9e4d8}#draw .paper{margin:0 auto;height:calc(100dvh - 78px)}
+.tools{position:fixed;left:0;right:0;bottom:0;height:72px;background:#fff;display:flex;gap:clamp(3px,1vw,12px);justify-content:center;align-items:center;padding:0 6px}
+.tools button{border:0;background:none;min-width:0;width:44px;height:48px;font-size:21px;border-radius:12px;padding:0}.tools i{display:block;width:26px;height:26px;border-radius:50%;margin:auto}.tools .sel{background:#ffe08a}.tools .wide{display:none}
+@media(max-width:599px){.wall{grid-template-columns:1fr 1fr;gap:12px}}
+@media(min-width:600px){.tools .wide{display:block}}
+#ask{position:fixed;inset:0;background:#3b2f4588;display:none;place-items:center}#ask.on{display:grid}#ask div{background:#fff7e3;border-radius:24px;padding:28px;text-align:center}#ask button{border:0;background:none;font-size:56px;padding:10px}
+.list{display:grid;gap:12px;max-width:720px;margin-top:18px}.row{background:#fff;border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row span{flex:1 1 200px}.row small{display:block;opacity:.75}.row .big{padding:8px 18px;min-height:48px;font-size:17px}
+.note{font-size:15px;opacity:.75}
+</style></head><body>
+<section id="home" class="on"><h1>Learning to Draw</h1><div class="wall" id="wall"></div>
+<h2>What should we draw next?</h2><div class="ideas" id="ideas"></div>
+<p class="note">Mock-up. The little pictures are placeholders, and nothing is saved.</p><button class="gear" data-go="grown" aria-label="Grown-ups">⚙️</button></section>
+<section id="sheet"><button class="back" data-go="home" aria-label="Back">←</button><div class="paper" id="one"></div><div class="mid"><button class="big" data-go="draw">✏️ Draw</button><button class="big g">🖨️ Print</button></div></section>
+<section id="draw"><div class="paper" id="two"></div><div class="tools"><button id="done" aria-label="Done">←</button>
+<button class="sel" aria-label="Black"><i style="background:#222"></i></button><button aria-label="Red"><i style="background:#d8362b"></i></button><button aria-label="Blue"><i style="background:#2457c5"></i></button><button class="wide" aria-label="Green"><i style="background:#1f8a4a"></i></button><button class="wide" aria-label="Yellow"><i style="background:#e9b400"></i></button><button class="wide" aria-label="Purple"><i style="background:#6d3ab5"></i></button>
+<button aria-label="Thin or thick">✏️</button><button aria-label="Eraser">🧽</button><button aria-label="Undo">↩︎</button><button aria-label="More">…</button></div></section>
+<section id="grown"><button class="back" data-go="home" aria-label="Back">←</button><h2>Grown-ups</h2><div class="list">
+<div class="row"><span><b>A rough sketch is waiting</b><small>The Hat Tower</small></span><button class="big g">👍 Finish it</button><button class="big">👎 Not this</button></div>
+<div class="row"><span><b>Most hearts</b><small>Cut-Open Castle, What Hatched?</small></span></div>
+<div class="row"><span><b>Print several</b><small>Choose pictures, then print once</small></span><button class="big g">🖨️ Choose</button></div>
+<div class="row"><span><b>Who is drawing?</b><small>Asked once on this device</small></span><button class="big">Younger</button><button class="big" style="background:#eee">Older</button></div>
+<div class="row"><span><b>More</b><small>Notes, archive, Visualize Image, sign in</small></span></div></div></section>
+<div id="ask" role="dialog" aria-label="How was it?"><div><h2 style="margin:0">How was it?</h2><button data-go="home">😍</button><button data-go="home">🙂</button><button data-go="home">😕</button></div></div>
+<script>
+const P=['<path d="M55 190V120q45-55 90 0v70z M70 120q-15-45 5-75 5 45 25 50 20-5 25-50 20 30 5 75"/>','<path d="M50 200q-20-80 50-130 70 50 50 130-50 25-100 0z M70 110l18 14 12-18 15 20 18-14"/>','<path d="M40 210V90h25v20h20V90h30v20h20V90h25v120z M85 210v-40q15-22 30 0v40 M60 135h15v20H60z M125 135h15v20h-15z"/>','<path d="M50 200q50 15 100 0l-12-32H62z M66 165q34 10 68 0l-10-30H76z M80 132q20 8 40 0l-8-30H88z M92 100q8 4 16 0l-6-45z"/>','<circle cx="100" cy="130" r="58"/><path d="M75 118h12 M113 118h12 M68 100q12-12 24-2 M108 98q12-10 24 2 M80 152q20 16 40 0"/>','<path d="M30 160q35-90 80-45 30-55 60-15-10 20-35 20 10 50-20 75-50 15-85-35z M145 95h2"/>'];
+const pic=i=>`<svg class="p" viewBox="20 30 165 200" aria-hidden="true">${P[i]}</svg>`;
+const I=[["What Hatched?","A cracked iron egg, and footprints that lead away."],["Cut-Open Castle","The front wall is gone. Seven rooms are bare."],["Only the Eyebrows","Twelve identical faces become twelve people."],["The Mirror Doesn't Agree","A proud knight, and a reflection with its own opinion."],["The Hat Tower","One small soldier wearing nine hats."],["The Walking Castle","It has one leg. It needs three more."]];
+wall.innerHTML=P.map((_,i)=>`<button class="pic" data-pic="${i}" aria-label="Picture ${i+1}">${pic(i)}</button>`).join("");
+ideas.innerHTML=I.map(([t,d])=>`<div class="idea"><div><b>${t}</b>${d}</div><button class="heart" aria-pressed="false" aria-label="Love ${t}">❤️</button></div>`).join("");
+const go=n=>{document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===n));ask.classList.remove("on");scrollTo(0,0)};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.pic){one.innerHTML=two.innerHTML=pic(b.dataset.pic);go("sheet")}else if(b.dataset.go)go(b.dataset.go);else if(b.id==="done")ask.classList.add("on");else if(b.classList.contains("heart"))b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+</script></body></html>

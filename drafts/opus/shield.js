@@ -139,18 +139,20 @@ module.exports = {
     [0, 1].forEach(m => {
       const X = v => m ? 850 - v : v;
       s += solid([[X(338), 966], [X(390), 966], [X(390), 978], [X(338), 978]], { w: WT.small });   // cuff
-      s += line([[X(322), 1006], [X(390), 1006]], { w: WT.small });                              // sole line
-      s += line([[X(345), 992], [X(380), 992]], { w: WT.small }) + line([[X(345), 1000], [X(380), 1000]], { w: WT.small }); // straps
+      s += solid([[X(330), 1004], [X(392), 1004], [X(392), 1016], [X(330), 1016]], { w: WT.small });   // thick sole band
+      s += line([[X(345), 986], [X(380), 986]], { w: WT.fine });                                       // laces: a row of cross-ties
+      [[352, 988], [368, 988]].forEach(([x, y]) => { s += line([[X(x), y], [X(x + 8), y + 8]], { w: WT.fine }) + line([[X(x + 8), y], [X(x), y + 8]], { w: WT.fine }); });
     });
     // head (round 2 note 5): the face first, so the brim covers its top; then plume, bowl, brim, ridge
     // face: rounded cheeks (a rounded box with bulging sides)
     s += solid([[368, 270], [361, 285], [358, 302], [361, 320], [370, 340], [480, 340], [489, 320], [492, 302], [489, 285], [482, 270]], { w: WT.part });
     [[397, 303], [453, 303]].forEach(([x, y]) => { s += solid(circ(x, y, 12), { w: WT.small }) + dot(x, y + 4, 3.5, INK); });
     // plume: five plump feathers curling back, back ones first
-    [[74, -4, 14], [92, 2, 22], [104, 14, 26], [106, 32, 26], [98, 52, 20]].reverse().forEach(([dx, dy, up]) => {
-      const spine = [[424, 212], [424 + dx * 0.3, 212 + dy * 0.2 - up * 0.45], [424 + dx * 0.65, 212 + dy * 0.6 - up * 0.45], [424 + dx, 212 + dy]].map(([x, y]) => [x, Math.max(194, y)]);
-      s += solid(ribbon(spine, [1, 5, 6.5, 0.4]), { w: WT.small }) + line(spine.slice(0, 3).concat([[424 + dx * 0.88, Math.max(197, 212 + dy * 0.87)]]), { w: WT.fine });
-    });
+    // one big curled feather: up from the crown, over, and down the back in a loop
+    {
+      const spine = [[424, 262], [428, 240], [446, 220], [476, 214], [500, 228], [508, 252], [494, 270], [474, 262]];
+      s += solid(ribbon(spine, [2, 9, 13, 14, 12, 9, 6, 2]), { w: WT.small }) + line(spine.slice(0, 6), { w: WT.fine });
+    }
     // bowl
     s += solid([...earc(425, 268, 82, 62, 180, 360), [500, 276], [350, 276]], { w: WT.bold });
     // brim, with five open rivets (all visible)
@@ -185,9 +187,9 @@ module.exports = {
     });
 
     // ---- the three stages ----
-    for (let i = 0; i <= 4; i++) s += (i % 2 ? drawB(i, "full") : drawA(i, "full"));           // 1: see it
-    for (let i = 5; i <= 7; i++) s += (i % 2 ? drawB(i, "outline") : drawA(i, "outline"));     // 2: try it
-    // 3: wedges 8-11 stay empty
+    for (let i = 0; i <= 2; i++) s += (i % 2 ? drawB(i, "full") : drawA(i, "full"));           // 1: see it (A B A)
+    for (let i = 3; i <= 4; i++) s += (i % 2 ? drawB(i, "outline") : drawA(i, "outline"));     // 2: try it (B A)
+    // 3: wedges 5-11 stay empty
 
     // the middle: empty, with a gear-tooth edge round it
     // 12 teeth, one centred on each wedge (gearPts centres a tooth at 10.5 degrees, so turn it 4.5 to reach the wedge middle at 15)

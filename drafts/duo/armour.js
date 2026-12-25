@@ -15,7 +15,7 @@
      chest: neck rings, heart gear centre (425,858), belt y 948-975.
    Round 2 notes applied: mirror line drawn last on top; chest and corner gears use evenGear; arch drawn as two mirrored halves. */
 module.exports = {
-  rc: { cat: "K", type: 8, level: 2, title: "The Champion's Armour", how: "Copy across the line.", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 8, level: 2, title: "The Champion's Armour", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, line, solid, dot, text, circ, earc, smooth, gearPts, heartPts, starPts, INK, PREV } = k;
     const cx = 425;
@@ -27,14 +27,29 @@ module.exports = {
       return gearPts(x, y, r, teeth).map(p => [x + (p[0] - x) * c - (p[1] - y) * n, y + (p[0] - x) * n + (p[1] - y) * c]); };
 
     function wing(m) {               // three feathers; (250,560) is the root on the helmet
+      // three plump feathers, each with its own root (a gap between them), a spine and barbs
       const feathers = [
-        [[250,500],[190,470],[130,420],[88,350],[160,390],[215,430],[262,462]],
-        [[245,535],[180,525],[120,495],[72,445],[150,462],[200,488],[250,500]],
-        [[244,572],[180,580],[125,568],[82,535],[150,535],[200,532],[245,535]]];
-      return feathers.map(f => solid(m(f), { w: WT.part })).join("")
-        + line(m([[140,410],[200,450],[240,480]]), { w: WT.fine })
-        + line(m([[125,475],[185,508],[235,520]]), { w: WT.fine })
-        + line(m([[130,553],[180,558],[232,552]]), { w: WT.fine });
+        [[244,492],[190,466],[130,418],[88,350],[160,388],[215,426],[256,456]],
+        [[240,532],[180,522],[120,494],[72,445],[150,460],[200,486],[246,496]],
+        [[238,574],[180,582],[125,570],[82,535],[150,536],[200,534],[240,540]]];
+      const spines = [
+        [[246,474],[200,458],[150,424],[100,372]],
+        [[240,514],[190,506],[135,488],[90,450]],
+        [[238,556],[185,562],[135,556],[92,536]]];
+      let o = feathers.map(f => solid(m(f), { w: WT.part })).join("");
+      spines.forEach(sp => {                                   // spine, then barbs leaning out toward the tip
+        o += line(m(sp), { w: WT.fine });
+        for (let n = 1; n < sp.length; n++) {
+          const [x, y] = sp[n - 1], [tx, ty] = sp[n], dx = tx - x, dy = ty - y, L = Math.hypot(dx, dy);
+          [-1, 1].forEach(sd => {
+            const ang = sd * 0.9, c = Math.cos(ang), s2 = Math.sin(ang);
+            const ux = (dx * c - dy * s2) / L, uy = (dx * s2 + dy * c) / L;
+            const px = x + L * 0.25 * dx / L, py = y + L * 0.25 * dy / L;
+            o += line(m([[px, py], [px + ux * 16, py + uy * 16]]), { w: WT.fine });
+          });
+        }
+      });
+      return o;
     }
     function helmetBits(m) {         // everything the child copies on the helmet
       let o = "";
@@ -74,11 +89,12 @@ module.exports = {
     const dome = earc(cx, 540, 185, 170, 180, 360);
     s += solid(dome.concat([[610,625],[590,700],[500,722],[cx,740],[350,722],[260,700],[240,625]]), { w: WT.edge });
     s += line(earc(cx, 540, 162, 147, 196, 344), { w: WT.fine });
-    s += both(m => [[283,452],[320,416],[368,394]].map(p => { const q = m([p])[0]; return dot(q[0], q[1], 2.5, INK); }).join(""));
+    [[283,452],[320,416],[368,394]].forEach(p => { s += dot(p[0], p[1], 2.5, INK); });   // brow rivets: left only, the child copies them across
     const band = [[241,530],[300,492],[360,476],[cx,470],[490,476],[550,492],[609,530],[608,575],[550,540],[490,524],[cx,518],[360,524],[300,540],[242,575]];
     s += solid(band.concat([band[0]]), { w: WT.part });
     s += both(m => solid(m([[278,575],[340,558],[402,562],[402,598],[340,604],[290,595],[278,575]]), { w: WT.part })
-      + line(m([[300,578],[345,572],[388,578]]), { w: WT.fine }));       // eye slits
+      + line(m(circ(342, 580, 19, 14)), { w: WT.fine, close: true })      // eyeball behind the slit
+      + dot(...m([[330, 580]])[0], 4, INK));                              // pupil, looking to the side
     s += solid([[411,470],[439,470],[434,715],[425,730],[416,715]], { w: WT.part });         // nose bar
     s += helmetBits(p => p);                                       // left only
 
@@ -86,13 +102,8 @@ module.exports = {
     s += solid([[385,378],[398,348],[452,348],[465,378]], { w: WT.part });
     s += both(m => k.dotted(m(earc(cx, 348, 165, 145, 270, 180)), 24, 3));   // two halves from the top, so they match
 
-    // far-off gears in the top corners (clear of the right wing's space)
-    [92, 758].forEach(x => { s += line(evenGear(x, 230, 30, 12), { w: WT.fine, c: PREV, close: true }) + line(circ(x, 230, 9), { w: WT.fine, c: PREV }); });
-
-    // 2: a dot where each right feather tip goes
+    // 2: a dot only where each right feather tip begins (the one place a line must start on the right)
     [[762,350],[778,445],[768,535]].forEach(p => { s += dot(p[0], p[1], 6, PREV); });
-    // and where the middle of each jewel, the spiral and the last hole go (all mirrored from the left)
-    M([[284,535],[334,511],[384,507],[305,655],[397,668]]).forEach(p => { s += dot(p[0], p[1], 5, PREV); });
     // the mirror line, on top of everything so it is seen between the two sides
     s += line([[cx,195],[cx,1015]], { w: WT.small, dash: "16 8 3 8" });
 

@@ -15,11 +15,13 @@ module.exports = {
     const L = (pts, w = W.part) => k.line(pts, { w });
     const D = (x, y, r, c = INK) => k.dot(x, y, r, c);
     const mir = (pts, cx) => pts.map(([x, y]) => [2 * cx - x, y]);
-    const egg = (cx, cy, rw, rh, jaw) => {
+    const egg = (cx, cy, rw, rh, jaw, sq) => {
       const o = [];
       for (let a = 0; a < 360; a += 12) {
-        const r = a * Math.PI / 180, c = Math.cos(r), wf = c < 0 ? 1 - jaw * (-c) : 1;
-        o.push([cx + rw * Math.sin(r) * wf, cy - rh * c]);
+        const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+        // square jaw: the lower half keeps its width down to the chin, then turns sharply
+        const x = sq && c < 0 ? rw * Math.sign(s) * Math.pow(Math.abs(s), 0.42) : rw * s * (c < 0 ? 1 - jaw * (-c) : 1);
+        o.push([cx + x, cy - rh * c]);
       }
       return o;
     };
@@ -36,10 +38,16 @@ module.exports = {
       let s = k.solid(top.concat([[cx + w, cy + bot + 4], [cx - w, cy + bot + 4]]), { w: W.small, c: "#fff" });
       s += k.line(top, { w: W.small });
       s += k.solid([[cx - 30, cy + 40], [cx - 30, cy + 84], [cx, cy + 82], [cx + 30, cy + 84], [cx + 30, cy + 40]], { w: W.small });
-      if (ears) for (const sg of [-1, 1]) s += k.solid(k.circ(cx + sg * (rw - 2), cy + 6, 14), { w: W.small });
+      if (ears) for (const sg of [-1, 1]) s += k.solid(k.circ(cx + sg * (rw - 2), cy + 6, 14 * (h.ear || 1)), { w: W.small });
       return s;
     };
-    const head = (h, w) => { const { rw, rh } = size(h); return S(egg(h.x, h.y, rw, rh, h.jaw), w); };
+    const head = (h, w) => { const { rw, rh } = size(h); return S(egg(h.x, h.y, rw, rh, h.jaw, h.sq), w); };
+    // unfinished extras: a collar and a sleeve begun on the child and the square jaw, not finished
+    const begun = h => {
+      const cx = h.x, cy = h.y, w = sw(h);
+      return L([[cx - 30, cy + 88], [cx, cy + 96], [cx + 30, cy + 88]], W.small)
+        + L(k.smooth([[cx - w * 0.72, cy + 104], [cx - w * 0.98, cy + 134], [cx - w * 0.9, cy + 168]], 6), W.small);
+    };
     // two faint guides for a bare head: across at eye height, down the middle
     const guides = h => {
       const { rw, rh } = size(h);
@@ -217,6 +225,9 @@ module.exports = {
       const cx = h.x, cy = h.y;
       let s = under(h) + head(h, W.part);
       s += S([[cx - 54, cy - 52], [cx - 40, cy - 104], [cx - 10, cy - 150], [cx + 16, cy - 172], [cx + 40, cy - 120], [cx + 54, cy - 52]], W.part);
+      // a band round the cap, and two folds going up into the point
+      s += L([[cx - 52, cy - 80], [cx - 20, cy - 88], [cx + 20, cy - 92], [cx + 48, cy - 84]], W.small);
+      s += L([[cx - 22, cy - 62], [cx - 30, cy - 92], [cx - 16, cy - 124]], W.fine) + L([[cx + 14, cy - 62], [cx + 22, cy - 98], [cx + 12, cy - 136]], W.fine);
       s += S(k.ribbon([[cx + 16, cy - 170], [cx + 36, cy - 160], [cx + 50, cy - 140], [cx + 46, cy - 126]], [2, 4, 5, 3]), W.small);
       s += S([[cx - 72, cy - 50], [cx - 40, cy - 64], [cx, cy - 68], [cx + 40, cy - 64], [cx + 72, cy - 50], [cx + 40, cy - 38], [cx, cy - 34], [cx - 40, cy - 38]], W.part);
       return s;
@@ -261,20 +272,27 @@ module.exports = {
     const H = [
       { x: 210, y: 385, dw: 0.10, dh: -0.05, jaw: 0.12, kind: "hat", stage: 6 },
       { x: 425, y: 385, dw: -0.08, dh: 0.10, jaw: 0.05, kind: "samurai", stage: 2 },
-      { x: 640, y: 385, dw: 0.15, dh: 0, jaw: 0.2, kind: "bare", stage: 99 },
-      { x: 120, y: 600, dw: -0.12, dh: 0.08, jaw: 0, kind: "bare", stage: 99 },
+      { x: 640, y: 385, dw: -0.22, dh: -0.14, jaw: 0, kind: "bare", stage: 99, begun: 1 },   // a child
+      { x: 135, y: 600, dw: -0.12, dh: 0.08, jaw: 0, kind: "bare", stage: 99, ear: 1.5 },      // very old, big ears
       { x: 325, y: 600, dw: 0.05, dh: 0, jaw: 0.15, kind: "musketeer", stage: 3 },
-      { x: 530, y: 600, dw: 0.18, dh: -0.1, jaw: 0.08, kind: "bare", stage: 99 },
+      { x: 530, y: 600, dw: 0.18, dh: -0.1, jaw: 0, kind: "bare", stage: 99, sq: 1, begun: 1 }, // square jaw
       { x: 725, y: 600, dw: -0.05, dh: 0.12, jaw: 0.18, kind: "eagle", stage: 4 },
-      { x: 215, y: 830, dw: -0.15, dh: 0.05, jaw: 0.1, kind: "bare", stage: 99 },
+      { x: 215, y: 830, dw: -0.15, dh: 0.05, jaw: 0.1, kind: "longhair", stage: 99 },      // long hair, no face
       { x: 425, y: 830, dw: 0.1, dh: 0.12, jaw: 0.04, kind: "queen", stage: 5 },
       { x: 635, y: 830, dw: 0.04, dh: -0.08, jaw: 0.2, kind: "funny", stage: 6 },
     ];
-    const DRAW = { samurai, musketeer, eagle, queen, hat: hatOnly, funny };
+    const longhair = h => {                // long hair falling either side, and the face left blank
+      const cx = h.x, cy = h.y;
+      const hairL = [[cx - 52, cy - 56], [cx - 76, cy - 30], [cx - 88, cy + 14], [cx - 90, cy + 104], [cx - 50, cy + 104], [cx - 46, cy]];
+      let s = under(h) + S(hairL, W.part) + S(mir(hairL, cx), W.part);
+      for (const sg of [-1, 1]) for (let i = 0; i < 5; i++) s += L([[cx + sg * (64 + i * 2.6), cy - 26 + i * 6], [cx + sg * (58 + i * 4.8), cy + 20], [cx + sg * (56 + i * 5.4), cy + 100]], W.fine);
+      return s + head(h, W.part) + guides(h);
+    };
+    const DRAW = { samurai, musketeer, eagle, queen, hat: hatOnly, funny, longhair };
     let s = "";
     for (const h of H) {
       if (STAGE >= h.stage && DRAW[h.kind]) s += DRAW[h.kind](h);
-      else s += under(h) + head(h, W.small) + guides(h);
+      else s += under(h) + head(h, W.small) + guides(h) + (h.begun ? begun(h) : "");
     }
     if (STAGE >= 7) s += dog();
     return s;

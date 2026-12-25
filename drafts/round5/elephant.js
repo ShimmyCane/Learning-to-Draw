@@ -33,7 +33,7 @@ module.exports = {
     // tail: flows out of the rump in one tapering curve
     const tailOut = [[736,470],[764,506],[781,575],[778,660],[782,715],[788,750]], tailIn = [[777,750],[771,700],[769,622],[764,580],[756,556]];
     s += k.line(tailOut.concat(tailIn, [[742,520]]), { w: WT.fine, c: "none", close: true, fill: "#fff" }) + L(tailOut, WT.edge) + L(tailIn, WT.edge);
-    s += S([[777,744],[794,748],[797,778],[791,814],[783,792],[774,814],[768,780],[771,752]], WT.part) + L([[782,756],[783,788]]);
+    s += S([[777,750],[788,750],[796,772],[791,814],[783,792],[774,814],[768,780],[771,758]], WT.part) + L([[782,756],[783,788]]);
 
     // ---- the cloth
     const scal = (x0, x1, y0, y1, n, drop) => { const p = []; for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n, ya = y0 + (y1 - y0) * i / n, yb = y0 + (y1 - y0) * (i + 1) / n;
@@ -77,9 +77,6 @@ module.exports = {
     // two hooks, and the hammock hung from them
     for (const [x, y] of [[398,602],[602,590]]) s += O(x, y - 7, 4, WT.small) + L([[x, y - 3], [x + 4, y + 3], [x, y + 8], [x - 4, y + 4]], WT.part);
     s += L([[398,610],[444,654]], WT.part) + L([[602,598],[566,652]], WT.part);
-    // bare feet: two soles, five toes each
-    for (const [x, y, d] of [[434,621,1],[467,626,-1]]) { s += S(k.earc(x, y, 12, 19, 0, 340), WT.part) + L([[x - d * 5, y - 7], [x - d, y], [x - d * 4, y + 9]]);
-      s += O(x + d * 9, y - 20, 5, WT.small); for (let i = 1; i < 5; i++) s += O(x + d * (9 - i * 5.4), y - 23 + (i > 2 ? i - 2 : 0) * 2.5, 3.2, WT.small); }
     // the driver's head, nightcap and blanket
     s += O(536, 628, 23, WT.part);
     s += S([[514,617],[528,599],[551,595],[568,604],[574,620],[562,615],[552,610],[536,607]], WT.part) + O(576, 626, 6.5, WT.small);
@@ -126,7 +123,7 @@ module.exports = {
     s += L([[153,430],[168,421],[186,420],[201,428]], WT.small) + L([[166,473],[180,477],[194,472]]);
     // a smile, then one tusk in front of the trunk with one gold band
     s += L([[222,576],[235,583],[249,580],[259,569]], WT.part) + L([[253,566],[260,568],[264,575]], WT.small);
-    s += S(k.ribbon([[221,566],[217,577],[203,632],[170,670],[120,689],[60,665]], [4,13,15,12,8,0.5]), WT.bold);
+    s += S(k.ribbon([[256,546],[221,566],[217,577],[203,632],[170,670],[120,689],[60,665]], [0.5,9,13,15,12,8,0.5]), WT.bold);
     s += S([[190,628],[212,643],[203,656],[181,641]], WT.part);
     // ear
     s += S([[252,385],[285,368],[325,378],[362,415],[372,495],[352,560],[356,615],[320,655],[282,630],[264,578],[232,520],[228,445]], WT.bold);
@@ -139,6 +136,10 @@ module.exports = {
     s += L([[412,670],[432,658],[452,649],[473,638]], WT.small) + L([[427,662],[428,652]]) + L([[441,655],[442,644]]) + L([[436,657],[447,663]]) + L([[451,649],[459,653]]);
     s += S(k.ribbon([[390,671],[404,669],[412,678],[408,687],[398,688]], [5,6,6,5,3]), WT.part);
     for (const [a, b] of [[[486,628],[496,623]], [[486,640],[498,640]]]) s += L([a, b], WT.small);
+    // the soles come after the feather, so the feather brushes them and does not hide them
+    // bare feet: two soles, five toes each
+    for (const [x, y, d] of [[434,621,1],[467,626,-1]]) { s += S(k.earc(x, y, 12, 19, 0, 340), WT.part) + L([[x - d * 5, y - 7], [x - d, y], [x - d * 4, y + 9]]);
+      s += O(x + d * 9, y - 20, 5, WT.small); for (let i = 1; i < 5; i++) s += O(x + d * (9 - i * 5.4), y - 23 + (i > 2 ? i - 2 : 0) * 2.5, 3.2, WT.small); }
 
     // ---- numbers
     const num = (x, y, n, r = 22) => O(x, y, r, WT.small) + k.text(x, y + r * 0.45, String(n), { size: r * 1.35, anchor: "middle", font: "gear", weight: 700 });

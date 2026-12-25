@@ -30,7 +30,7 @@ function band(k, yb) {
 }
 // the guard arm: a bar from the heart gear to a clean spiral of one and a half turns, radius 34 shrinking to 8
 function guardSpine() {
-  const C = [120, 930], arm = [[425, 892], [330, 892], [230, 894], [160, 895]];
+  const C = [120, 930], arm = [[425, 892], [330, 892], [230, 894], [120, 896]];   // the arm ends where the spiral starts, so no overlap
   const spiral = [];
   for (let i = 0; i <= 36; i++) {
     const t = i / 36, phi = -Math.PI / 2 - 3 * Math.PI * t, r = 34 - 26 * t;
@@ -45,7 +45,7 @@ function champion(k, fx, fy, s) {
   const Q = pts => pts.map(([x, y]) => P(x, y));
   const Pp = WT.part, Ps = WT.small, Pf = WT.fine;
   let o = "";
-  o += k.solid(Q([[-6, 104], [-20, 96], [-30, 74], [-30, 56], [-22, 60], [-16, 52], [-12, 74], [-4, 84]]), { w: Pp });
+  o += k.solid(Q(k.smooth([[-4, 106], [-20, 100], [-34, 80], [-40, 54], [-34, 32], [-26, 46], [-18, 36], [-10, 66], [-4, 84]], 6)), { w: Pp });   // a cape that flows back
   o += k.solid(Q(k.earc(-18, 94, 15, 22, 0, 360, 28)), { w: Pp });
   o += k.line(Q(k.earc(-18, 94, 8, 13, 0, 360, 20)), { w: Pf });
   o += k.line(Q([[-27, 114], [-14, 70]]), { w: Ps }) + k.line(Q([[-8, 114], [-15, 70]]), { w: Ps });
@@ -58,7 +58,8 @@ function champion(k, fx, fy, s) {
   o += k.solid(Q(k.ribbon([[3, 62], [8, 40], [7, 18]], [9, 7, 6])), { w: Pp });
   o += k.solid(Q([[2, 20], [13, 20], [22, 10], [24, 4], [20, 0], [2, 0]]), { w: Pp });
   o += k.line(Q([[-13, 69], [13, 69]]), { w: Ps });
-  // torso
+  // round shoulder, then torso
+  o += k.solid(Q(k.circ(-1, 96, 13)), { w: Pp });
   o += k.solid(Q(k.ribbon([[-3, 104], [2, 88], [1, 72]], [13, 12, 11])), { w: Pp });
   // bigger head: a round head, a 30-wide helmet dome on top, a feather curving back from inside the helmet
   o += k.solid(Q(k.circ(2, 116, 14)), { w: Pp });
@@ -67,6 +68,7 @@ function champion(k, fx, fy, s) {
   // thicker near arm, the hand
   o += k.solid(Q(k.ribbon([[4, 98], [14, 86], [26, 89]], [8, 7, 6])), { w: Pp });
   o += k.solid(Q(k.circ(28, 89, 5)), { w: Ps });
+  for (const y of [86, 89, 92]) o += k.line(Q([[31, y], [36, y + 1]]), { w: Pf });   // fingers curled round the ring
   // the lantern hanging from the hand: ring, cage with four bars, cap, flame, rays
   o += k.line(Q(k.circ(28, 84, 3)), { w: Pf });
   o += k.solid(Q([[24, 64], [34, 64], [34, 76], [24, 76]]), { w: Ps });
@@ -107,6 +109,13 @@ function cave(k) {
     }
     o += k.solid(pts, { w: WT.part });
   }
+  // the ground under the boulders, moss on two of them, and a fish skeleton on the path outside
+  o += k.line([[440, 868], [500, 867], [578, 868]], { w: WT.fine, soft: false });
+  for (const [mx, my] of [[500, 744], [536, 724]]) o += k.line(k.earc(mx, my, 6, 3, 180, 360, 6), { w: WT.fine });
+  o += k.line([[382, 838], [424, 838]], { w: WT.fine, soft: false });
+  for (const x of [390, 402, 414]) o += k.line([[x, 838], [x + 4, 830]], { w: WT.fine, soft: false }) + k.line([[x, 838], [x + 4, 846]], { w: WT.fine, soft: false });
+  o += k.line([[382, 838], [370, 826]], { w: WT.small, soft: false }) + k.line([[382, 838], [370, 850]], { w: WT.small, soft: false });   // forked tail
+  o += k.solid(k.smooth([[424, 838], [432, 830], [442, 838], [432, 846]], 4), { w: WT.small });   // a fish head
   return o;
 }
 // the lantern lying on its side: upright in local units, turned 80 degrees; its flame still burns upwards
@@ -131,7 +140,13 @@ module.exports = {
     s += k.solid(bladeOutline(), { w: WT.edge });
     s += k.line(borderPath(), { w: WT.fine });
     s += band(k, 690) + band(k, 510);
-    // 2. the guard: one bar with a spiral at each end, the heart gear in the middle
+    // 2. the grip first, so the heart gear can cover its top end
+    s += k.solid([[385, 915], [465, 915], [465, 1020], [385, 1020]], { w: WT.fine, soft: false });
+    for (let y = 922; y + 40 <= 1020; y += 26) {
+      s += k.line([[385, y], [465, y + 40]], { w: WT.fine, soft: false });
+      s += k.line([[465, y], [385, y + 40]], { w: WT.fine, soft: false });
+    }
+    // 3. the guard: one bar with a spiral at each end, the heart gear in the middle
     const spine = guardSpine(), N = spine.length;
     const widths = spine.map((_, j) => 12 - 7 * j / (N - 1));
     const armL = k.ribbon(spine, widths);
@@ -139,23 +154,16 @@ module.exports = {
     s += k.solid(mirrorX(armL), { w: WT.part, soft: false });
     s += k.solid(k.gearPts(425, 892, 34, 10), { w: WT.part, soft: false });
     s += k.line(k.heartPts(425, 892, 14), { w: WT.fine, close: true, fill: "#fff", soft: false });
-    // 3. the grip: 80 wide, fine lines, crossing bands, running off the bottom
-    s += k.solid([[385, 915], [465, 915], [465, 1020], [385, 1020]], { w: WT.fine, soft: false });
-    for (let y = 922; y + 40 <= 1020; y += 26) {
-      s += k.line([[385, y], [465, y + 40]], { w: WT.fine, soft: false });
-      s += k.line([[465, y], [385, y + 40]], { w: WT.fine, soft: false });
-    }
     // A (y 705-862): the champion, then the cave cut by the border
     s += champion(k, 340, 862, 0.92);
     s += cave(k);
     // B (y 525-680): one dragon eye 270 wide with a heavy lid, wrinkles, rays in the iris, a slit pupil,
     // scales all round it, and the champion's silhouette with its lantern in the iris
     const eye = [[288, 604], [318, 580], [365, 556], [425, 546], [485, 556], [532, 580], [562, 604], [532, 630], [485, 652], [425, 660], [365, 652], [318, 630]];
-    for (let r = 0, y = 532; y <= 672; r++, y += 12) {
-      for (let x = 279 + (r % 2) * 8; x <= 573; x += 16) {
+    for (let r = 0, y = 530; y <= 684; r++, y += 12) {
+      for (let x = 271 + (r % 2) * 8; x <= 579; x += 16) {
         const u = Math.abs(x - 425) / 142;                       // clear of the lids, which meet in a point each side
         if (u < 1.04 && Math.abs(y + 5 - 602) < 10 + 62 * Math.sqrt(Math.max(0, 1 - Math.pow(u, 1.6)))) continue;
-        if (y < 535 + 6 * (1 - Math.pow((x - 425) / 157, 2))) continue;
         s += k.line(k.earc(x, y, 8, 10, 0, 180, 8), { w: WT.fine });
       }
     }
