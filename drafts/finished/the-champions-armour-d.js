@@ -25,9 +25,9 @@ module.exports = {
     // ---- the champion behind the shield: legs and boots first ----
     const boot = (x, d) => {
       let o = S([[x - 22, 835], [x + 22, 835], [x + 17, 915], [x - 17, 915]], WT.bold, { soft: false });
-      o += P(smooth([[x - 19, 903], [x - 22, 930], [x - 20 + d * 2, 946]]).concat([[x + d * 46, 946]], smooth([[x + d * 46, 946], [x + d * 44, 928], [x + d * 24, 920], [x + 19, 912], [x + 19, 903]])), WT.bold);
+      o += P(smooth([[x - d * 19, 903], [x - d * 22, 930], [x - d * 20, 946]]).concat([[x + d * 46, 946]], smooth([[x + d * 46, 946], [x + d * 44, 928], [x + d * 24, 920], [x + d * 19, 912], [x + d * 19, 903]])), WT.bold);
       o += P([[x - 23, 898], [x + 23, 898], [x + 22, 912], [x - 22, 912]], WT.part);
-      o += T([[x - 18, 939], [x + d * 44, 939]], { soft: false }) + L(circ(x, 905, 4), WT.fine, { close: true });
+      o += T([[x - d * 18, 939], [x + d * 44, 939]], { soft: false }) + L(circ(x, 905, 4), WT.fine, { close: true });
       for (let y = 872; y < 896; y += 9) o += T([[x - 18, y], [x + 18, y + 3]]);
       return o;
     };

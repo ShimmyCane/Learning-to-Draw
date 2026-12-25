@@ -1,4 +1,4 @@
-// How Did He Get Up There? Picture 4 is drawn; the child tells 1, 2 and 3. The clues disagree: ladder, spring, balloon, goat.
+// How Did He Get Up There? Picture 4 is drawn; the knight leads through 1 and 3; the child tells how. The clues disagree: ladder, spring, balloon, goat.
 module.exports = {
   rc: { cat: "K", type: 91, level: 2, title: "How Did He Get Up There?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -23,6 +23,31 @@ module.exports = {
       s += tuft(x + 30, 411, k.PREV) + tuft(x + 112, 412, k.PREV);
       s += S(k.circ(x + 30, 224, 19, 36), W.bold) + k.text(x + 30, 233, String(i + 1), { size: 27, anchor: "middle", font: "gear", weight: 700 });
     });
+
+    // ---------- the guide: the same knight walks into picture 1, and in picture 3 he is already in the air ----------
+    const rib = (p, w, o) => S(k.ribbon(p, w), o || W.part);
+    const mini = (x, y, a, fly) => {                        // (x, y) is the hip
+      const T = rot(x, y, a), P = (p, w = W.part, o) => S(T(p), w, o), D = (p, w = W.small) => L(T(p), w), dot = (u, v, r) => { const [p, q] = T([[u, v]])[0]; return k.dot(p, q, r, k.INK); };
+      const boot = (u, v) => P([[u - 6, v - 7], [u + 6, v - 7], [u + 7, v + 1], [u + 17, v + 4], [u + 18, v + 10], [u - 7, v + 10]]);
+      let o = "";
+      // far arm and far leg
+      o += rib(T(fly ? [[-8, -30], [-24, -44], [-28, -62]] : [[-8, -30], [-22, -18], [-24, -2]]), [6, 5, 4]) + E(...T([fly ? [-28, -66] : [-24, 1]])[0], 6, 6, W.small);
+      o += rib(T(fly ? [[-6, 0], [-20, 16], [-34, 22]] : [[-4, 0], [-10, 17], [-19, 32]]), [8, 6, 5]) + (fly ? E(...T([[-39, 23]])[0], 8, 6) + D([[-40, 19], [-37, 27]]) + D([[-35, 18], [-32, 26]]) : boot(-20, 35));
+      o += rib(T(fly ? [[6, 0], [24, 8], [24, 28]] : [[4, 0], [11, 17], [12, 33]]), [8, 6, 5]) + boot(fly ? 24 : 12, fly ? 31 : 35);
+      o += P([[-13, -36], [0, -40], [13, -36], [14, -20], [11, -3], [-11, -3], [-14, -20]], W.bold) + P(k.heartPts(0, -24, 7), W.small);
+      o += P([[-12, -5], [12, -5], [15, 8], [6, 4], [0, 9], [-6, 4], [-15, 8]], W.part) + D([[-12, -4], [12, -4]], W.part);
+      // head: helmet, face, plume
+      o += P([[-4, -76], [-6, -86], [4, -92], [18, -90], [26, -80], [17, -82], [14, -76], [7, -78]], W.part);
+      o += P([[-17, -44], [-19, -60], [-13, -73], [0, -78], [13, -73], [19, -60], [17, -44], [0, -39]], W.bold);
+      o += P([[-12, -55], [-7, -65], [3, -67], [13, -63], [15, -53], [10, -45], [0, -43], [-9, -46]], W.part);
+      if (fly) { o += dot(-2, -56, 2.4) + dot(9, -56, 2.4) + E(...T([[4, -48]])[0], 3.5, 3, W.small) + D([[-7, -63], [0, -62]]) + D([[6, -62], [13, -63]]); }
+      else { o += D([[-6, -57], [-2, -59], [2, -56]]) + D([[5, -56], [9, -59], [13, -57]]) + D([[-1, -50], [5, -47], [11, -50]]); }
+      // near arm
+      o += rib(T(fly ? [[10, -32], [27, -40], [36, -58]] : [[9, -30], [20, -18], [31, -14]]), [7, 5.5, 4.5]) + E(...T([fly ? [37, -62] : [35, -13]])[0], 6.5, 6.5, W.part);
+      return o;
+    };
+    s += mini(96, 366, 0, false) + L([[60, 392], [72, 390]], W.fine) + L([[56, 404], [70, 402]], W.fine);
+    s += mini(652, 330, 18, true) + L([[628, 398], [619, 410]], W.small) + L([[644, 394], [640, 411]], W.small) + L([[610, 380], [598, 390]], W.small);
 
     // ---------- picture 4 ----------
     s += k.rect(50, 462, 750, 556, { w: W.bold, soft: false });

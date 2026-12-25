@@ -33,18 +33,17 @@ module.exports = {
     for (const [x, y, rx] of [[140, 948, 20], [396, 962, 28], [424, 972, 14], [652, 992, 22], [240, 978, 11]]) s += E(x, y, rx, rx * 0.45, WT.small) + G(k.earc(x - 3, y - 2, rx * 0.5, rx * 0.2, 190, 300));
     // daisies
     for (const [x, y] of [[96, 1000], [520, 985], [550, 1008]]) { for (let a = 0; a < 360; a += 45) s += E(x + 9 * Math.cos(a * Math.PI / 180), y + 6 * Math.sin(a * Math.PI / 180), 5, 4, WT.fine); s += C(x, y, 4.5, WT.small); }
-    for (const [x, w] of [[196, 60], [590, 60]]) s += L([[x - w / 2, 932], [x + w / 2, 932]], WT.fine, H);
 
     // ---- far legs and tail ----
     const leg = (x, y, w, big) => {
       let o = S([[x - w * 0.8, y], [x - w * 0.95, y + 55], [x - w * 0.75, y + 92], [x - w * 0.9, 912], [x - w * 0.4, 922], [x + w * 0.7, 922], [x + w * 1.05, 906], [x + w * 0.8, y + 78], [x + w * 0.9, y + 30], [x + w * 0.7, y]], big ? WT.edge : WT.part);
-      for (let i = 0; i < 3; i++) { const cx = x - w * 0.05 + i * w * 0.42; o += S([[cx - 8, 918], [cx + 2, 905], [cx + 11, 909], [cx + 9, 924]], WT.small); }
+      for (let i = 0; i < 3; i++) { const cx = x - w * 0.05 + i * w * 0.42; o += S(k.smooth([[cx - 9, 920], [cx - 6, 909], [cx + 2, 904], [cx + 10, 909], [cx + 11, 920], [cx + 1, 923]], 6), WT.part, H); }
       for (let r = 0; r < 4; r++) for (let i = 0; i < 3 - (r % 2); i++) { const cx = x - w * 0.45 + i * w * 0.42 + (r % 2) * w * 0.2, cy = y + 50 + r * 15; if (cy < 896) o += L(k.earc(cx, cy, 8, 7, 0, 180), WT.fine); }
       return o;
     };
     for (const x of [292, 456]) {
       s += S([[x - 24, 782], [x - 29, 840], [x - 22, 874], [x - 28, 892], [x - 12, 900], [x + 22, 900], [x + 32, 889], [x + 24, 862], [x + 27, 812], [x + 21, 782]], WT.part);
-      for (let i = 0; i < 3; i++) s += S([[x - 12 + i * 13, 898], [x - 5 + i * 13, 888], [x + 2 + i * 13, 892], [x, 901]], WT.fine);
+      for (let i = 0; i < 3; i++) s += S(k.smooth([[x - 17 + i * 14, 899], [x - 15 + i * 14, 890], [x - 9 + i * 14, 886], [x - 4 + i * 14, 891], [x - 3 + i * 14, 899], [x - 10 + i * 14, 901]], 6), WT.small, H);
       for (const [dx, y] of [[-8, 832], [8, 832], [0, 848]]) s += L(k.earc(x + dx, y, 8, 7, 0, 180), WT.fine);
     }
     s += S([[128, 752], [100, 770], [70, 806], [52, 824], [84, 818], [112, 808], [150, 790]], WT.bold) + L([[104, 780], [114, 790]], WT.fine) + L([[88, 794], [97, 803]], WT.fine);
@@ -52,7 +51,7 @@ module.exports = {
     // ---- near legs ----
     s += leg(196, 770, 45, true) + leg(552, 764, 47, true);
     // knee guards, strapped on
-    for (const [x, y] of [[188, 832], [546, 828]]) s += S([[x - 30, y], [x, y - 14], [x + 30, y], [x + 26, y + 26], [x, y + 40], [x - 26, y + 26]], WT.bold) + L([[x, y - 12], [x, y + 36]], WT.fine) + rivet(x - 17, y + 6) + rivet(x + 17, y + 6) + L([[x - 39, y + 8], [x - 30, y + 8]], WT.part) + L([[x + 30, y + 8], [x + 40, y + 8]], WT.part);
+    for (const [x, y] of [[188, 832], [546, 828]]) s += S([[x - 30, y], [x, y - 14], [x + 30, y], [x + 26, y + 26], [x, y + 40], [x - 26, y + 26]], WT.bold) + L([[x, y - 12], [x, y + 36]], WT.fine) + rivet(x - 17, y + 6) + rivet(x + 17, y + 6) + L([[x - 36, y + 4], [x - 30, y + 3]], WT.part) + L([[x - 36, y + 14], [x - 29, y + 14]], WT.part) + L([[x - 36, y + 4], [x - 36, y + 14]], WT.part) + L([[x + 30, y + 3], [x + 36, y + 4], [x + 36, y + 14], [x + 29, y + 14]], WT.part, H);
 
     // ---- neck and head ----
     s += S(k.ribbon([[570, 745], [640, 732], [682, 690], [696, 625]], [48, 42, 34, 33]), WT.edge);
@@ -125,7 +124,7 @@ module.exports = {
     for (const [a, b] of [[-22, -40], [24, 40]]) s += S(k.ribbon([[mx + a, my + 80], [mx + b, 926]], [6, 6]), WT.bold, H);
     s += S([[mx - 32, my + 140], [mx + 34, my + 140], [mx + 35, my + 150], [mx - 33, my + 150]], WT.part, H);
     s += S([[mx - 34, my + 70], [mx + 34, my + 70], [mx + 31, my + 84], [mx - 31, my + 84]], WT.bold, H);
-    s += S(k.ribbon([[mx - 14, my + 38], [mx - 36, my + 58], [mx - 34, my + 88], [mx - 14, my + 96]], [4.5, 3.5, 3, 1.5]), WT.part);
+    s += S(k.ribbon([[mx - 14, my + 38], [mx - 30, my + 62], [mx - 27, my + 92], [mx - 43, my + 112]], [4.5, 3.5, 3, 1.5]), WT.part);
     s += S(k.ribbon([[mx - 8, my + 34], [mx - 13, my + 50], [mx - 10, my + 66]], [8, 6, 5]), WT.part) + S(k.ribbon([[mx + 8, my + 34], [mx + 14, my + 50], [mx + 11, my + 66]], [8, 6, 5]), WT.part);
     s += E(mx - 6, my + 67, 10, 4.5, WT.part) + E(mx + 16, my + 67, 10, 4.5, WT.part);
     s += S([[mx - 8, my - 6], [mx + 12, my - 4], [mx + 18, my + 22], [mx + 12, my + 42], [mx - 10, my + 44], [mx - 20, my + 26]], WT.bold);

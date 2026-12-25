@@ -28,3 +28,11 @@ Round 1: 18 yes, 22 no (`drafts/sketches/round1.md`). 54 riffs made by Sonnet ag
 > I've made my choices, but this round could have been much better with 4x the effort. Do it again with the favourited sheets. Look critically. Develop the A–D and get them 80% there. Then let me review. Merge.
 
 42 picks developed in `drafts/finished/`, each with a second review pass. Review on `finished.html`.
+
+> I really like show the rough. The genealogy is very important to me. We can't print it, but it should be part of the digital, as it shows the process. The footprint should have a fun blurb, and inspired by FGW. Cryptic is ok. The workflow is: 1 prompt, 2 first vet, 3 ABCD, 4 develop to 80%, 5 approve or comment, 6 build fully, move to a page for testing; a heart means full approval. I've finished this pass. Save all notes and implement them at all review phases. Create a preference profile; my opinions change, so don't take anything personally, just the compliments, and try to repeat them.
+
+24 kept, 13 to rework, 5 dropped. Saved in `drafts/reviews.json`; profile in `planning/preferences.md`.
+
+> (With a photo of the printed line-weight test.) Even the lightest lines are probably good enough. A slider to make it dense and solid may be nice.
+
+Developed sheets now print light, with a slider on the review and testing pages.

@@ -86,3 +86,14 @@ details summary { cursor: pointer; min-height: 44px; font-weight: 700; }
 .say { display: flex; gap: 10px; align-items: flex-end; width: min(100%, 640px); margin: 0 auto; }
 .say textarea.field { min-height: 60px; }
 .notes { width: min(100%, 640px); margin: 0 auto; }
+
+/* how a sheet grew */
+.tree { display: flex; gap: 10px; overflow-x: auto; width: min(100%, 640px); margin: 0 auto; padding: 4px; }
+.leaf { flex: 0 0 92px; border: 3px solid transparent; border-radius: 12px; background: #fff; padding: 4px; }
+.leaf img { display: block; width: 100%; aspect-ratio: 850 / 1100; }
+.leaf small { display: block; font-size: 13px; line-height: 1.2; }
+.leaf[aria-pressed="true"] { border-color: #2f9e74; }
+.said { width: min(100%, 640px); margin: 0 auto; text-align: center; }
+.said:empty { display: none; }
+.weight { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 16px; min-height: 44px; }
+.weight input { width: min(60%, 320px); height: 44px; }

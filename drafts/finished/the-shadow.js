@@ -45,8 +45,12 @@ module.exports = {
       if (i === 0) s += hatch(box, -50, 6);
       if (i === 1) s += hatch(box, -45, 7) + hatch(box, 45, 7);
       if (i === 2) for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) s += fine(circ(x + 14 + c * 11.5 + (r % 2) * 3, y + 15 + r * 10, 5), { close: true });
-      if (i === 3) s += fine(earc(x + 18, y + 20, 5, 5, 0, 360), { close: true, c: PREV });
     });
+
+    // numbers: which pattern goes where
+    const DIG = { 1: [[-4, -5], [1, -9], [1, 9]], 2: [[-5, -5], [-1, -9], [4, -7], [4, -2], [-5, 9], [6, 9]], 3: [[-5, -8], [4, -9], [5, -4], [-1, -1], [5, 2], [4, 8], [-5, 8]], 4: [[3, 9], [3, -9], [-6, 4], [7, 4]] };
+    const num = (x, y, n) => solid(circ(x, y, 14), { w: WT.part }) + line(DIG[n].map(([u, v]) => [x + u, y + v]), { w: WT.bold, soft: false });
+    [0, 1, 2, 3].forEach(i => s += num(89 + i * 74, 320, i + 1));
 
     // a gear clock, ticking
     s += line([[116, 530], [116, 500]], hard(WT.part)) + dot(116, 498, 3.5, INK);
@@ -77,7 +81,25 @@ module.exports = {
     // the tone has been started from the feet: the child carries it up
     const legs = [[446, 812], [462, 786], [474, 806], [488, 778], [500, 800], [520, 790], [516, 830], [522, 878], [386, 878], [384, 866], [394, 853], [446, 830]];
     const legs2 = [[598, 800], [614, 784], [628, 806], [648, 778], [664, 802], [697, 790], [694, 815], [698, 840], [716, 853], [727, 866], [724, 878], [587, 878], [586, 866], [604, 832]];
-    [legs, legs2].forEach(p => { s += hatch(p, -50, 7) + hatch(p.map(([x, y]) => [x, Math.max(y, 835)]), 45, 7); });
+    [legs, legs2].forEach(p => { s += hatch(p, -50, 7); });
+    // three borders cut the shadow into jobs, climbing from the feet
+    const g = { w: WT.part, c: PREV, dash: "7 8" };
+    s += line(smooth([[408, 622], [480, 642], [560, 632], [640, 646], [708, 628], [770, 606]]), g);
+    s += line(smooth([[440, 760], [500, 744], [560, 750], [630, 742], [703, 758]]), g);
+    s += line(smooth([[424, 438], [500, 462], [590, 452], [668, 455]]), g);
+    // 2: criss-cross, begun solid, then only dashes to trace, then nothing
+    const two = [[424, 690], [446, 668], [480, 684], [506, 716], [504, 741], [442, 753]];
+    s += hatch(two, -45, 9) + hatch(two, 45, 9);
+    const dash = (a, b) => line([a, b], { w: WT.small, c: PREV, dash: "4 7", soft: false });
+    for (let i = 0; i < 5; i++) { const x = 484 + i * 26; s += dash([x, 736], [x + 42, 694]) + dash([x + 4, 694], [x + 46, 736]); }
+    // 3: circles, three drawn, more dotted
+    [450, 476, 502].forEach(x => s += fine(circ(x, 600, 11), { close: true }));
+    [[528, 600], [554, 600], [580, 600], [463, 576], [489, 576], [515, 576], [541, 576]].forEach(([x, y]) => s += dotted(circ(x, y, 11), 7, 1.3));
+    // 1: the lines carry on up the legs as dashes
+    [[428, 800, 458, 768], [448, 802, 494, 764], [478, 796, 516, 766], [614, 790, 638, 766], [634, 796, 670, 766], [664, 794, 692, 768]].forEach(([a, b, c, d]) => s += dash([a, b], [c, d]));
+    // 4: the plume and helmet, for a pattern of your own
+    s += num(487, 812, 1) + num(640, 692, 2) + num(575, 545, 3) + num(575, 282, 4);
+
     // eyes, looking kindly down
     [[444, 362, 12], [488, 358, 14]].forEach(([x, y, r]) => { s += solid(earc(x, y, r * 0.85, r, 0, 360), { w: WT.part }) + dot(x - 4, y + 5, r * 0.42, INK) + `<circle cx="${x - 6}" cy="${y + 3}" r="2" fill="#fff"/>`; });
     s += fine([[432, 344], [443, 340], [455, 343]]) + fine([[476, 339], [490, 334], [504, 339]]);

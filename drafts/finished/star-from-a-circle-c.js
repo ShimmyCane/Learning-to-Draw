@@ -165,6 +165,23 @@ module.exports = {
       s += k.dotted([q(f0), q(f1)], 15, 2.3);
     }
     for (const i of [4, 6]) s += k.dotted(k.circ(V[i][0], V[i][1], 46), 14, 2.3) + C(V[i][0], V[i][1], 4, WT.part);
+    // ---------- more dots, here and there, to make into anything ----------
+    const dots = (pts, gap = 13) => k.dotted(pts, gap, 2.2);
+    const loop = pts => dots([...pts, pts[0]]);
+    const ghostRoof = (x, y, rot) => {
+      const t = at(x, y, rot);
+      return loop(map(t, [[-38, -20], [38, -20], [38, 20], [-38, 20]])) + dots(map(t, [[-22, 0], [22, 0]]), 11);
+    };
+    // the lower courtyard: two houses and a gear
+    s += ghostRoof(352, 688, -18) + ghostRoof(498, 688, 18) + loop(k.gearPts(CX, 735, 24, 8));
+    // where the rest of the moat could go
+    s += dots(built(offset(86), 52, 128), 21);
+    // out in the fields: a round tree, a square field, a tent and a pond
+    s += loop(k.circ(218, 292, 30)) + dots([[218, 322], [218, 338]], 8);
+    s += loop([[62, 392], [152, 380], [162, 448], [72, 462]]) + dots([[92, 388], [102, 458]], 16) + dots([[122, 384], [132, 453]], 16);
+    s += loop([[622, 225], [650, 268], [596, 268]]);
+    s += loop(k.earc(752, 690 - 270, 30, 17, 0, 345, 24));
+
     // the builder, scratching the circle with his long stick
     s += person(345, 878, "straw", 1.05) + L([[362, 855], [380, 873], [392, 887]], WT.bold, H);
     // loose stones at the two broken ends

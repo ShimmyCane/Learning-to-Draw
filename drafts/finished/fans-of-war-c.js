@@ -105,7 +105,7 @@ module.exports = {
       s += k.dotted(k.smooth(side([[340, 492], [360, 503], [384, 505], [408, 494]]), 8), 9, 1.6);
       s += k.dotted(k.smooth(side([[334, 456], [362, 450], [388, 456], [412, 472]]), 8), 9, 1.6);
     }
-    s += L([[419, 512], [414, 532], [425, 538], [436, 532]], WT.part, { c: PREV });
+    s += L([[419, 512], [414, 532], [425, 538], [436, 532]], WT.part);
 
     // turned-back flaps
     for (const side of [p => p, mir]) {
@@ -165,6 +165,7 @@ module.exports = {
     // ---------- the great fan ----------
     const cx = 425, cy = 884, R = 336, r0 = 156, a0 = 208, a1 = 332, N = 14;
     const ang = i => a0 + (a1 - a0) * i / N;
+    s += S([[cx, cy], ...k.earc(cx, cy, r0 + 4, r0 + 4, a0, a1, 30)], WT.fine, hard);   // the silk under the ribs hides the armour
     for (let i = 0; i <= N; i++) s += S([pol(cx, cy, 12, ang(i) - 70), pol(cx, cy, 66, ang(i) - 3), pol(cx, cy, r0 + 6, ang(i) - 1.5), pol(cx, cy, r0 + 6, ang(i) + 1.5), pol(cx, cy, 66, ang(i) + 3), pol(cx, cy, 12, ang(i) + 70)], WT.part, hard);
     const top = [];
     for (let i = 0; i <= N * 2; i++) top.push(pol(cx, cy, i % 2 ? R - 7 : R, a0 + (a1 - a0) * i / (N * 2)));
@@ -190,7 +191,6 @@ module.exports = {
     for (const t of [0.3, 0.62]) s += L([[70 + 134 * t, 978 - 58 * t], [82 + 134 * t, 996 - 58 * t]], WT.part, hard);
     s += S([[218, 912], [340, 858], [349, 877], [228, 932]], WT.bold, hard) + S([[338, 855], [350, 850], [361, 872], [349, 879]], WT.bold);                          // grip, wrapped
     for (let i = 0; i < 8; i++) s += F([[226 + i * 14, 910 - i * 6.2], [243 + i * 14, 920 - i * 6.2]], hard) + F([[238 + i * 14, 905 - i * 6.2], [232 + i * 14, 924 - i * 6.2]], hard);
-    s += S(k.earc(310, 883, 8, 20, 0, 360, 28).map(([x, y]) => { const c = Math.cos(k.deg(-23)), q = Math.sin(k.deg(-23)); return [310 + (x - 310) * c - (y - 883) * q, 883 + (x - 310) * q + (y - 883) * c]; }), WT.bold);
     s += S([[232, 822], [166, 816], [134, 862], [132, 908], [156, 934], [196, 942], [242, 930], [242, 902], [206, 894], [210, 860]], WT.edge);
     s += L([[208, 830], [176, 866], [160, 908], [180, 936]], WT.small);
     s += F([[194, 826], [156, 866], [146, 908], [158, 926]]);

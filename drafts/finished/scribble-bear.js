@@ -1,4 +1,4 @@
-// Scribble Bear. A sitting guard bear: loose loops where the sun hits, tight loops in shadow. His head is done; the rest is waiting.
+// Scribble Bear. A sitting guard bear made of loopy fur. His head and one side are scribbled already; the other side is waiting.
 module.exports = {
   rc: { cat: "K", type: 94, level: 2, title: "Scribble Bear", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -11,27 +11,23 @@ module.exports = {
     const E = (x, y, rx, ry, w = WT.small, a0 = 0, a1 = 360) => S(k.earc(x, y, rx, ry, a0, a1), w);
     const far = { c: k.PREV };
 
-    // ---------- loop scribble, kept inside a shape; tighter and smaller as the light falls away ----------
+    // ---------- loop scribble, kept inside a shape: one easy loop, the same everywhere ----------
     const inside = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-    const clamp = v => Math.max(0, Math.min(1, v));
-    const scribble = (poly, shade, o = {}) => {
+    const scribble = (poly, o = {}) => {
+      const shade = 0.12;
       const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       let out = "", run = [];
       const flush = () => { if (run.length > 6) out += L(run, o.w || WT.fine, H); run = []; };
-      const pass = (off, only) => {
-        for (let y = y0 + off, row = 0; y < y1; y += 17, row++) {
-          let x = x0 - 10 + (row % 2) * 6, t = 0;
-          while (x < x1 + 10) {
-            const d = clamp(shade(x, y));
-            const r = 10.5 - 4 * d, adv = 28 - 19 * d, wob = 2.2 * Math.sin(t * 0.37 + row * 1.9);
-            const p = [x + adv * (t % (2 * Math.PI)) * 0 + r * Math.sin(t), y - r * Math.cos(t) + wob];
-            if (d >= only && inside(p, poly)) run.push(p); else flush();
-            t += 0.36; x += adv * 0.36 / (2 * Math.PI);
-          }
-          flush();
+      for (let y = y0 + 8, row = 0; y < y1; y += 21, row++) {
+        let x = x0 - 10 + (row % 2) * 12, t = 0;
+        while (x < x1 + 10) {
+          const r = 10.5, adv = 27, wob = 2.2 * Math.sin(t * 0.37 + row * 1.9);
+          const q = [x + r * Math.sin(t), y - r * Math.cos(t) + wob];
+          if (inside(q, poly) && (!o.maxX || q[0] < o.maxX)) run.push(q); else flush();
+          t += 0.36; x += adv * 0.36 / (2 * Math.PI);
         }
-      };
-      pass(8, -1);
+        flush();
+      }
       return out;
     };
     const oval = (x, y, rx, ry) => k.earc(x, y, rx, ry, 0, 350, 40);
@@ -68,11 +64,12 @@ module.exports = {
     // one pear of a body, sloping shoulders into a heavy seat
     const body = [[332, 520], [292, 546], [266, 602], [246, 690], [228, 780], [232, 870], [268, 935], [340, 958], [400, 960], [460, 958], [532, 935], [568, 870], [572, 780], [554, 690], [534, 602], [508, 546], [468, 520]];
     s += S(body, WT.part, faint);
-    // a start on the shoulder and chest
-    s += scribble([[338, 522], [294, 550], [270, 608], [306, 648], [346, 612], [388, 582], [400, 540]], () => 0.08);
+    // his left half is scribbled already
+    s += scribble(body, { maxX: 400 });
 
     // thick back legs coming forward, ending in the soles of the feet
-    s += S([[262, 800], [214, 830], [194, 890], [206, 950], [256, 986], [320, 974], [352, 930], [348, 868], [316, 836]], WT.part, faint);
+    const leg = [[262, 800], [214, 830], [194, 890], [206, 950], [256, 986], [320, 974], [352, 930], [348, 868], [316, 836]];
+    s += S(leg, WT.part, faint) + scribble(leg);
     s += S([[538, 800], [586, 830], [606, 890], [594, 950], [544, 986], [480, 974], [448, 930], [452, 868], [484, 836]], WT.part, faint);
     const foot = x => {
       let o = S([[x - 58, 920], [x - 50, 882], [x - 24, 866], [x, 870], [x + 24, 866], [x + 50, 882], [x + 58, 920], [x + 48, 964], [x + 22, 986], [x - 22, 986], [x - 48, 964]], WT.bold);
@@ -83,7 +80,8 @@ module.exports = {
     s += foot(266) + foot(534);
 
     // arms growing out of the shoulders
-    s += S([[322, 548], [280, 568], [244, 622], [222, 692], [226, 748], [252, 778], [296, 790], [314, 752], [286, 738], [278, 706], [290, 654], [316, 614]], WT.part, faint);
+    const arm = [[322, 548], [280, 568], [244, 622], [222, 692], [226, 748], [252, 778], [296, 790], [314, 752], [286, 738], [278, 706], [290, 654], [316, 614]];
+    s += S(arm, WT.part, faint) + scribble(arm);
     s += S([[478, 548], [522, 568], [556, 612], [590, 636], [626, 638], [628, 692], [586, 696], [548, 678], [510, 640], [484, 612]], WT.part, faint);
     // right paw: a furry fist closed round the pole
     s += S([[604, 632], [628, 618], [652, 622], [668, 636], [658, 648], [670, 658], [658, 669], [668, 680], [652, 694], [624, 698], [602, 682], [596, 656]], WT.bold);
@@ -106,13 +104,13 @@ module.exports = {
     [-1, 1].forEach(d => {
       const ex = hx + d * 106, ey = 322;
       s += E(ex, ey, 50, 48, WT.part, 0, 360);
-      s += scribble(oval(ex, ey, 49, 47), () => d < 0 ? 0.1 : 0.95);
+      s += scribble(oval(ex, ey, 49, 47));
       s += E(ex + d * -2, ey + 3, 24, 23, WT.bold) + L(k.earc(ex - d * 2, ey + 6, 14, 13, 200, 340), WT.fine);
     });
     const tufts = [[126, 440], [148, 468], [120, 472], [136, 498], [100, 497], [68, 526], [34, 537], [0, 541]];
     const head = k.earc(hx, hy, 128, 114, 180, 360, 28).concat(tufts.map(p => [hx + p[0], hy + p[1] - 420]), tufts.slice(0, -1).reverse().map(p => [hx - p[0], hy + p[1] - 420]));
     s += S(head, WT.part);
-    s += scribble(head, (x, y) => (x - hx + 40) / 140 + (y - 430) / 420);
+    s += scribble(head);
     // face: clear white patches so the eyes and nose read at once
     [-1, 1].forEach(d => {
       const ex = hx + d * 52;
@@ -133,10 +131,11 @@ module.exports = {
     s += S([[hx - 74, 524], [hx - 36, 540], [hx, 545], [hx + 36, 540], [hx + 74, 524], [hx + 80, 546], [hx + 44, 568], [hx, 576], [hx - 44, 568], [hx - 80, 546]], WT.bold);
     [-52, -18, 18, 52].forEach(a => { s += C(hx + a, 558 - Math.abs(a) / 6, 4); });
 
-    // ---------- light to shadow: two patches made, two to make ----------
-    const patch = (y, d) => C(102, y, 40, WT.part) + (d === null ? "" : scribble(oval(102, y, 37, 37), () => d));
-    s += patch(550, 0) + patch(650, 1) + patch(750, null) + patch(850, null);
-        s += L([[56, 530], [56, 866]], WT.small, H) + L([[51, 854], [56, 866], [61, 854]], WT.small, H);
+    // a gear snail who has stopped to watch
+    const sx = 130, sy = 986;
+    s += S([[sx - 40, sy], [sx + 18, sy - 8], [sx + 30, sy - 20], [sx + 40, sy - 44], [sx + 54, sy - 46], [sx + 56, sy - 24], [sx + 46, sy]], WT.bold);
+    s += L([[sx + 43, sy - 44], [sx + 38, sy - 64]], WT.part) + L([[sx + 52, sy - 45], [sx + 56, sy - 66]], WT.part) + k.dot(sx + 38, sy - 66, 4, k.INK) + k.dot(sx + 56, sy - 68, 4, k.INK) + L([[sx + 42, sy - 24], [sx + 48, sy - 20], [sx + 54, sy - 26]], WT.small);
+    s += S(k.gearPts(sx - 8, sy - 34, 34, 12), WT.bold, H) + C(sx - 8, sy - 34, 20) + L(k.earc(sx - 8, sy - 34, 11, 11, 0, 290), WT.part);
 
     // ---------- the friend: nothing but an outline ----------
     const rx = 718;

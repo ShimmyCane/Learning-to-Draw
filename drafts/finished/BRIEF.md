@@ -1,5 +1,7 @@
 # Finishing a picked sheet: the brief
 
+**First read `planning/preferences.md`**: what Jimmy likes now, and what to repeat.
+
 Jimmy picked this rough. Turn it into a sheet that is **80% of the way to printing**: someone would be glad to be handed it. A tidied sketch is a failure. Plan to spend real effort: several full passes, many renders.
 
 ## First, look critically

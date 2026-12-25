@@ -23,13 +23,23 @@
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
 <script src="data/ideas.js"></script>
+<script src="data/finished.js"></script>
 <script>
 (function () {
   const { esc } = APP, $ = id => document.getElementById(id);
   APP.init();
   // the wall: pictures only, newest first
   const wall = BANK.wall();
-  $("wall").hidden = !wall.length;
+  // posted: approved developed sheets (saved in the project, or hearted on this device)
+  const posted = () => LTD_FINISHED.filter(s => s.stage === "posted" || (s.stage === "test" && ["", "younger", "older"].some(w => { const r = APP.latest(s.code, "heart", w); return r && r.score === 1; })));
+  let drawn = "";
+  function post() {
+    const list = posted(), key = list.map(s => s.code).join();
+    if (key !== drawn) { drawn = key; document.querySelectorAll(".pic.made").forEach(a => a.remove());
+      $("wall").insertAdjacentHTML("afterbegin", list.map(s => `<a class="pic made" href="testing.html?name=${s.name}"><img src="${esc(s.src)}" alt="${esc(s.title)}" loading="lazy"></a>`).join("")); }
+    $("wall").hidden = !wall.length && !list.length;
+  }
+  post();
   wall.forEach(r => {
     const a = document.createElement("a"); a.className = "pic"; a.href = "sheet.html?code=" + r.code;
     a.innerHTML = `<img alt="${esc(r.title)}">`;
@@ -52,7 +62,7 @@
     APP.addReview({ code: b.dataset.code, kind: "rating", reason: "heart", who: APP.who(), score: on ? 1 : 0 });
     b.setAttribute("aria-pressed", on);
   });
-  APP.onReviews = () => document.querySelectorAll(".heart").forEach(b => b.setAttribute("aria-pressed", loved(b.dataset.code)));
+  APP.onReviews = () => post() || document.querySelectorAll(".heart").forEach(b => b.setAttribute("aria-pressed", loved(b.dataset.code)));
   more();
 })();
 </script>

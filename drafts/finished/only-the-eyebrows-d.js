@@ -1,11 +1,15 @@
-// What Did They See? A lookout and a cook on two floors of a tower, each staring into an empty stone window.
+// What Did They See? Upstairs the lookout is done and his window is empty. Downstairs it is the other way round:
+// the window shows what happened, and the furious cook is a dotted outline to draw.
 module.exports = {
   rc: { cat: "K", type: 93, level: 2, title: "What Did They See?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT } = k;
     let s = "";
-    const S = (p, w = WT.part, o = {}) => k.solid(p, Object.assign({ w }, o));
-    const L = (p, w = WT.part, o = {}) => k.line(p, Object.assign({ w }, o));
+    let ghost = false;                                                   // true while the cook is drawn as a dotted outline
+    const G = { c: k.TRACE, dash: "7 7" };
+    const S = (p, w = WT.part, o = {}) => k.solid(p, Object.assign({ w }, o, ghost ? G : {}));
+    const L = (p, w = WT.part, o = {}) => ghost && w === WT.fine ? "" : k.line(p, Object.assign({ w }, o, ghost ? G : {}));
+    const D = (x, y, r, c) => ghost ? (r > 4 ? L(k.circ(x, y, r), WT.part, { close: true }) : "") : k.dot(x, y, r, c);
     const H = { soft: false };
     const C = (x, y, r, w = WT.small) => S(k.circ(x, y, r), w);
     const E = (x, y, rx, ry, w = WT.small, a0 = 0, a1 = 360) => S(k.earc(x, y, rx, ry, a0, a1), w);
@@ -107,18 +111,19 @@ module.exports = {
 
     // ---------- the cook: furious ----------
     const cx = 200, cy = 762;
+    ghost = true;
     // clogs and legs
     [-1, 1].forEach(d => {
       s += limb([[cx + d * 30, 930], [cx + d * 38, 956], [cx + d * 40, 976]], [18, 14, 12]);
       s += S([[cx + d * 24, 968], [cx + d * 56, 968], [cx + d * 74, 977], [cx + d * 82, 986], [cx + d * 76, 996], [cx + d * 22, 996]], WT.bold) + L([[cx + d * 26, 986], [cx + d * 79, 986]], WT.small);
-      [34, 48, 62].forEach(a => { s += k.dot(cx + d * a, 991, 1.6, k.INK); });
+      [34, 48, 62].forEach(a => { s += D(cx + d * a, 991, 1.6, k.INK); });
     });
     // jacket and apron
     s += S([[cx - 56, 838], [cx, 828], [cx + 56, 838], [cx + 68, 890], [cx + 70, 946], [cx + 30, 954], [cx, 950], [cx - 30, 954], [cx - 70, 946], [cx - 68, 890]], WT.bold);
     s += S([[cx - 44, 894], [cx, 900], [cx + 44, 894], [cx + 58, 958], [cx + 20, 967], [cx - 20, 967], [cx - 58, 958]], WT.bold) + S([[cx - 46, 888], [cx, 894], [cx + 46, 888], [cx + 47, 900], [cx, 906], [cx - 47, 900]], WT.part);
     s += S([[cx - 24, 920], [cx + 24, 920], [cx + 20, 946], [cx, 952], [cx - 20, 946]], WT.small) + L([[cx - 20, 925], [cx, 928], [cx + 20, 925]], WT.fine);
     [[-16, 862], [16, 862], [-16, 880], [16, 880]].forEach(([a, b]) => { s += C(cx + a, b, 4.5); });
-    s += L([[cx + 34, 906], [cx + 40, 918], [cx + 35, 928]], WT.fine) + E(cx - 36, 938, 7, 5, WT.fine) + k.dot(cx - 25, 950, 2, k.INK);
+    s += L([[cx + 34, 906], [cx + 40, 918], [cx + 35, 928]], WT.fine) + E(cx - 36, 938, 7, 5, WT.fine) + D(cx - 25, 950, 2, k.INK);
     // fist on the hip: sleeve, rolled cuff, forearm, knuckles
     s += limb([[cx - 46, 852], [cx - 72, 866], [cx - 94, 890]], [17, 15, 13]);
     s += limb([[cx - 92, 891], [cx - 76, 906], [cx - 54, 906]], [11, 10, 9]);
@@ -142,7 +147,7 @@ module.exports = {
     // eyes under heavy, slanting brows
     [-1, 1].forEach(d => {
       s += S([[cx + d * 8, cy + 3], [cx + d * 26, cy - 6], [cx + d * 44, cy - 14], [cx + d * 46, cy + 1], [cx + d * 40, cy + 13], [cx + d * 26, cy + 18], [cx + d * 13, cy + 14]], WT.part);
-      s += k.dot(cx + d * 25 + 8, cy + 6, 7, k.INK) + k.dot(cx + d * 25 + 5.5, cy + 3.5, 2, "#fff");
+      s += D(cx + d * 25 + 8, cy + 6, 7, k.INK) + D(cx + d * 25 + 5.5, cy + 3.5, 2, "#fff");
       const M = p => p.map(([a, b]) => [cx + d * a, cy + b]);
       s += S(M([[3, 1], [16, -15], [24, -13], [35, -27], [42, -23], [55, -31], [55, -16], [38, -10], [20, -1], [8, 8]]), WT.bold);
       [[14, -4], [27, -12], [40, -18]].forEach(([a, b]) => { s += L(M([[a, b], [a + 6, b - 5]]), WT.fine); });
@@ -157,6 +162,8 @@ module.exports = {
     // moustache and clenched teeth
     s += S([[cx - 24, cy + 46], [cx - 8, cy + 42], [cx + 16, cy + 42], [cx + 30, cy + 47], [cx + 24, cy + 59], [cx + 2, cy + 54], [cx - 18, cy + 59]], WT.part, H) + [-10, 2, 14].map(a => L([[cx + a, cy + 44], [cx + a, cy + 55]], WT.fine)).join("") + L([[cx - 22, cy + 50], [cx + 28, cy + 50]], WT.fine);
     s += S([[cx + 2, cy + 34], [cx - 14, cy + 32], [cx - 28, cy + 38], [cx - 40, cy + 52], [cx - 44, cy + 43], [cx - 32, cy + 43], [cx - 18, cy + 44], [cx - 6, cy + 43], [cx + 2, cy + 38], [cx + 10, cy + 43], [cx + 22, cy + 44], [cx + 36, cy + 43], [cx + 48, cy + 43], [cx + 44, cy + 52], [cx + 32, cy + 38], [cx + 18, cy + 32]], WT.part);
+
+    ghost = false;
 
     // ---------- witnesses ----------
     // a mouse on the upper sill edge of the beam, who has seen it too
@@ -176,11 +183,59 @@ module.exports = {
     // for the lookout: two enormous eyes are just coming up over the sill
     s += [-1, 1].map(d => L(k.earc(585 + d * 62, 520, 38, 40, 0, 360, 30), WT.bold, g) + k.dot(585 + d * 62 - 14, 524, 9, k.GUIDE)).join("");
     s += L([[396, 566], [458, 548], [488, 500]], WT.bold, g) + L([[682, 500], [712, 548], [774, 566]], WT.bold, g);
-    // for the cook: a table, a plate, and somebody's paw
-    const t = { c: k.PREV };
-    s += L([[396, 940], [774, 940]], WT.bold, Object.assign({ soft: false }, t)) + L([[430, 940], [430, 984]], WT.part, Object.assign({ soft: false }, t)) + L([[740, 940], [740, 984]], WT.part, Object.assign({ soft: false }, t));
-    s += L(k.earc(585, 932, 74, 9, 0, 360, 30), WT.part, t) + [[552, 928], [574, 934], [612, 929], [603, 935]].map(([x, y]) => k.dot(x, y, 2.5, k.PREV)).join("");
-    s += L([[773, 866], [724, 872], [690, 884], [670, 902], [674, 916], [688, 912], [692, 922], [707, 915], [714, 922], [726, 906], [773, 900]], WT.bold, g);
+    // ---------- what made the cook so angry: it has all happened, inside his window ----------
+    const px = 585;
+    // the pan rail, one pot knocked swinging
+    s += L([[478, 690], [692, 690]], WT.part, H) + C(480, 690, 4) + C(690, 690, 4);
+    s += L([[668, 690], [684, 722]], WT.small) + S([[666, 718], [708, 730], [696, 756], [678, 762], [662, 746]], WT.part) + E(687, 724, 22, 6, WT.small) + L([[652, 724], [646, 716]], WT.small) + L([[656, 744], [646, 746]], WT.small);
+    s += L([[506, 690], [506, 712]], WT.small) + E(506, 728, 13, 17, WT.part) + E(506, 728, 7, 10, WT.fine);
+    // table and cloth
+    s += S(R(432, 940, 14, 44), WT.part, H) + S(R(724, 940, 14, 44), WT.part, H);
+    const cloth = [[414, 914], [756, 914], [760, 944]];
+    for (let x = 738; x >= 432; x -= 36) cloth.push([x, 954], [x - 18, 942]);
+    s += S(cloth.concat([[410, 944]]), WT.bold);
+    s += L([[416, 926], [754, 926]], WT.fine);
+    // bottom tier, squashed, with icing drips
+    s += S([[480, 918], [486, 866], [530, 854], [585, 860], [640, 854], [686, 866], [694, 918]], WT.bold);
+    s += L([[484, 876], [498, 892], [512, 878], [528, 904], [544, 880], [564, 888], [582, 908], [598, 882], [622, 894], [638, 878], [656, 902], [672, 878], [690, 884]], WT.part);
+    [512, 558, 614, 668].forEach(x => { s += E(x, 908, 5, 5, WT.small); });
+    // the pig: sat right in the middle of it, very pleased
+    s += S([[px - 58, 866], [px - 66, 832], [px - 46, 806], [px, 800], [px + 46, 806], [px + 66, 832], [px + 58, 866], [px, 878]], WT.bold);
+    // broken cake round his bottom
+    s += S([[px - 84, 866], [px - 74, 844], [px - 60, 858], [px - 46, 846], [px - 32, 866], [px - 10, 856], [px + 12, 870], [px + 34, 854], [px + 50, 862], [px + 66, 840], [px + 84, 866], [px + 60, 878], [px, 884], [px - 60, 878]], WT.part);
+    [-1, 1].forEach(d => {
+      // back trotters poking up out of the cake
+      s += S(k.ribbon([[px + d * 46, 856], [px + d * 76, 846], [px + d * 92, 832]], [17, 13, 11]), WT.part);
+      s += S([[px + d * 84, 824], [px + d * 98, 812], [px + d * 103, 822], [px + d * 100, 826], [px + d * 110, 830], [px + d * 100, 844]], WT.part);
+      // ears, one flopping
+      s += d < 0 ? S([[px - 52, 746], [px - 70, 710], [px - 44, 716], [px - 20, 726]], WT.bold) + L([[px - 58, 724], [px - 38, 734]], WT.fine)
+                 : S([[px + 20, 726], [px + 50, 712], [px + 76, 724], [px + 70, 752], [px + 60, 736]], WT.bold) + L([[px + 46, 724], [px + 66, 730]], WT.fine);
+    });
+    s += S([[px - 56, 754], [px - 34, 728], [px, 720], [px + 34, 728], [px + 56, 754], [px + 62, 788], [px + 44, 816], [px, 826], [px - 44, 816], [px - 62, 788]], WT.edge);
+    // shut happy eyes, snout, a wide chewing grin
+    [-1, 1].forEach(d => { s += L([[px + d * 16, 760], [px + d * 26, 751], [px + d * 36, 760]], 3.2) + [0, 7, 14].map(i => L([[px + d * (36 + i), 778], [px + d * (33 + i), 786]], WT.fine)).join(""); });
+    s += E(px, 778, 24, 17, WT.bold) + k.dot(px - 9, 778, 4.5, k.INK) + k.dot(px + 9, 778, 4.5, k.INK);
+    s += L([[px - 28, 799], [px - 12, 810], [px + 6, 812], [px + 26, 800]], WT.bold) + L([[px - 2, 812], [px + 2, 820], [px + 10, 819], [px + 12, 810]], WT.part);
+    // icing on his head, with the cherry still on top
+    s += S([[px - 28, 730], [px - 22, 716], [px - 6, 718], [px, 704], [px + 12, 716], [px + 26, 720], [px + 28, 732], [px + 16, 730], [px + 10, 742], [px + 2, 730], [px - 14, 734]], WT.part);
+    s += C(px + 4, 698, 10, WT.part) + L([[px + 6, 689], [px + 14, 676], [px + 24, 678]], WT.small);
+    // a fistful of cake
+    s += S([[px - 64, 824], [px - 26, 810], [px - 18, 834], [px - 58, 846]], WT.part) + L([[px - 62, 834], [px - 22, 821]], WT.small);
+    s += S(k.ribbon([[px - 52, 816], [px - 62, 842], [px - 40, 848]], [12, 11, 9]), WT.part) + L([[px - 34, 844], [px - 38, 852]], WT.small);
+    // the top tier, toppled, candles and all
+    s += S([[676, 914], [690, 866], [746, 880], [736, 918]], WT.bold) + L([[688, 874], [700, 888], [712, 880], [722, 898], [734, 884], [743, 890]], WT.part);
+    [[706, 868, 714, 844], [730, 874, 744, 852]].forEach(([a, b, c, d]) => { s += S(k.ribbon([[a, b], [c, d]], [4, 4]), WT.small) + S([[c, d - 4], [c - 2, d - 12], [c + 5, d - 20], [c + 7, d - 9]], WT.small); });
+    // a tipped flour sack with its tied neck, the flour spilt, and trotter prints heading for the cake
+    s += S([[428, 912], [398, 900], [396, 874], [414, 858], [440, 866], [458, 888], [470, 884], [478, 896], [466, 904], [478, 914], [462, 910], [448, 914]], WT.bold);
+    s += L([[456, 887], [462, 910]], WT.part) + L([[408, 870], [420, 888], [418, 902]], WT.fine);
+    s += S([[448, 914], [462, 906], [480, 910], [496, 900], [512, 914]], WT.part) + [[486, 894], [500, 890], [510, 904]].map(([x, y]) => C(x, y, 2.5, WT.fine)).join("");
+    [[418, 972], [462, 964], [506, 974], [552, 966]].forEach(([x, y]) => { [-1, 1].forEach(d => { s += S([[x + d * 2, y - 10], [x + d * 10, y - 2], [x + d * 9, y + 6], [x + d * 3, y + 6]], WT.small); }); });
+    // a broken plate on the floor and cream flung up the walls
+    s += S([[622, 982], [634, 966], [652, 974], [646, 984]], WT.part) + S([[656, 984], [668, 968], [680, 972], [696, 966], [700, 982]], WT.part) + L([[634, 976], [642, 978]], WT.fine);
+    [[436, 760, 13], [452, 812, 7], [740, 790, 12], [722, 830, 6], [540, 672, 6], [632, 668, 9]].forEach(([x, y, r]) => {
+      const p = [1.35, 0.8, 1.1, 0.75, 1.5, 0.8, 1.05, 0.7, 1.3, 0.8].map((q, i) => [x + r * q * Math.cos(i * Math.PI / 5), y + r * q * Math.sin(i * Math.PI / 5)]);
+      s += S(p, WT.small) + C(x + r * 1.9, y + r * 0.9, 2.5, WT.fine);
+    });
     return s;
   }
 };

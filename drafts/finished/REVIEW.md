@@ -1,5 +1,7 @@
 # Second pass: fresh eyes
 
+**First read `planning/preferences.md`**: what Jimmy likes now, and what to repeat.
+
 Someone else finished these sheets to "80%". You are the critic **and** the fixer. Judge each as Jimmy will: a parent, a few seconds to a minute per sheet, who said the earlier rounds looked like sketches.
 
 For each sheet:

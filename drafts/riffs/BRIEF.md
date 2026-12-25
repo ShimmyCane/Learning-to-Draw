@@ -1,5 +1,7 @@
 # Riffs: the brief
 
+**First read `planning/preferences.md`**: what Jimmy likes now, and what to repeat.
+
 Jimmy liked rough **A**. Make **B, C and D**: three riffs *inspired by* its idea, each a significantly different sheet. Not A tidied up, and not each other with small changes.
 
 Change big things, a different one each time:

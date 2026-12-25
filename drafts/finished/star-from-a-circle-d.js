@@ -19,22 +19,21 @@ module.exports = {
       for (let i = 0; i < teeth; i++) [[0, r], [q * 0.17, top], [q * 0.48, top], [q * 0.65, r]].forEach(([da, rr]) => o.push(P(x, y, rr, turn + i * q + da)));
       return S(o, w, H);
     };
-    const cog = (x, y, r, teeth) => {
-      let o = gear(x, y, r, teeth, WT.bold) + C(x, y, r * 0.68, WT.part);
-      for (let a = 20; a < 360; a += 72) o += S(k.ribbon([P(x, y, r * 0.22, a), P(x, y, r * 0.62, a)], [r * 0.09, r * 0.07]), WT.small);
-      return o + C(x, y, r * 0.24, WT.part) + k.dot(x, y, r * 0.09, INK);
-    };
-
     const CX = 425, CY = 472, RT = 232;                  // the board
-    // ---------- the frame that holds the great gear ----------
-    for (const sg of [-1, 1]) {
-      const x0 = CX + sg * 62, x1 = CX + sg * 118;
-      s += S([[x0 - 14, 650], [x0 + 14, 650], [x1 + 13, 846], [x1 - 17, 846]], WT.bold, H);   // the legs go down behind the cards
-    }
-
-    // small gears meshing at the shoulders
-    s += cog(114, 262, 46, 12) + cog(166, 342, 24, 8);
-    s += cog(752, 612, 30, 9);
+    // small gears, in pairs that really mesh: same tooth size, a tooth opposite a gap
+    const pinion = (x, y, r, n, h, turn) => {
+      const o = [], q = 360 / n;
+      for (let i = 0; i < n; i++) [[0, r], [q * 0.17, r + h], [q * 0.48, r + h], [q * 0.65, r]].forEach(([da, rr]) => o.push(P(x, y, rr, turn + i * q + da)));
+      let g = S(o, WT.bold, H) + C(x, y, r * 0.68, WT.part);
+      for (let a = 20; a < 360; a += 72) g += S(k.ribbon([P(x, y, r * 0.22, a), P(x, y, r * 0.62, a)], [r * 0.09, r * 0.07]), WT.small);
+      return g + C(x, y, r * 0.24, WT.part) + k.dot(x, y, r * 0.09, INK);
+    };
+    const pair = (x, y, r, n, h, dir, n2) => {
+      const p1 = r + h / 2, p2 = p1 * n2 / n, [x2, y2] = P(x, y, p1 + p2 + 1, dir);
+      return pinion(x, y, r, n, h, dir - 0.325 * 360 / n) + pinion(x2, y2, p2 - h / 2, n2, h, dir + 180 - 0.825 * 360 / n2);
+    };
+    s += pair(114, 258, 46, 12, 13, 84, 8);
+    s += pair(752, 614, 30, 10, 10, -90, 7);
     // ---------- the board ----------
     s += gear(CX, CY, 254, 26, WT.edge, 3) + C(CX, CY, RT + 12, WT.bold) + C(CX, CY, RT, WT.part);
     for (let a = 9; a < 360; a += 18) { const [x, y] = P(CX, CY, 244, a); s += C(x, y, 4.5, WT.small) + L([[x - 3, y + 1], [x + 3, y - 1]], WT.fine, H); }
@@ -172,7 +171,7 @@ module.exports = {
       s += L([a, b], WT.bold, H) + (n > 1 ? L([a, c], WT.bold, H) : "") + (n > 2 ? L([b, c], WT.bold, H) + star(x + 56, y + 95) : "");
       // the line just drawn has a pencil on it
       const tip = n === 1 ? [x + 39, y + 84.5] : n === 2 ? [x + 73, y + 84.5] : [x + 70, y + 112];
-      s += bolt(a) + bolt(b) + bolt(c) + (n < 3 ? pencil(tip[0] + 30, tip[1] - 24, tip[0], tip[1]) : pencil(x + 102, y + 76, tip[0], tip[1]));
+      s += bolt(a) + bolt(b) + bolt(c) + (n < 3 ? pencil(tip[0] + 22, tip[1] - 24, tip[0], tip[1]) : pencil(x + 102, y + 76, tip[0], tip[1]));
     }
     // lines never cross
     {

@@ -1,5 +1,25 @@
 # Learning to Draw — Process
 
+## The six stages (Jimmy, 2026-12-25)
+
+**Every stage starts by reading `planning/preferences.md`.**
+
+| | Stage | Who | Where it lives | Passes when |
+|---|---|---|---|---|
+| 1 | Prompt: ideas | Opus or Sonnet | `planning/gear-wars/`, the ideas on the home page | an idea is worth a sketch |
+| 2 | First vet: does it have legs? | Jimmy | `sort.html`, `drafts/sketches/` (A) | yes |
+| 3 | A B C D: A is the default, pick the interesting ones | Jimmy | `sort.html`, `drafts/riffs/` | picked |
+| 4 | Develop the picks to 80% | Claude, several passes and a second pair of eyes | `drafts/finished/` (`BRIEF.md`, `REVIEW.md`, `SERIES.md`) | ready to judge |
+| 5 | Approve or comment (a comment may repeat stage 4) | Jimmy | `finished.html` | Keep |
+| 6 | Build fully, then test. Printing and trying it may send it back to 5. A heart is full approval: it is posted | Claude, then Jimmy | `drafts/finished/BUILD.md`, `testing.html` | ❤️ |
+
+**After Jimmy reviews:** `node tools/save_reviews.js` (saves every verdict and note to `drafts/reviews.json`, keeps a copy of each judged version in `drafts/history/`), add new praise and dislikes to `planning/preferences.md`, rework (`drafts/finished/REWORK.md`), `node tools/build_sketches.js`.
+
+**The genealogy is part of the work.** Rough → riff → drafts, with the notes → now: shown under each sheet on screen, never printed. Never overwrite a version Jimmy has seen. A developed sheet's footer is its own blurb (`drafts/blurbs.json`) and "inspired by FGW".
+
+---
+
+
 **Choose → sketch → yes → finish → try → wall.** How to draw a sheet: `planning/worksheet-generator.md`.
 
 1. **Choose.** The family taps ❤️ on ideas on the home page. The grown-ups page lists the most loved; 📋 copies them for Claude. New ideas go in `planning/gear-wars/worksheets.md`, then `node tools/build_ideas.js`.

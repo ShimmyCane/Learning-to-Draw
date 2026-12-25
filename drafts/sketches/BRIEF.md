@@ -1,5 +1,7 @@
 # Rough sketches: the brief
 
+**First read `planning/preferences.md`**: what Jimmy likes now, and what to repeat.
+
 A rough sketch is for **choosing**, not for printing. Jimmy looks at it for a few seconds and says yes or no. It must show the idea at a glance.
 
 ## What a good rough has

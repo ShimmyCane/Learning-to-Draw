@@ -67,20 +67,22 @@ module.exports = {
     // ---------- the far town: thin and grey ----------
     const gr = (p, o = {}) => k.line(p, Object.assign({ w: WT.fine, c: PREV, soft: false }, o));
     const gs = p => k.solid(p, { w: WT.fine, c: PREV, soft: false });
-    const house = (x, w, h, roof) => {
-      let o = gs([[x, 952], [x, 952 - h], [x + w, 952 - h], [x + w, 952]]) + gs([[x - 6, 952 - h], [x + w / 2, 952 - h - roof], [x + w + 6, 952 - h]]);
-      for (let i = 1; i < 4; i++) o += gr([[x - 6 + i * (w / 2 + 6) / 4, 952 - h - i * roof / 4], [x + w + 6 - i * (w / 2 + 6) / 4, 952 - h - i * roof / 4]]);
-      for (let u = x + 12; u < x + w - 18; u += 32) o += gr([[u, 952 - h + 40], [u, 952 - h + 18], [u + 18, 952 - h + 18], [u + 18, 952 - h + 40], [u, 952 - h + 40]]) + gr([[u + 9, 952 - h + 18], [u + 9, 952 - h + 40]]);
-      return o;
-    };
-    s += house(330, 78, 74, 40) + house(424, 62, 96, 34) + house(712, 76, 86, 46);
+    // a low row of far roofs, all one street
+    [[330, 58, 46, 26], [388, 74, 34, 34], [462, 52, 62, 24], [514, 80, 40, 30], [594, 56, 54, 36], [650, 68, 30, 24], [718, 76, 50, 32]].forEach(([x, w, h, r], i) => {
+      s += gs([[x, 952], [x, 952 - h], [x + w, 952 - h], [x + w, 952]]) + gs([[x - 3, 952 - h], [x + w / 2, 952 - h - r], [x + w + 3, 952 - h]]);
+      for (let u = x + 10; u < x + w - 16; u += 24) s += gr([[u, 952 - h + 24], [u, 952 - h + 10], [u + 12, 952 - h + 10], [u + 12, 952 - h + 24], [u, 952 - h + 24]]);
+      if (i % 2) s += gr([[x + w - 16, 952 - h - r * 0.42], [x + w - 16, 952 - h - r], [x + w - 6, 952 - h - r], [x + w - 6, 952 - h - r * 0.15]]);
+    });
     // clouds
     const cloud = (x, y, z) => k.line([].concat(k.earc(x, y, 24 * z, 15 * z, 180, 300), k.earc(x + 28 * z, y - 9 * z, 26 * z, 20 * z, 210, 330), k.earc(x + 56 * z, y, 22 * z, 14 * z, 250, 360), [[x - 24 * z, y]]), { w: WT.fine, c: PREV });
     s += cloud(78, 232, 1) + cloud(690, 228, 0.9);
 
     // ---------- street: kerb and cobbles ----------
     s += L([[50, 952], [800, 952]], WT.bold, hard) + L([[50, 1016], [800, 1016]], WT.small, hard);
-    for (let r = 0; r < 3; r++) for (let x = 54 + (r % 2) * 22; x < 752; x += 46) s += F([[x + 4, 969 + r * 20], [x + 8, 958 + r * 20], [x + 22, 956 + r * 20], [x + 36, 959 + r * 20], [x + 40, 969 + r * 20]]);
+    for (let r = 0; r < 3; r++) for (let x = 56 + r * 17, i = r; x < 752; i++) {
+      const w = [34, 26, 42, 30, 38][i % 5], y = 970 + r * 19;
+      s += F(k.smooth([[x, y + 2], [x + 3, y - 9], [x + w * 0.5, y - 13], [x + w - 4, y - 9], [x + w - 1, y + 2]])); x += w + 6 + (i % 3) * 4;
+    }
 
     // ---------- the cause: a runaway cog ----------
     const cog = (x, y, r, n, turn = 0) => {
@@ -119,9 +121,8 @@ module.exports = {
     s += S([[178, 686], [206, 686], [208, 716], [192, 724], [176, 716]], WT.part);
     s += E(137, 656, 13, 17) + E(247, 656, 13, 17) + A(138, 656, 6, 9, 60, 300, WT.fine) + A(246, 656, 6, 9, -120, 120, WT.fine);
     s += S([[140, 630], [150, 606], [172, 595], [192, 592], [214, 595], [234, 608], [244, 632], [243, 668], [230, 694], [212, 708], [192, 712], [170, 708], [152, 692], [141, 668]], WT.edge);
-    // hair tufts
-    s += S([[141, 646], [128, 626], [143, 628], [134, 604], [156, 612], [158, 596], [172, 608], [160, 622], [148, 630]], WT.part);
-    s += S([[243, 646], [258, 628], [242, 628], [252, 606], [230, 612], [228, 596], [214, 608], [226, 622], [238, 632]], WT.part);
+    // hair: soft curls over the ears
+    for (const d of [-1, 1]) for (const [u, v, r] of [[50, 620, 12], [57, 636, 11], [43, 608, 10]]) s += C(192 + d * u, v, r, WT.part) + A(192 + d * u, v, r * 0.5, r * 0.5, 20, 220, WT.fine);
     // eyes rolled upward, raised brows, big nose, open mouth, freckles
     for (const d of [-1, 1]) { const x = 193 + d * 22; s += E(x, 644, 13, 15, WT.part) + k.dot(x + 3, 637, 6, k.INK) + k.dot(x + 5, 635, 1.8, "#fff") + L([[x - 15, 625 + d * 3], [x, 617], [x + 15, 625 - d * 3]], WT.bold); }
     s += S([[189, 652], [184, 668], [188, 677], [199, 678], [207, 672], [203, 664], [197, 652]], WT.part, { c: k.INK });
@@ -146,22 +147,27 @@ module.exports = {
     s += S([[297, 634], [271, 640], [267, 626], [292, 619]], WT.part, hard) + k.dot(278, 631, 2.5, k.INK);
     s += F([[92, 706], [106, 700]]) + F([[298, 706], [284, 700]]);
 
-    s += hat("bowler", 210, 493, 12, 1);
-    s += hat("chef", 232, 422, 22, 0.95);
-    s += hat("witch", 292, 350, 34, 0.85);
-    s += hat("crown", 415, 280, 24, 0.82);
-    s += hat("pirate", 530, 262, 14, 0.85);
-    s += hat("boater", 646, 318, 46, 0.86);
-    // grey ones: trace and decorate
-    s += hat("top", 690, 420, 152, 0.92, true);
-    s += hat("bowler", 712, 556, 196, 0.95, true);
-    // whoosh
-    s += L([[360, 232], [420, 214], [480, 212]], WT.part) + L([[390, 215], [440, 204]], WT.small) + L([[318, 448], [330, 420], [352, 398]], WT.small) + L([[345, 455], [356, 436]], WT.small);
-    s += L([[742, 345], [766, 372]], WT.part) + L([[730, 362], [748, 382]], WT.small);
+    s += hat("bowler", 208, 497, 12, 1);
+    s += hat("chef", 232, 427, 24, 0.95);
+    s += hat("witch", 283, 364, 39, 0.86);
+    s += hat("crown", 382, 307, 58, 0.8);
+    s += hat("pirate", 464, 286, 79, 0.82);
+    s += hat("boater", 574, 300, 101, 0.9);
+    // grey ones carry the arc on down: trace and decorate
+    s += hat("top", 658, 350, 125, 0.82, true);
+    s += hat("bowler", 704, 470, 152, 0.92, true);
+    s += hat("crown", 716, 590, 172, 0.8, true);
+    // the wind of the fall, two sweeps following the arc
+    s += L([[300, 258], [368, 226], [440, 212], [520, 214]], WT.part) + L([[336, 270], [396, 244], [450, 234]], WT.small);
+    s += L([[632, 256], [690, 290], [736, 336]], WT.part) + L([[308, 462], [322, 434], [346, 410]], WT.small);
     s += L([[100, 560], [112, 528]], WT.small) + L([[86, 550], [94, 524]], WT.small);
-    // one more on its way down, only begun
-    s += k.line(k.earc(590, 640, 68, 16, -90, 270), { w: WT.part, c: PREV, dash: "8 7" }) + k.dotted([[558, 626], [552, 570]], 13, 2) + k.dotted([[624, 626], [632, 570]], 13, 2);
-    s += L([[560, 690], [550, 712]], WT.small) + L([[592, 692], [590, 722]], WT.small) + L([[624, 690], [634, 712]], WT.small);
+    // two only begun, waiting for a crown and a feather
+    const brim = (x, y, deg, z) => {
+      const a = k.deg(deg), P = (u, v) => [x + z * (u * Math.cos(a) - v * Math.sin(a)), y + z * (u * Math.sin(a) + v * Math.cos(a))];
+      return k.line(k.earc(0, 0, 66, 15, -90, 270).map(q => P(q[0], q[1])), { w: WT.part, c: PREV, dash: "8 7" }) + k.dotted([P(-36, -14), P(-40, -48)], 11, 2.4) + k.dotted([P(36, -14), P(40, -48)], 11, 2.4);
+    };
+    s += brim(440, 520, 18, 1) + brim(584, 700, -12, 1);
+    s += L([[548, 728], [538, 748]], WT.small) + L([[586, 732], [584, 758]], WT.small) + L([[622, 722], [634, 742]], WT.small);
     // sweat
     s += S([[322, 640], [326, 646], [329, 652], [330, 658], [327, 663], [322, 665], [317, 663], [315, 658], [316, 652], [319, 646]], WT.part) + S([[338, 668], [342, 675], [343, 681], [339, 685], [334, 683], [333, 678], [335, 673]], WT.small);
 
