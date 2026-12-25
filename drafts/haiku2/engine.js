@@ -1,69 +1,134 @@
-/* Stage 1: the puzzle. Rule: two gears that touch turn opposite ways (one clockwise, the next anticlockwise).
+/* PLAN: Gears With Pictures (LD-K5, type 5, the child's part is the spokes)
+   Six gears of different sizes mesh in a tree, from one big gear. Each gear's tooth pitch is the same
+   (30.5 units of arc), so neighbours really mesh: a tooth of one sits in the gap of the next.
+   Inside each rim the spokes are replaced by pictures.
+   Layout (page 850 x 1100, drawing box x 50-800, y 190-1020; the clip box is the same):
+     A  largest, N 36, centre 430,600   EMPTY. A mouse sits on the top tooth.
+     B  N 20, centre ~665,464           FINISHED: a sun face with curling rays
+     C  N 12, centre ~657,309           BEGUN: one leaf drawn, light guides for the other slots
+     D  N 16, centre ~211,726           EMPTY
+     E  N 24, centre ~576,852           FINISHED: six fish chasing each other round the rim
+     F  N 10, centre ~93,683            BEGUN: a bird drawn, runs off the left edge (clipped)
+   Mesh rule: each child sits on a tooth centre of its parent, and its own tooth gap faces the parent.
+   Gear outlines are straight-sided polygons (teeth), drawn as raw paths and clipped to the drawing box. */
 
-   Layout (page 850 × 1100, drawing box x 50–800, y 190–1020). Gears are gearPts(x, y, 64, 10); the tips reach 80.
-   Gear centres sit 146 apart in a row, so neighbours mesh.
-   Stage 1 "See it"   band y 200–440, label "1" at (92, 335). Four gears in a row, centres y 320, x 230 / 376 / 522 / 668.
-                     Arrows alternate: cw, ccw, cw, ccw. Solid arrows (the example).
-   Stage 2 "Try it"   band y 490–740, label "2" at (92, 625). Three gears, centres y 610, x 230 / 356 / 482.
-                     Gear 1 has a solid clockwise arrow. Gears 2 and 3 have dashed arrow slots to draw.
-                     The only right answer: gear 2 anticlockwise, gear 3 clockwise.
-   Stage 3 "Make your own" band y 790–1010, label "3" at (92, 915). Start gear at (230, 900) with a solid clockwise arrow.
-                     A dashed ghost gear at (376, 900) says "touch here". Open space x 480–800 for the child's own train.
+const T = 30.5;                                    // arc per tooth on the pitch circle
+const pitch = N => N * T / (2 * Math.PI);          // pitch radius for N teeth
+const rad = a => a * Math.PI / 180;
 
-   Arrows: arc radius 36 around each gear centre, from -150° to -30° (top of the gear). Clockwise on screen = angle rising.
+// place a child gear on the parent's tooth nearest the wished angle (so the teeth interlock)
+function place(parent, wish, N) {
+  const p = pitch(N), phiP = 360 / parent.N;
+  const th = parent.rot + Math.round((wish - parent.rot) / phiP) * phiP;
+  const d = parent.p + p;
+  const phi = 360 / N;
+  return { cx: parent.cx + d * Math.cos(rad(th)), cy: parent.cy + d * Math.sin(rad(th)), p, N, rot: th + 180 + phi / 2 };
+}
 
-   Child test (picture only, the child cannot read):
-   - At 1: four gears, arrows that flip each time. The child can see the pattern, but there is no prompt to copy it.
-   - At 2: gear 1 turns clockwise. Gears 2 and 3 are dashed arcs with no arrowhead. The child must add the heads.
-     Solved: gear 2 head on the left end (anticlockwise); gear 3 head on the right end (clockwise).
-     Only one head position per gear fits the rule, and the example at 1 shows it. Checked.
-   - At 3: a solid start gear with a clockwise arrow, and a dashed ghost gear beside it. The child can add a
-     touching gear with the opposite arrow. The open space is small, so the child may need to be told it is free.
-     Weak: the ghost gear could be traced as a copy. */
 module.exports = {
-  rc: { cat: "K", type: 5, level: 2, title: "Gears that touch", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 5, level: 2, title: "Gears With Pictures", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
     let s = "";
-    const R = 64, TEETH = 10;
-    const deg = a => a * Math.PI / 180;
-    const gear = (x, y) => k.solid(k.gearPts(x, y, R, TEETH), { w: 4.5 });
-    const ghost = (x, y) => k.trace(k.gearPts(x, y, R, TEETH), { close: true });
+    const W = k.WT || { edge: 2.8, bold: 2, part: 1.4, small: 1, fine: 0.7 };
+    const INK = k.INK, GUIDE = k.GUIDE;
 
-    // an arrow on a gear: from a0 to a1 degrees around the centre; solid for the example, dashed for the child to draw
-    const arrow = (x, y, a0, a1, solid = true) => {
-      const Rr = 36, sg = Math.sign(a1 - a0), pts = k.earc(x, y, Rr, Rr, a0, a1, 14);
-      const e = pts[pts.length - 1], a = deg(a1);
-      const tx = -Math.sin(a) * sg, ty = Math.cos(a) * sg;          // direction of travel at the tip
-      const wing = th => {
-        const bx = -tx, by = -ty;
-        return [e[0] + 18 * (bx * Math.cos(th) - by * Math.sin(th)), e[1] + 18 * (bx * Math.sin(th) + by * Math.cos(th))];
-      };
-      const head = [wing(0.55), e, wing(-0.55)];
-      return solid ? k.ink(pts) + k.ink(head) : k.trace(pts);       // a dashed slot has no arrowhead: the child adds it
+    // the gear tree
+    const A = { cx: 430, cy: 600, p: pitch(36), N: 36, rot: 0 };
+    const B = place(A, -30, 20);
+    const E = place(A, 60, 24);
+    const C = place(B, -100, 12);
+    const D = place(A, 150, 16);
+    const F = place(D, 200, 10);
+    const gears = [A, B, C, D, E, F];
+
+    // outline: teeth with a flat tip and a flat root, straight sides
+    const outline = g => {
+      const pts = [], phi = 360 / g.N, rt = g.p + 7, rr = g.p - 9;
+      for (let i = 0; i < g.N; i++) {
+        const c = g.rot + i * phi;
+        [[c - 0.28 * phi, rr], [c - 0.16 * phi, rt], [c + 0.16 * phi, rt], [c + 0.28 * phi, rr]].forEach(([a, r]) =>
+          pts.push([g.cx + r * Math.cos(rad(a)), g.cy + r * Math.sin(rad(a))]));
+      }
+      return '<path d="M' + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + ' Z" fill="#fff" stroke="' + INK +
+        '" stroke-width="' + W.bold + '" stroke-linejoin="round"/>';
     };
-    const CW = [-150, -30], CCW = [-30, -150];                       // clockwise and anticlockwise arcs on the top of a gear
+    // a rim line, a little inside the teeth, and a small axle
+    const rim = (g, r) => k.line(k.circ(g.cx, g.cy, r), { w: W.fine, close: true });
+    const axle = (x, y, r) => k.line(k.circ(x, y, r), { w: W.part, close: true, fill: "#fff" });
 
-    // stage 1: see it. Four gears, arrows alternate.
-    const row1 = [230, 376, 522, 668];
-    row1.forEach(x => { s += gear(x, 320); });
-    row1.forEach((x, i) => { s += arrow(x, 320, ...(i % 2 ? CCW : CW)); });
-    s += k.text(92, 335, "1", { size: 64, anchor: "middle", font: "gear", weight: 700 });
+    // clip everything to the drawing box, so the gear at the left edge runs off the page
+    s += '<defs><clipPath id="ltd-k5-clip"><rect x="50" y="190" width="750" height="830"/></clipPath></defs>';
+    s += '<g clip-path="url(#ltd-k5-clip)">';
+    gears.forEach(g => { s += outline(g); });
 
-    // stage 2: try it. Gear 1 turns; gears 2 and 3 are for the child.
-    const row2 = [230, 376, 522];
-    // each gear sits on an axle pin: a small hub with a dot in it, so the centre is easy to find
-    const wheel = (x, y) => gear(x, y) + k.solid(k.circ(x, y, 12), { w: 3.5 }) + k.dot(x, y, 4, k.INK);
-    row2.forEach(x => { s += wheel(x, 610); });
-    s += arrow(230, 610, ...CW);
-    s += arrow(376, 610, ...CCW, false);
-    s += arrow(522, 610, ...CW, false);
-    s += k.text(92, 625, "2", { size: 64, anchor: "middle", font: "gear", weight: 700 });
+    // A: EMPTY, big, the spokes are left for the child; a rim and an axle
+    s += rim(A, 160) + axle(A.cx, A.cy, 14);
 
-    // stage 3: make your own. A start gear and a ghost gear, then open space.
-    s += gear(230, 900) + arrow(230, 900, ...CW);
-    s += ghost(376, 900);
-    s += k.text(92, 915, "3", { size: 64, anchor: "middle", font: "gear", weight: 700 });
+    // B: FINISHED sun. A face in the middle, rays that curl round it
+    const sx = B.cx, sy = B.cy;
+    for (let i = 0; i < 10; i++) {
+      const a0 = i * 36, pts = [];
+      for (let t = 0; t <= 1.001; t += 0.25) {
+        const r = 46 + 26 * t, a = a0 + 30 * t * t;
+        pts.push([sx + r * Math.cos(rad(a)), sy + r * Math.sin(rad(a))]);
+      }
+      s += k.line(pts, { w: W.part });
+    }
+    s += k.line(k.circ(sx, sy, 38), { w: W.part, close: true, fill: "#fff" });
+    s += k.dot(sx - 13, sy - 8, 3.5, INK) + k.dot(sx + 13, sy - 8, 3.5, INK);
+    s += k.line(k.earc(sx, sy + 4, 17, 12, 20, 160), { w: W.part });
+    s += rim(B, 80);
 
+    // C: BEGUN. Four slots on a small ring. One leaf is drawn; light guides mark the other three.
+    const cx = C.cx, cy = C.cy, slot = 26;
+    s += rim(C, 42) + axle(cx, cy, 5);
+    const leafPts = [];
+    for (let t = 0; t <= 1.001; t += 0.25) leafPts.push([cx + slot - 10 + 20 * t, cy - 6 * Math.sin(Math.PI * t)]);
+    for (let t = 1; t >= -0.001; t -= 0.25) leafPts.push([cx + slot - 10 + 20 * t, cy + 6 * Math.sin(Math.PI * t)]);
+    s += k.line(leafPts, { w: W.part, close: true, fill: "#fff" });
+    s += k.line([[cx + slot - 8, cy], [cx + slot + 8, cy]], { w: W.fine });
+    [[0, slot], [-slot, 0], [0, -slot]].forEach(([x, y]) => { s += k.dot(cx + x, cy + y, 3, GUIDE); });
+
+    // D: EMPTY, a rim and an axle
+    s += rim(D, 60) + axle(D.cx, D.cy, 8);
+
+    // E: FINISHED. Six fish, each one chasing the next round the rim
+    const ex = E.cx, ey = E.cy;
+    for (let i = 0; i < 6; i++) {
+      const a = i * 60, h = rad(a + 90), sc = 1.1;
+      const P = (x, y) => [ex + 62 * Math.cos(rad(a)) + sc * (x * Math.cos(h) - y * Math.sin(h)), ey + 62 * Math.sin(rad(a)) + sc * (x * Math.sin(h) + y * Math.cos(h))];
+      const body = [[18, 0], [10, -7], [-4, -8], [-12, 0], [-4, 8], [10, 7], [18, 0]].map(([x, y]) => P(x, y));
+      const tail = [[-10, -2], [-22, -10], [-17, 0], [-22, 10], [-10, 2]].map(([x, y]) => P(x, y));
+      s += k.line(body, { w: W.part, close: true, fill: "#fff" });
+      s += k.line(tail, { w: W.small });
+      const eye = P(9, -2);
+      s += k.dot(eye[0], eye[1], 2.2, INK);
+    }
+    s += rim(E, 100);
+
+    // F: BEGUN. A bird in the ring, its wing dashed as a guide. The gear runs off the left edge.
+    const fx = F.cx, fy = F.cy;
+    const Q = (x, y) => [fx + x, fy + y];
+    s += rim(F, 34) + axle(fx, fy, 4);
+    s += k.line(k.earc(...Q(2, 2), 14, 9, 0, 360), { w: W.part, close: true, fill: "#fff" });
+    s += k.line(k.circ(...Q(17, -6), 6), { w: W.part, close: true, fill: "#fff" });
+    s += k.line([Q(21, -9), Q(28, -6), Q(21, -4)], { w: W.fine, close: true, fill: "#fff" });
+    s += k.dot(...Q(19, -8), 1.8, INK);
+    s += k.line([Q(-12, 0), Q(-22, -6), Q(-20, 4)], { w: W.part, close: true, fill: "#fff" });
+    s += k.trace(k.earc(...Q(0, 2), 8, 5, 200, 340), { w: W.fine });
+
+    // The mouse sits on the top tooth of A (tooth tip at 430, 418)
+    // local mouse coordinates, scaled 1.6 about its middle at (430, 392); its feet end on the tooth tip at y 418
+    const mx = 430, my = 392, ms = 1.6;
+    const M = (x, y) => [mx + x * ms, my + y * ms];
+    s += k.line(k.earc(...M(0, 0), 17, 10, 0, 360), { w: W.part, close: true, fill: "#fff" });
+    s += k.line(k.circ(...M(13, -5), 8), { w: W.part, close: true, fill: "#fff" });
+    s += k.line(k.circ(...M(15, -13), 4.5), { w: W.part, close: true, fill: "#fff" });
+    s += k.dot(...M(17, -6), 2.2, INK) + k.dot(...M(22, -3), 1.8, INK);
+    s += k.line([M(-15, 0), M(-28, -6), M(-38, 2), M(-46, -4)], { w: W.small });
+    s += k.line([M(-6, 9), M(-6, 15)], { w: W.part }) + k.line([M(6, 9), M(6, 15)], { w: W.part });
+
+    s += "</g>";
     return s;
   }
 };
