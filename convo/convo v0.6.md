@@ -14,3 +14,9 @@ The site was rebuilt around "see a picture, tap it, draw" (`planning/site/propos
 
 1. What puts you off the old sheets: the look of the lines, the figures, or how much is on the page?
    >
+
+## Later the same day
+
+> I like this idea. Create 40 rough ideas with Haiku agents. Then I'll sort through them, and we can improve them later with more passes. These sheets should sit directly in the project files. · Merge
+
+The site was merged. 40 roughs are in `drafts/sketches/`, sorted on `sort.html`. They are for choosing only: improve the ones with a yes.

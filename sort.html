@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sort the sketches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="one">
+  <div class="bar"><a class="round" href="grownups.html" aria-label="Back">←</a><span class="small" id="count" role="status"></span>
+    <span class="middle"><button class="round" id="prev" type="button" aria-label="Sketch before">‹</button><button class="round" id="next" type="button" aria-label="Next sketch">›</button></span></div>
+  <div class="paper" id="page"></div>
+  <div class="middle"><button class="big quiet" id="no" type="button" aria-pressed="false">👎 Not this</button><button class="big quiet" id="yes" type="button" aria-pressed="false">👍 Yes</button></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="data/sketches.js"></script>
+<script>
+/* One sketch at a time. Starts at the first without an answer; an answer moves on to the next. */
+(function () {
+  const $ = id => document.getElementById(id), list = LTD_SKETCHES;
+  if (!list.length) { $("count").textContent = "No sketches waiting"; $("prev").hidden = $("next").hidden = $("yes").hidden = $("no").hidden = true; return; }
+  const answer = s => ["", "younger", "older"].map(w => APP.latest(s.code, "sketch", w)).filter(Boolean).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
+  let at = Math.max(0, list.findIndex(s => !answer(s)));
+  function show() {
+    const s = list[at], a = answer(s), done = list.map(answer).filter(Boolean);
+    $("page").innerHTML = `<img src="${APP.esc(s.src)}" alt="${APP.esc(s.title)}" style="display:block;width:100%">`;
+    $("count").textContent = `${at + 1} of ${list.length} · ${done.filter(x => x.score).length} yes · ${list.length - done.length} to go`;
+    [["yes", 1], ["no", 0]].forEach(([id, v]) => { const on = !!a && a.score === v; $(id).setAttribute("aria-pressed", on); $(id).className = "big " + (on ? (v ? "go" : "") : "quiet"); });
+    $("prev").disabled = !at; $("next").disabled = at === list.length - 1;
+  }
+  const go = d => { at = Math.max(0, Math.min(list.length - 1, at + d)); show(); };
+  const say = score => { APP.addReview({ code: list[at].code, kind: "rating", reason: "sketch", score }); go(1); };
+  $("yes").addEventListener("click", () => say(1)); $("no").addEventListener("click", () => say(0));
+  $("prev").addEventListener("click", () => go(-1)); $("next").addEventListener("click", () => go(1));
+  document.addEventListener("keydown", e => { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); });
+  APP.onReviews = show; show(); APP.init();
+})();
+</script>
+</body>
+</html>
