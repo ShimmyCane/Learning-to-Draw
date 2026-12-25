@@ -19,6 +19,9 @@ The notes on the drawing screens are wanted too: show how a thing was made (roug
 ## Lines
 Printed test, 2026-12-25: even the lightest weights are good enough; no very bold line is needed. The light version is the art object. A slider to make the lines bolder and more solid is a nice extra (on the review and testing pages).
 
+## The way of working (praised: repeat it)
+"I feel like you've understood the assignment." Act on every note, make series from what is loved, show the process, and say plainly how an unclear note was read.
+
 ## Room for the child
 - Generous space, with **starts in several places** (dots, a half-drawn one) to set the imagination going.
 - Lead a little where the page is open. Small **vignettes** (feathers, claws, eyes) give ideas without instructions.
