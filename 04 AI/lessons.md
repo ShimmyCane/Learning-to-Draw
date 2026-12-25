@@ -23,3 +23,10 @@
 - **Render at full page width to judge it.** The print-mode screenshot was half size and hid overlaps (gear over a window, a crane floating in the air).
 - **`mix-blend-mode: multiply` on the drawing canvas** keeps the black lines over any colour, so no layered art is needed.
 - **Not yet tried on a real iPad** (pen, palm and pinch were simulated in Chromium).
+
+## 2026-12-25 (Haiku as sheet maker: three trials)
+
+- Setup: `tools/make-sheet/INSTRUCTIONS.md`, `tools/draft.js`, the drawing kit in `js/sheets.js`; drafts in `drafts/haiku/` (not in the catalog). The coordinator gave each one a title, a task idea and an art idea, then two review prompts.
+- It follows the process, stays in the margins and fixes small faults. It does not reach The Tower: figures are boxes and circles, little to discover.
+- The biggest gains came from "compare with the worked example and redraw one part". Its self-scores are generous; do not use them as the gate.
+- Worth trying next: ready-made parts (heads, helmets, wings, hands) drawn by a stronger model for Haiku to compose, and a stronger model as the reviewer.

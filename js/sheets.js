@@ -1113,5 +1113,30 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
   // For the checker: the page plus every point drawn (header, title and footer text are checked separately).
   function measured(rc) { seen = []; try { const out = svg(rc); const pts = seen; return { svg: out, pts }; } finally { seen = null; } }
 
-  root.LTD = { W, H, BOX, NAME, svg, measured, codeOf, CATEGORIES, STEPS, LETTERS: L, stepSvg, stepCount };
+  // ---------- the drawing kit, for drafting new sheets (tools/draft.js; see tools/make-sheet/INSTRUCTIONS.md) ----------
+  const solid = (pts, o = {}) => line(pts, Object.assign({ w: 4.5, close: true, fill: "#fff" }, o));
+  function smooth(keys, n = 8) {                       // a smooth curve through the key points
+    const out = [];
+    for (let i = 0; i < keys.length - 1; i++) for (let j = 0; j < n; j++) {
+      const t = j / n, p = [keys[Math.max(0, i - 1)], keys[i], keys[i + 1], keys[Math.min(keys.length - 1, i + 2)]];
+      out.push([0, 1].map(k => 0.5 * (2 * p[1][k] + (p[2][k] - p[0][k]) * t + (2 * p[0][k] - 5 * p[1][k] + 4 * p[2][k] - p[3][k]) * t * t + (3 * p[1][k] - p[0][k] - 3 * p[2][k] + p[3][k]) * t * t * t)));
+    }
+    out.push(keys[keys.length - 1]);
+    return out;
+  }
+  function ribbon(keys, widths) {                      // the outline of a tail, neck or limb: half-widths at each key
+    const spine = smooth(keys), w = spine.map((_, i) => { const t = i / 8, a = Math.min(widths.length - 1, Math.floor(t)), b = Math.min(widths.length - 1, a + 1); return widths[a] + (widths[b] - widths[a]) * (t - a); });
+    const side = sg => spine.map((p, i) => { const a = spine[Math.max(0, i - 1)], c = spine[Math.min(spine.length - 1, i + 1)], len = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [p[0] - sg * (c[1] - a[1]) / len * w[i], p[1] + sg * (c[0] - a[0]) / len * w[i]]; });
+    return side(1).concat(side(-1).reverse());
+  }
+  function gearPts(x, y, r, teeth, sx = 1) {
+    const o = [], q = 360 / teeth;
+    for (let i = 0; i < teeth; i++) [[0, r], [q * 0.2, r * 1.25], [q * 0.5, r * 1.25], [q * 0.7, r]].forEach(([da, rr]) => o.push([x + sx * rr * Math.cos(deg(i * q + da)), y + rr * Math.sin(deg(i * q + da))]));
+    return o;
+  }
+  const kit = { W, H, BOX, INK, TRACE, GUIDE, PREV, line, solid, ink, trace, dot, dotted, text, rect, circ, earc, starPts, heartPts, smooth, ribbon, gearPts, sample, move, deg, icon, turnBox };
+  // A draft sheet: fn(kit) returns the body. Also returns every point drawn, for the margin check.
+  function draft(rc, fn) { seen = []; try { const out = frame(rc, fn(kit)); return { svg: out, pts: seen }; } finally { seen = null; } }
+
+  root.LTD = { W, H, BOX, NAME, svg, measured, codeOf, CATEGORIES, STEPS, LETTERS: L, stepSvg, stepCount, kit, draft };
 })(typeof window !== "undefined" ? window : globalThis);
