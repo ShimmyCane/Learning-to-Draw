@@ -1,0 +1,36 @@
+/* The drawing page: the paper gets the whole screen, a few tools float along the bottom, the rest opens from them. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #e9e2d0; color: #3b2f45; font-family: "Quicksand", system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+#desk { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+#stage { position: absolute; left: 0; top: 0; width: 850px; height: 1100px; transform-origin: 0 0; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+#sheet svg { display: block; width: 850px; height: 1100px; }
+/* multiply keeps the black lines on top of any colour */
+#ink { position: absolute; inset: 0; width: 850px; height: 1100px; mix-blend-mode: multiply; touch-action: none; cursor: crosshair; }
+
+.tool { min-width: 48px; min-height: 48px; padding: 0 6px; display: inline-grid; place-items: center; font: 700 22px "Quicksand", system-ui, sans-serif; color: inherit; background: none;
+  text-decoration: none; border: 0; border-radius: 14px; cursor: pointer; }
+.tool[aria-pressed="true"], .tool[aria-expanded="true"] { background: #bfe9d8; }
+.tool i { display: block; border-radius: 50%; width: 30px; height: 30px; }
+.tool:focus-visible { outline: 3px solid #2457c5; }
+#tools, .pop, #back { position: fixed; background: #fffdf8; box-shadow: 0 3px 14px #3b2f4540; border-radius: 20px; z-index: 2; }
+#back { left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); border-radius: 50%; }
+#tools { left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); padding: 5px; display: flex; gap: 2px; max-width: calc(100vw - 12px); }
+#widthNow { background: #3b2f45; }
+#done { background: #ffe08a; padding: 0 16px; font-size: 19px; }
+.pop { left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 68px); padding: 8px; display: grid; grid-template-columns: repeat(5, 52px); gap: 4px; }
+#weights { grid-template-columns: repeat(4, 56px); }
+.words { grid-template-columns: 1fr 1fr; width: min(380px, calc(100vw - 16px)); }
+.words .tool { justify-items: start; padding: 0 12px; font-size: 17px; }
+.custom { position: relative; overflow: hidden; }
+.custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+#ask { position: fixed; inset: 0; background: #3b2f4580; display: grid; place-items: center; padding: 16px; z-index: 5; }
+#ask > div { background: #fff7e3; border-radius: 24px; padding: 26px 22px; text-align: center; width: min(460px, 100%); }
+#ask h2 { font: 400 32px "Patrick Hand", cursive; }
+#faces { display: flex; justify-content: center; gap: 10px; margin: 16px 0; }
+#faces .tool { font-size: 52px; min-width: 84px; min-height: 84px; }
+.after { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.after .tool { background: #fff; padding: 0 16px; font-size: 17px; }
+#msg { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #3b2f45; color: #fff; padding: 6px 14px; border-radius: 10px; font-size: 16px; z-index: 6; }
+#msg:empty { display: none; }

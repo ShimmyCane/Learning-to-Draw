@@ -1,11 +1,11 @@
-/* The sheet bank: the catalog minus retired sheets, with codes, lookups and the review reasons. */
+/* The sheets: the wall (newest first), the archive, and a lookup that finds both, so old links keep working. */
 (function (root) {
   "use strict";
   const all = () => (root.LTD_CATALOG || []).map(r => Object.assign({ code: root.LTD.codeOf(r) }, r));
-  const bank = () => all().filter(r => !r.retired);
+  const wall = () => all().filter(r => !r.retired).reverse();
+  const archive = () => all().filter(r => r.retired).reverse();
   const find = code => all().find(r => r.code === String(code || "").toUpperCase().replace(/^(?!LD-)/, "LD-")) || null;
-  const REASONS = [["hard", "😣 Too hard"], ["easy", "😴 Too easy"], ["unclear", "🤔 Hard to understand"], ["ugly", "🎨 Doesn't look good"], ["print", "🖨️ Prints badly"], ["other", "📝 Something else"]];
-  const FACES = [[1, "😴", "too easy"], [2, "😊", "just right"], [3, "😣", "too hard"]];
-  const WHO = [["younger", "Younger"], ["older", "Older"]];
-  root.BANK = { all, bank, find, REASONS, FACES, WHO };
+  const FACES = [[3, "😍", "Loved it"], [2, "🙂", "It was fine"], [1, "😕", "Not for me"]];
+  const WHO = [["younger", "Younger"], ["older", "Older"], ["", "Nobody chosen"]];
+  root.BANK = { all, wall, archive, find, FACES, WHO };
 })(window);

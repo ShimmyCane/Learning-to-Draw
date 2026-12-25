@@ -1,0 +1,2 @@
+# The Shadow (LD-K14, type 14) → `drafts/round5/shadow.js`
+A very small champion in a wonderful costume holds up a lantern. On the wall behind towers their shadow, and **the shadow is not the same shape as the champion.** The idea to work with: **light, dark, and tone made from marks** (dots, hatching, cross-hatching), which these children already love. The shadow's outline is only begun: the child decides what it really is and fills it with their own darks. Some marks are started as a taste. No solid black: the child makes the dark. Everything else is yours to decide.

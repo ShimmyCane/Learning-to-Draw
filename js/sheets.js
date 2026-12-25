@@ -7,6 +7,9 @@
   "use strict";
   const W = 850, H = 1100;
   const INK = "#111", TRACE = "#8c8c8c", GUIDE = "#c9c9c9", PREV = "#a3a3a3";
+  // Line weights by role, in 1/100 inch (Gear Wars studio; see gear-wars/lineweights.md)
+  // Drafting-pen steps (0.7, 0.5, 0.35, 0.25, 0.18 mm), never heavier than a pencil, so the child's own line leads.
+  const WT = { edge: 2.8, bold: 2, part: 1.4, small: 1, fine: 0.7 };
   const BOX = { x0: 50, y0: 190, x1: 800, y1: 1020 };     // drawing must stay inside this (white space all round)
   const NAME = "Learning to Draw";
 
@@ -38,9 +41,44 @@
   }
 
   // ---------- drawing ----------
+  // Real curves (Bezier) through the points, sharp only where the path turns by more than CORNER degrees.
+  // On for the Gear Wars studio (kind K); the older sheets keep their printed outlines.
+  const CORNER = 48;
+  let soft = false;
+  const softly = fn => { const was = soft; soft = true; try { return fn(); } finally { soft = was; } };
+  function curveD(pts, close) {
+    pts.forEach(p => note(p[0], p[1]));
+    const p = pts.filter((q, i) => !i || Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) > 0.05);
+    if (close && p.length > 2 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < 0.05) p.pop();
+    const n = p.length, r = v => Math.round(v * 100) / 100;
+    if (n < 3) return "M" + p.map(q => r(q[0]) + " " + r(q[1])).join(" L");
+    const seg = i => { const a = p[i % n], b = p[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y); return [x / l, y / l, l]; };
+    // the direction through point i, or null at a corner or an open end; the shorter side counts more
+    const isCorner = i => { if (!close && (i === 0 || i === n - 1)) return true; const a = seg((i - 1 + n) % n), b = seg(i); return a[0] * b[0] + a[1] * b[1] < Math.cos(deg(CORNER)); };
+    // a side much longer than a neighbour it flows into is a straight edge meeting a curve (a wall, a door post)
+    const straight = i => { const j = (i + 1) % n, l = seg(i)[2]; return (!isCorner(i) && l > 2.6 * seg((i - 1 + n) % n)[2]) || (!isCorner(j) && l > 2.6 * seg(j)[2]); };
+    const dir = i => {
+      if (isCorner(i)) return null;
+      const a = seg((i - 1 + n) % n), b = seg(i), sa = straight((i - 1 + n) % n), sb = straight(i);
+      if (sa !== sb) return sa ? a : b;
+      if (sa) return null;
+      const x = a[0] * b[2] + b[0] * a[2], y = a[1] * b[2] + b[1] * a[2], l = Math.hypot(x, y);
+      return [x / l, y / l];
+    };
+    const T = p.map((_, i) => dir(i));
+    let out = "M" + r(p[0][0]) + " " + r(p[0][1]);
+    for (let i = 0; i < (close ? n : n - 1); i++) {
+      const j = (i + 1) % n, a = p[i], b = p[j], h = seg(i)[2] / 3;
+      if ((!T[i] && !T[j]) || straight(i)) { out += " L" + r(b[0]) + " " + r(b[1]); continue; }
+      const c2 = T[j] ? [b[0] - T[j][0] * h, b[1] - T[j][1] * h] : null, c1 = T[i] ? [a[0] + T[i][0] * h, a[1] + T[i][1] * h] : null;
+      const u = c1 || [a[0] + (c2[0] - a[0]) / 2, a[1] + (c2[1] - a[1]) / 2], v = c2 || [b[0] + (c1[0] - b[0]) / 2, b[1] + (c1[1] - b[1]) / 2];
+      out += ` C${r(u[0])} ${r(u[1])} ${r(v[0])} ${r(v[1])} ${r(b[0])} ${r(b[1])}`;
+    }
+    return out + (close ? " Z" : "");
+  }
   function line(pts, o = {}) {
     const { w = 5, c = INK, dash = null, close = false, fill = "none", cap = "round", join = "round" } = o;
-    return `<path d="${d(pts, close)}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="${join}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+    return `<path d="${soft && o.soft !== false ? curveD(pts, close) : d(pts, close)}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="${join}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
   }
   const ink = (pts, o = {}) => line(pts, Object.assign({ w: 5 }, o));
   const trace = (pts, o = {}) => line(pts, Object.assign({ w: 4, c: TRACE, dash: "11 9" }, o));
@@ -50,7 +88,7 @@
   function text(x, y, s, o = {}) {
     const { size = 28, anchor = "start", font = "hand", weight = 400, fill = INK } = o;
     note(x, y);
-    const fam = font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif";
+    const fam = font === "gear" ? "Grandstander, 'Trebuchet MS', sans-serif" : font === "hand" ? "'Patrick Hand', 'Comic Sans MS', cursive" : "Quicksand, Arial, sans-serif";
     return `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="${fam}" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(s)}</text>`;
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -598,12 +636,13 @@
   function frame(rc, body, opts = {}) {
     const code = codeOf(rc), lvl = "●".repeat(rc.level) + "○".repeat(3 - rc.level);
     const keep = seen; seen = null;                    // the header and footer are not part of the drawing area
+    const hand = rc.cat === "K" ? "gear" : "hand";     // Gear Wars studio has its own lettering
     const footer = [NAME + " #" + code, rc.title, rc.inspired ? "inspired by " + rc.inspired : ""].filter(Boolean).join(" · ");
     const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="8.5in" height="11in">
 <rect width="${W}" height="${H}" fill="#fff"/>${opts.defs ? `<defs>${opts.defs}</defs>` : ""}
-${text(60, 62, NAME + " #" + code, { size: 22, font: "ui", weight: 700 })}${text(790, 62, "Name ____________", { size: 24, anchor: "end" })}
-${text(60, 118, rc.title, { size: 46 })}${text(790, 112, lvl, { size: 22, anchor: "end", font: "ui" })}
-${text(60, 156, rc.how, { size: 26, fill: "#333" })}
+${text(60, 62, NAME + " #" + code, { size: 22, font: "ui", weight: 700 })}${text(790, 62, "Name ____________", { size: 24, anchor: "end", font: hand })}
+${text(60, 118, rc.title, { size: 46, font: hand, weight: hand === "gear" ? 700 : 400 })}${text(790, 112, lvl, { size: 22, anchor: "end", font: "ui" })}
+${rc.how ? text(60, 156, rc.how, { size: 26, fill: "#333", font: hand }) : ""}
 ${body}
 ${rc.about ? text(425, 1044, rc.about, { size: 15, anchor: "middle", font: "ui", fill: "#333", weight: 600 }) : ""}
 ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle", font: "ui", fill: "#333" })}
@@ -958,7 +997,144 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     return frame(rc, s);
   }
 
-  const CATS = { A: catA, B: catB, C: catC, D: catD, E: catE, F: catF, G: catG, H: catH, I: catI, J: catJ };
+  // ---------- K. Gear Wars studio ----------
+  // K1, The Tower (prototype). One art idea: on a round tower, rows above your eyes arch upward, more the higher they are.
+  // Painter's order: far things first; white fills hide what is behind.
+  function catK(rc) {
+    let s = "";
+    const cx = 425, BASE = 950, TOP = 470, EY = 900;                      // EY: the viewer's eye level
+    const half = y => 156 + (y - TOP) / (BASE - TOP) * 26;                // the wall narrows a little as it rises
+    const lift = y => (EY - y) * 0.09;                                    // how far a ring's front arches up
+    const at = (t, y, grow = 0) => [cx + (half(y) + grow) * Math.sin(deg(t)), y - lift(y) * Math.cos(deg(t))];
+    const ring = (y, a = -90, b = 90, grow = 0) => { const o = []; for (let i = 0; i <= 36; i++) o.push(at(a + (b - a) * i / 36, y, grow)); return o; };
+    const thin = (pts, o = {}) => line(pts, Object.assign({ w: WT.fine }, o));
+    const solid = (pts, o = {}) => line(pts, Object.assign({ w: WT.part, close: true, fill: "#fff" }, o));
+    const hill = (pts, o = {}) => line(pts, Object.assign({ w: WT.fine, c: TRACE }, o));
+
+    // two suns to choose from, and clouds
+    [[105, 250], [745, 250]].forEach(([x, y]) => {
+      s += line(circ(x, y, 27), { w: WT.part, close: true });
+      for (let a = 0; a < 360; a += 45) s += thin([[x + 35 * Math.cos(deg(a)), y + 35 * Math.sin(deg(a))], [x + 48 * Math.cos(deg(a)), y + 48 * Math.sin(deg(a))]]);
+    });
+    const cloud = (x, y, k) => hill([].concat(earc(x, y, 26 * k, 16 * k, 180, 300), earc(x + 30 * k, y - 8 * k, 26 * k, 20 * k, 210, 330), earc(x + 58 * k, y, 24 * k, 15 * k, 250, 360), [[x - 26 * k, y]]));
+    s += cloud(160, 345, 1) + cloud(615, 390, 0.8);
+
+    // far country: two ridges and a small castle, thin and grey so it sits back
+    s += hill([[50, 790], [105, 762], [160, 748], [215, 766], [300, 812], [420, 800], [560, 770], [650, 742], [720, 760], [800, 800]]);
+    s += hill([[50, 862], [140, 836], [240, 858], [330, 880], [500, 862], [600, 836], [700, 852], [800, 838]]);
+    s += hill([[118, 756], [118, 724], [126, 724], [126, 732], [134, 732], [134, 724], [142, 724], [142, 740], [160, 740], [160, 712], [170, 690], [180, 712], [180, 749]], { soft: false });
+    for (let x = 640; x <= 770; x += 26) s += hill([[x, 836], [x + 9, 808], [x + 18, 836]]);
+
+    // where the tower will go next: faint dots to build on, or ignore
+    s += dotted([at(-90, TOP), [cx - 146, 300]], 18, 2) + dotted([at(90, TOP), [cx + 146, 300]], 18, 2);
+
+    // the wall, row by row
+    s += solid([].concat(ring(BASE), ring(TOP).reverse()), { w: WT.edge });
+    let row = 0;
+    for (let y = BASE; y - 34 >= TOP; y -= 34, row++) {
+      if (y < BASE) s += thin(ring(y));
+      for (let t = -80 + (row % 2) * 10; t < 84; t += 20) s += thin([at(t, y), at(t, y - 34)], { w: WT.fine });
+    }
+    s += thin(ring(TOP + 4));
+    s += line([at(-90, BASE), at(-90, TOP)], { w: WT.edge }) + line([at(90, BASE), at(90, TOP)], { w: WT.edge });   // the silhouette stays on top of the stone joints
+    // the broken, half-built top: loose stones
+    [-72, -46, -8, 16, 58].forEach((t, i) => {
+      const h = [30, 17, 24, 36, 18][i];
+      s += solid([at(t, TOP), [at(t, TOP)[0], at(t, TOP)[1] - h], [at(t + 17, TOP)[0], at(t + 17, TOP)[1] - h + 3], at(t + 17, TOP)], { w: WT.part });
+    });
+
+    // crane on the left, lifting one stone; scaffold on the right
+    s += line([[188, 540], [188, 368], [352, 336]], { w: WT.bold }) + line([[188, 412], [236, 356]], { w: WT.small }) + thin([[352, 336], [352, 386]]);
+    s += line(circ(352, 336, 8), { w: WT.fine, close: true, fill: "#fff" }) + solid([[334, 388], [370, 388], [370, 412], [334, 412]], { w: WT.part }) + thin([[334, 388], [352, 376], [370, 388]]);
+    s += line([[592, 510], [592, 374]], { w: WT.part }) + line([[634, 528], [634, 390]], { w: WT.part }) + line([[578, 404], [648, 418]], { w: WT.part }) + line([[578, 460], [648, 474]], { w: WT.part }) + thin([[592, 410], [634, 474]]) + thin([[634, 418], [592, 460]]);
+
+    // the crane and scaffold are bolted to the wall
+    s += line([[188, 530], [at(-90, 530)[0], 530]], { w: WT.bold }) + line([[188, 500], [218, 530]], { w: WT.small });
+    s += line([[at(90, 500)[0], 500], [634, 500]], { w: WT.part }) + line([[at(90, 470)[0] - 2, 476], [592, 500]], { w: WT.fine });
+
+    // windows: narrower as they turn away. Most are empty, waiting for someone.
+    const win = (t, y, w = 46, h = 56) => {
+      const k = Math.cos(deg(t)), c = at(t, y), ww = w * k / 2;
+      const shape = [[c[0] - ww, c[1]], ...earc(c[0], c[1] - h + ww, ww, ww, 180, 360), [c[0] + ww, c[1]]];
+      return solid(shape, { w: WT.part }) + solid([[c[0] - ww - 6, c[1]], [c[0] + ww + 6, c[1]], [c[0] + ww + 4, c[1] + 8], [c[0] - ww - 4, c[1] + 8]], { w: WT.fine });
+    };
+    s += win(-34, 884, 40, 50) + win(46, 800) + win(-52, 612) + win(8, 596, 56, 68) + win(54, 626) + win(-18, 532, 36, 46) + win(34, 540, 36, 46);
+    // one tenant, as an example: a lookout with a spyglass
+    const w0 = at(8, 596);
+    s += line(circ(w0[0] - 6, w0[1] - 32, 10), { w: WT.small, close: true, fill: "#fff" }) + thin([[w0[0] - 18, w0[1] - 38], [w0[0] - 6, w0[1] - 52], [w0[0] + 6, w0[1] - 38]], { close: true }) +
+      dot(w0[0] - 2, w0[1] - 33, 2, INK) + thin([[w0[0] - 20, w0[1]], [w0[0] - 13, w0[1] - 20], [w0[0] + 2, w0[1] - 20], [w0[0] + 9, w0[1]]]) + line([[w0[0] + 2, w0[1] - 27], [w0[0] + 25, w0[1] - 33]], { w: WT.part });
+
+    // the balcony: the same curve, sticking out
+    const BY = 690;
+    s += solid([].concat(ring(BY + 16, -90, 90, 20), ring(BY, -90, 90, 30).reverse()), { w: WT.bold });
+    for (let t = -84; t <= 84; t += 14) s += thin([at(t, BY, 30), at(t, BY - 30, 30)], { w: WT.fine });
+    s += line(ring(BY - 30, -90, 90, 30), { w: WT.part });
+    for (let t = -70; t <= 70; t += 28) s += solid([at(t - 4, BY + 16, 20), at(t + 4, BY + 16, 20), at(t, BY + 36)], { w: WT.fine });
+
+    // the heart gear set into the wall, with a small one that turns it
+    const gear = (x, y, r, n, sx) => {
+      const o = [];
+      for (let i = 0; i < n; i++) { const a = i * 360 / n, q = 360 / n;
+        [[0, r], [q * 0.2, r + 11], [q * 0.5, r + 11], [q * 0.7, r]].forEach(([da, rr]) => o.push([x + sx * rr * Math.cos(deg(a + da)), y + rr * Math.sin(deg(a + da))])); }
+      return solid(o, { w: WT.part }) + line(earc(x, y, sx * r * 0.68, r * 0.68, 0, 360), { w: WT.fine, close: true });
+    };
+    const g = at(-30, 752);
+    s += gear(g[0], g[1], 44, 14, 0.87) + line(heartPts(g[0], g[1], 18), { w: WT.part, close: true }) + gear(g[0] + 70, g[1] + 20, 19, 9, 0.93) + dot(g[0] + 70, g[1] + 20, 4, INK);
+
+    // the door and its step
+    const d = at(12, 946);
+    s += solid([[d[0] - 34, d[1]], ...earc(d[0], d[1] - 70, 34, 34, 180, 360), [d[0] + 34, d[1]]], { w: WT.part });
+    [-17, 0, 17].forEach(x => { s += thin([[d[0] + x, d[1] - 2], [d[0] + x, d[1] - (x ? 99 : 103)]]); });
+    s += line([[d[0] - 34, d[1] - 62], [d[0] - 6, d[1] - 62]], { w: WT.part }) + line([[d[0] - 34, d[1] - 24], [d[0] - 6, d[1] - 24]], { w: WT.part }) + line(circ(d[0] + 17, d[1] - 40, 6), { w: WT.fine, close: true });
+    s += solid([[d[0] - 46, d[1]], [d[0] + 46, d[1]], [d[0] + 56, d[1] + 12], [d[0] - 56, d[1] + 12]], { w: WT.fine });
+
+    // a blank banner to design
+    const b = at(66, 566);
+    s += line([b, [716, b[1] - 16]], { w: WT.part }) + dot(720, b[1] - 17, 4, INK);
+    s += solid([[620, b[1] - 3], [706, b[1] - 14], [706, b[1] + 118], [663, b[1] + 96], [620, b[1] + 130]], { w: WT.part });
+
+    // ground, grass, two small guards for scale
+    s += line([[50, 952], [at(-90, BASE)[0], 952]], { w: WT.bold }) + line([[at(90, BASE)[0], 952], [800, 952]], { w: WT.bold });
+    [70, 120, 160, 660, 772].forEach(x => { s += thin([[x, 966], [x + 5, 956], [x + 9, 966], [x + 15, 954], [x + 18, 966]]); });
+    const guard = (x, hat) => line(circ(x, 912, 8), { w: WT.small, close: true, fill: "#fff" }) + solid([[x - 9, 920], [x + 9, 920], [x + 12, 940], [x - 12, 940]], { w: WT.small }) +
+      thin([[x - 5, 940], [x - 7, 952]]) + thin([[x + 5, 940], [x + 7, 952]]) + thin([[x + 16, 952], [x + 16, 892]]) + thin([[x + 12, 900], [x + 16, 888], [x + 20, 900]], { close: true }) +
+      solid(hat ? [[x - 14, 908], [x, 895], [x + 14, 908]] : [...earc(x, 908, 10, 10, 180, 360)], { w: WT.small });
+    s += guard(192, true) + guard(218, false);
+
+    // a tail coming round from behind: scales begin, the artist goes on. Whose is it?
+    const keys = [[at(90, 888)[0] - 4, 888], [642, 898], [684, 928], [732, 936], [766, 910], [768, 872], [744, 850]];
+    const widths = [30, 28, 24, 19, 14, 9, 4];
+    const spine = [], wid = [];
+    for (let i = 0; i < keys.length - 1; i++) for (let j = 0; j < 8; j++) {          // a smooth curve through the keys
+      const t = j / 8, p = [keys[Math.max(0, i - 1)], keys[i], keys[i + 1], keys[Math.min(keys.length - 1, i + 2)]];
+      spine.push([0, 1].map(k => 0.5 * (2 * p[1][k] + (p[2][k] - p[0][k]) * t + (2 * p[0][k] - 5 * p[1][k] + 4 * p[2][k] - p[3][k]) * t * t + (3 * p[1][k] - p[0][k] - 3 * p[2][k] + p[3][k]) * t * t * t)));
+      wid.push(widths[i] + (widths[i + 1] - widths[i]) * t);
+    }
+    spine.push(keys[keys.length - 1]); wid.push(widths[widths.length - 1]);
+    const side = sg => spine.map((p, i) => { const a = spine[Math.max(0, i - 1)], c = spine[Math.min(spine.length - 1, i + 1)], len = Math.hypot(c[0] - a[0], c[1] - a[1]); return [p[0] - sg * (c[1] - a[1]) / len * wid[i], p[1] + sg * (c[0] - a[0]) / len * wid[i]]; });
+    s += solid([...side(1), ...side(-1).reverse()], { w: WT.bold });
+    [[620, 880], [618, 900], [636, 892], [654, 886], [650, 906], [668, 902], [672, 922]].forEach(([x, y]) => { s += thin(earc(x, y, 9, 9, 20, 160)); });
+    s += solid([[744, 854], [730, 850], [721, 839], [724, 822], [736, 804], [752, 815], [762, 833], [757, 847]], { w: WT.bold });
+
+    // ivy climbing round the foot of the wall: its leaves turn and shrink with the curve
+    const vine = []; for (let i = 0; i <= 24; i++) vine.push(at(-88 + i * 1.7 + 5 * Math.sin(i / 3), 944 - i * 5.6));
+    s += thin(vine);
+    for (let i = 2; i <= 24; i += 3) { const [x, y] = vine[i], sg = i % 2 ? 1 : -1, k = 0.55 + i / 70;
+      s += solid([[x, y], [x + sg * 5 * k, y - 8 * k], [x + sg * 13 * k, y - 11 * k], [x + sg * 22 * k, y - 9 * k], [x + sg * 17 * k, y - 1 * k], [x + sg * 8 * k, y + 2 * k]], { w: WT.fine }); }
+    // two birds, far off
+    s += [[584, 268, 24], [629, 292, 17]].map(([x, y, r]) => hill([[x - r, y - r * 0.1], [x - r * 0.62, y - r * 0.42], [x - r * 0.25, y - r * 0.3], [x, y], [x + r * 0.25, y - r * 0.3], [x + r * 0.62, y - r * 0.42], [x + r, y - r * 0.1]])).join("");
+
+    s += `<g transform="translate(-6,54)">`;
+    // how light falls on a round thing: a small worked example
+    s += line(circ(84, 520, 9), { w: WT.fine, close: true }) + thin([[97, 530], [116, 546]]) + thin([[108, 547], [116, 546], [115, 537]]);
+    s += line(earc(140, 556, 24, 7, 0, 360), { w: WT.fine, close: true }) + thin([[116, 556], [116, 640]]) + thin([[164, 556], [164, 640]]) + thin(earc(140, 640, 24, 7, 0, 180));
+    for (let i = 0; i < 9; i++) s += thin([[150, 568 + i * 9], [163, 562 + i * 9]], { w: WT.fine });
+    for (let i = 0; i < 4; i++) s += thin([[155, 570 + i * 18], [163, 578 + i * 18]], { w: WT.fine });
+    s += "</g>";
+    return frame(rc, s);
+  }
+
+  const CATS = { A: catA, B: catB, C: catC, D: catD, E: catE, F: catF, G: catG, H: catH, I: catI, J: catJ, K: rc => softly(() => catK(rc)) };
   const CATEGORIES = {
     A: { name: "Lines", icon: "〰️", about: "Straight, zigzag, wavy, loops and spirals: the hand learns to steer." },
     B: { name: "Shapes", icon: "🔺", about: "Circles, squares, triangles and friends, from tracing to on your own." },
@@ -969,12 +1145,38 @@ ${text(425, 1068, footer, { size: footer.length > 80 ? 17 : 19, anchor: "middle"
     G: { name: "3-D", icon: "🧊", about: "Cubes, cylinders, cones, a shaded ball and a road that goes far away." },
     H: { name: "Shapes into things", icon: "🐱", about: "Simple shapes, one step at a time, become a cat, a car, a house." },
     I: { name: "Patterns", icon: "🧶", about: "Borders, fills, what comes next, bricks and a quilt." },
-    J: { name: "Finish the picture", icon: "🎨", about: "Squiggles, circles and faces to turn into anything." }
+    J: { name: "Finish the picture", icon: "🎨", about: "Squiggles, circles and faces to turn into anything." },
+    K: { name: "Gear Wars studio", icon: "🏰", about: "Big pictures to finish, light and make your own." }
   };
 
   function svg(rc) { const fn = CATS[rc.cat]; if (!fn) throw new Error("No template for category " + rc.cat); return fn(rc); }
   // For the checker: the page plus every point drawn (header, title and footer text are checked separately).
   function measured(rc) { seen = []; try { const out = svg(rc); const pts = seen; return { svg: out, pts }; } finally { seen = null; } }
 
-  root.LTD = { W, H, BOX, NAME, svg, measured, codeOf, CATEGORIES, STEPS, LETTERS: L, stepSvg, stepCount };
+  // ---------- the drawing kit, for drafting new sheets (tools/draft.js; see tools/make-sheet/INSTRUCTIONS.md) ----------
+  const solid = (pts, o = {}) => line(pts, Object.assign({ w: 4.5, close: true, fill: "#fff" }, o));
+  function smooth(keys, n = 8) {                       // a smooth curve through the key points
+    const out = [];
+    for (let i = 0; i < keys.length - 1; i++) for (let j = 0; j < n; j++) {
+      const t = j / n, p = [keys[Math.max(0, i - 1)], keys[i], keys[i + 1], keys[Math.min(keys.length - 1, i + 2)]];
+      out.push([0, 1].map(k => 0.5 * (2 * p[1][k] + (p[2][k] - p[0][k]) * t + (2 * p[0][k] - 5 * p[1][k] + 4 * p[2][k] - p[3][k]) * t * t + (3 * p[1][k] - p[0][k] - 3 * p[2][k] + p[3][k]) * t * t * t)));
+    }
+    out.push(keys[keys.length - 1]);
+    return out;
+  }
+  function ribbon(keys, widths) {                      // the outline of a tail, neck or limb: half-widths at each key
+    const spine = smooth(keys), w = spine.map((_, i) => { const t = i / 8, a = Math.min(widths.length - 1, Math.floor(t)), b = Math.min(widths.length - 1, a + 1); return widths[a] + (widths[b] - widths[a]) * (t - a); });
+    const side = sg => spine.map((p, i) => { const a = spine[Math.max(0, i - 1)], c = spine[Math.min(spine.length - 1, i + 1)], len = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [p[0] - sg * (c[1] - a[1]) / len * w[i], p[1] + sg * (c[0] - a[0]) / len * w[i]]; });
+    return side(1).concat(side(-1).reverse());
+  }
+  function gearPts(x, y, r, teeth, sx = 1) {
+    const o = [], q = 360 / teeth;
+    for (let i = 0; i < teeth; i++) [[0, r], [q * 0.2, r * 1.25], [q * 0.5, r * 1.25], [q * 0.7, r]].forEach(([da, rr]) => o.push([x + sx * rr * Math.cos(deg(i * q + da)), y + rr * Math.sin(deg(i * q + da))]));
+    return o;
+  }
+  const kit = { W, H, BOX, WT, INK, TRACE, GUIDE, PREV, line, solid, ink, trace, dot, dotted, text, rect, circ, earc, starPts, heartPts, smooth, ribbon, gearPts, sample, move, deg, icon, turnBox };
+  // A draft sheet: fn(kit) returns the body. Also returns every point drawn, for the margin check.
+  function draft(rc, fn) { seen = []; try { const out = frame(rc, rc.cat === "K" ? softly(() => fn(kit)) : fn(kit)); return { svg: out, pts: seen }; } finally { seen = null; } }
+
+  root.LTD = { W, H, BOX, NAME, svg, measured, codeOf, CATEGORIES, STEPS, LETTERS: L, stepSvg, stepCount, kit, draft };
 })(typeof window !== "undefined" ? window : globalThis);

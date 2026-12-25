@@ -6,6 +6,5 @@ window.APP_CONFIG = {
   table: "ltd_reviews",
   url: "https://twvqvutrcobedvuhnzxq.supabase.co",
   key: "sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo",
-  timeoutMs: 8000,
-  links: [["index.html", "🏠 Home"], ["pack.html", "🖨️ Print in bulk"], ["review.html", "🔍 Review"], ["research/index.html", "🔭 Research"], ["../index.html", "🌀 Felix Maze"]]
+  timeoutMs: 8000
 };

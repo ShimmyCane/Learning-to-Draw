@@ -1,7 +1,7 @@
 # Learning to Draw — Schematic
 
 **Track:** A. Family play (simple, graphic, few words; options in ⚙️). The sheets are the product; the pages are for picking, reviewing and printing.
-**Status:** Round 1 — template + 50 sheets (10 kinds × 5). Not printed or tried yet.
+**Status:** Site 2.0 (2026-12-25): a wall of pictures. All 80 sheets are in the archive, so the wall is empty until Jimmy approves a new one.
 **Platform:** plain HTML/CSS/JS, no build, GitHub Pages (inside Felix-Maze for now). Sheets print on US Letter, portrait, black and white.
 **Conversation:** `convo/convo v0.1.md`
 
@@ -11,13 +11,21 @@ Easy-to-follow drawing worksheets the kids can do at the table: start with lines
 
 ## Pages
 
+In one line: **see a picture, tap it, draw.** Everything for grown-ups is behind the gear. Why: [`planning/site/proposal.md`](planning/site/proposal.md).
+
 | Page | What it does |
 |---|---|
-| `index.html` | Home: the ten kinds as collapsible groups of cards, ⭐ sheet of the day, 🖨️ Print in bulk, 🔍 Review |
-| `sheet.html?code=LD-A1` | One sheet. ◀ ▶, 🖨️ Print this one. A **guide** sheet (`guide: true`, kind H6–H8 so far) shows one step at a time with ◀ ▶ (and the arrow keys) and a drawing pad below; the printed sheet is only the step grid (8, 12 or 16 steps), and the kids draw on their own paper. Every guide scene runs in phases: steps 1–2 shapes and relationships (thin grey lines), the middle steps details (thin ink; eyes and other dots are hollow circles to colour in), and the last two retrace the picture in thin grey, then the outer shapes in heavier ink. **How did it go?** (Younger / Older, 😴 😊 😣) and **🚩 Flag** with a reason and a note |
-| `pack.html` | Print in bulk: pick kinds and levels, one- or two-sided (long or short edge flip), mix them up. Flagged sheets are left out |
-| `review.html` | Open flags (✅ fixed / fine as is, 📋 copy the list for Claude) and a table of faces per sheet and child, with print counts |
+| `index.html` | The wall: pictures only, newest first. Under it, **What should we draw next?**: the 200 ideas, twelve at a time in a new order each day, with a ❤️ to tap |
+| `sheet.html?code=LD-K1` | One sheet: ✏️ Draw, 🖨️ Print; arrows or a swipe for the next. Archived sheets still open. An old step-by-step sheet (`guide: true`) shows its steps and a drawing pad (`js/steps.js`) |
+| `draw.html?code=LD-K1` | The paper fills the screen. Along the bottom: colour, pen size, eraser, undo, "…" (redo, zoom, save, start again), Done. Done asks one question, 😍 🙂 😕, which can be ignored. A pen beats a palm; two fingers zoom; the drawing stays on the device |
+| `grownups.html` | Rough sketches waiting for 👍 or 👎 (`data/sketches.js`), who is drawing, loved ideas, print several, notes, how it went, copy for Claude, family account, problems on this device |
+| `archive.html` | Every retired sheet |
+| `pack.html`, `review.html` | Only send old links to the grown-ups page |
 | `research/index.html` | What I was thinking (round 1), the ten kinds, topics tracked |
+
+**The way onto the wall:** ❤️ idea → rough sketch → Jimmy says yes → finished → printed once and tried → a recipe in `data/catalog.js` without `retired`. See [`planning/worksheet-generator.md`](planning/worksheet-generator.md).
+
+**Kind K, Gear Wars studio** (prototype: LD-K1 The Tower). Art sheets are `oneSided`: bulk print leaves their back empty. Plan: (character design, hats, weapons; one side only): [`gear-wars/schematic.md`](gear-wars/schematic.md).
 
 ## The sheet (the template)
 
@@ -56,15 +64,18 @@ Level 1 has the most help (a dotted starter in the "Your turn" box, dots on ever
 | File | What it holds |
 |---|---|
 | `sheets.js` | Drawing helpers (trace, dots, fat letters), small pictures, step drawings, a stroke font, the page frame, one template per kind |
-| `app.js` | ⚙️ drawer, error panel, reviews on the device + Supabase sync, printing pages one- or two-sided, card pictures (shared with Learning Kangaroo) |
-| `bank.js` | The catalog minus retired sheets, review reasons and faces |
-| `config.js` | Family project URL + publishable key, table name, page links |
+| `app.js` | Reviews on the device + Supabase sync, problems, printing pages one- or two-sided, card pictures |
+| `bank.js` | The wall, the archive, a lookup that finds both, the three faces |
+| `draw.js`, `steps.js`, `grownups.js` | One page each: drawing, step-by-step sheets, the grown-ups page |
+| `config.js` | Family project URL + publishable key, table name |
 | `data/catalog.js` | The published sheets: one recipe each |
+| `data/ideas.js` | Made from `planning/gear-wars/worksheets.md` by `node tools/build_ideas.js` |
+| `data/sketches.js` | Rough sketches waiting for a yes or no |
 
 ## Data
 
-Supabase **Family** project, app `learning-to-draw`, table `ltd_reviews` (flags, faces, prints). Reviews are kept on the device first and synced when signed in with the family account in ⚙️. `supabase/001_reviews.sql` + `test_001_reviews_rollback.sql`: **written, not applied** (see `04 AI/brief.md`).
+Supabase **Family** project, app `learning-to-draw`, table `ltd_reviews` (flags, faces, prints). Reviews are kept on the device first and synced when signed in with the family account on the grown-ups page. Hearts, faces and yes/no are `rating` rows told apart by `reason` (`heart`, `like`, `sketch`); an old rating has no reason. Notes are `flag` rows. `supabase/001_reviews.sql` + `test_001_reviews_rollback.sql`: the table exists in Family (checked 2026-12-25).
 
 ## Feedback
 
-🚩 Flag (with a note) and faces on every sheet's page, read back on `review.html`, synced to `ltd_reviews`.
+One question after drawing, hearts on ideas, and notes on the grown-ups page.

@@ -16,3 +16,30 @@
 ## 2026-12-07 (Rockwell scenes, H6–H8)
 
 - **The checker doesn't measure text width.** Long footers (title + "inspired by …") ran off the page on two new sheets and the checker passed. Render every new sheet and look; keep the footer under about 95 characters (shorten the source name, keep the year in `about`).
+
+## 2026-12-25 (The Tower, K1; drawing on a sheet)
+
+- **Build the form from the rule.** Stone rows drawn as arcs that lift more the higher they are made the tower read as round at once.
+- **Render at full page width to judge it.** The print-mode screenshot was half size and hid overlaps (gear over a window, a crane floating in the air).
+- **`mix-blend-mode: multiply` on the drawing canvas** keeps the black lines over any colour, so no layered art is needed.
+- **Not yet tried on a real iPad** (pen, palm and pinch were simulated in Chromium).
+
+## 2026-12-25 (Haiku as sheet maker: three trials)
+
+- Setup: `tools/make-sheet/INSTRUCTIONS.md`, `tools/draft.js`, the drawing kit in `js/sheets.js`; drafts in `drafts/haiku/` (not in the catalog). The coordinator gave each one a title, a task idea and an art idea, then two review prompts.
+- It follows the process, stays in the margins and fixes small faults. It does not reach The Tower: figures are boxes and circles, little to discover.
+- The biggest gains came from "compare with the worked example and redraw one part". Its self-scores are generous; do not use them as the gate.
+- Worth trying next: ready-made parts (heads, helmets, wings, hands) drawn by a stronger model for Haiku to compose, and a stronger model as the reviewer.
+
+## 2026-12-25 (Haiku, second trial: puzzle sheets with almost no words)
+
+- Three gated stages (shapes, detail, child test) with two sheets: `drafts/haiku2/`.
+- The child test worked for logic: it removed answers printed in step 2 and finished a cut shape properly.
+- Asked for few words, it drew very little: two sparse, easy pages. Richness has to be required, or supplied as parts.
+- Gear Wars studio sheets (kind K) now letter in Grandstander.
+
+## 2026-12-25 (Haiku with a Sonnet art director: two sheets)
+
+- `tools/make-sheet/ART-DIRECTOR.md`; drafts in `drafts/duo/`. Haiku draft, Sonnet notes with tested code, Haiku applies, twice.
+- A very large jump in quality, and Sonnet caught logic faults Haiku's own child test missed (unreadable turning arrows, a step 3 that could not be solved, a gear that was not a true mirror).
+- Be honest about who drew it: Haiku pasted Sonnet's code, for the gate the whole drawing. The Haiku rounds add little once Sonnet writes code; next time try Sonnet drawing straight from a Haiku draft or idea.

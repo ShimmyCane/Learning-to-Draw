@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grown-ups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<main>
+  <a class="round" href="index.html" aria-label="Back">←</a>
+  <h2>Grown-ups</h2>
+  <div class="list">
+    <div id="sketches" class="list"></div>
+    <div class="row"><div><b>Who is drawing?</b><small>Hearts and faces on this device are saved under this choice.</small></div><div id="who"></div></div>
+  </div>
+  <h2>❤️ Most loved ideas</h2>
+  <div class="list" id="loved"></div>
+  <h2>🖨️ Print several</h2>
+  <div id="printer">
+    <div class="list"><div class="row" id="paperRow">
+      <span><label><input type="radio" name="sides" value="one"> One-sided</label><label><input type="radio" name="sides" value="two"> Two-sided</label></span>
+      <span id="flipRow">Printer flips on the <label><input type="radio" name="flip" value="long"> long edge</label><label><input type="radio" name="flip" value="short"> short edge</label></span>
+      <button class="big go" id="print" type="button"></button></div></div>
+    <div class="wall" id="wall"></div>
+  </div>
+  <p id="noSheets" class="small">No sheets on the wall yet. Older ones can be printed one at a time from the <a href="archive.html">archive</a>.</p>
+  <h2>📝 Notes</h2>
+  <div class="list">
+    <form class="row" id="noteForm"><textarea class="field" id="note" aria-label="A note" placeholder="Something to fix, or an idea"></textarea><button class="big" type="submit">Add</button></form>
+    <div id="notes" class="list"></div>
+  </div>
+  <div id="facesBox"><h2>😍 How it went</h2><div class="list" id="faces"></div></div>
+  <h2>More</h2>
+  <div class="list">
+    <div class="row"><button class="big" id="copy" type="button">📋 Copy hearts and notes for Claude</button></div>
+    <div class="row"><a class="big quiet" href="archive.html">Archive</a><a class="big quiet" href="visualize-image/index.html">Visualize Image</a><a class="big quiet" href="research/index.html">Research</a></div>
+    <div class="row"><div><b>Family account</b><small id="syncMsg"></small></div>
+      <form id="signForm" class="list" style="width:100%"><input class="field" id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email"><input class="field" id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="big" type="submit">Sign in</button></form>
+      <button class="big quiet" id="syncBtn" type="button">Sync now</button><button class="big quiet" id="signOut" type="button">Sign out</button></div>
+    <details class="row" id="errBox"><summary id="errSum"></summary><pre id="errs"></pre><button class="big quiet" id="errClear" type="button">Clear</button></details>
+  </div>
+</main>
+<script src="js/sheets.js"></script>
+<script src="data/catalog.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/bank.js"></script>
+<script src="data/ideas.js"></script>
+<script src="data/sketches.js"></script>
+<script src="js/grownups.js"></script>
+</body>
+</html>
