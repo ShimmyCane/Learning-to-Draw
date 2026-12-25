@@ -22,7 +22,8 @@ Up to 2026-12-25, about fourteen sheets. **None has been printed or used by a ch
 13. **Haiku takes notes literally.** Asked for straight walls, it straightened the helmets too. Say where a rule stops.
 14. **One round of notes on the drawing is worth more than a longer brief.** Two rounds is usually enough; after that, fix the last details by hand.
 15. **Faces, hands and small people are the weak spot.** Draw them large, build them from closed shapes, and zoom in.
-16. **The checker only proves margins.** Someone has to look at every picture.
+16. **Choose the maker by the subject.** Buildings, machines and patterns suit Haiku. Characters, faces and jokes suit Sonnet. In The Team Photo, the finished faces had to be redrawn after two rounds with Haiku.
+17. **The checker only proves margins.** Someone has to look at every picture.
 
 ## Still unknown, and the most important
 - What do the kids do first, where do they stop, and what do they show to someone?
