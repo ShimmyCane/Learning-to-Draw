@@ -21,4 +21,4 @@ Rules:
 - Art is "inspired by", never traced, and properly attributed: `inspired` names the source and `about` tells one line about them, a couple of years above the kids' reading level. Living artists are fine with attribution.
 - Art sheets (`oneSided: true`) print on one side; `draw.html` draws on any non-guide sheet, and the drawing stays on the device.
 - Retire, don't delete: a replaced sheet gets `retired: true`; its code is never reused.
-- Supabase: Family project, app `learning-to-draw`, table `ltd_reviews` (`supabase/001_reviews.sql`). Not applied yet: see `04 AI/brief.md`.
+- Supabase: Family project, app `learning-to-draw`, table `ltd_reviews` (`supabase/001_reviews.sql`). The table exists in Family (checked 2026-12-25).

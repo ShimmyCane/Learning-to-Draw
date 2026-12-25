@@ -21,7 +21,7 @@
 - [ ] Try the new site on a real iPad with the pen
 - [ ] Family taps ❤️ on ideas
 - [ ] Jimmy: what puts you off the old sheets? (before any new sheet)
-- [ ] Apply `supabase/001_reviews.sql` (test first) so hearts reach every device
+- [ ] Sign in on each device (grown-ups page) and check that hearts arrive on the others
 
 ## Paused: new sheets
 

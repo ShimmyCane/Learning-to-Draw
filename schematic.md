@@ -74,7 +74,7 @@ Level 1 has the most help (a dotted starter in the "Your turn" box, dots on ever
 
 ## Data
 
-Supabase **Family** project, app `learning-to-draw`, table `ltd_reviews` (flags, faces, prints). Reviews are kept on the device first and synced when signed in with the family account on the grown-ups page. Hearts, faces and yes/no are `rating` rows told apart by `reason` (`heart`, `like`, `sketch`); an old rating has no reason. Notes are `flag` rows. `supabase/001_reviews.sql` + `test_001_reviews_rollback.sql`: **written, not applied** (see `04 AI/brief.md`).
+Supabase **Family** project, app `learning-to-draw`, table `ltd_reviews` (flags, faces, prints). Reviews are kept on the device first and synced when signed in with the family account on the grown-ups page. Hearts, faces and yes/no are `rating` rows told apart by `reason` (`heart`, `like`, `sketch`); an old rating has no reason. Notes are `flag` rows. `supabase/001_reviews.sql` + `test_001_reviews_rollback.sql`: the table exists in Family (checked 2026-12-25).
 
 ## Feedback
 

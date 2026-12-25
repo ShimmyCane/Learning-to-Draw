@@ -8,7 +8,7 @@
 - 50 sheets in `data/catalog.js`, all pass `tools/check_sheets.js` (margins, code, footer, fingerprints written).
 - Pages: home, sheet, pack (bulk, one/two-sided, flip), review, research. Smoke-tested offline at 390 and 1024 px: no errors, no sideways scroll.
 - Reviews live on the device (`ltd.reviews` in localStorage).
-- **Database not applied.** `supabase/001_reviews.sql` and `test_001_reviews_rollback.sql` are written. The rolled-back test was sent to the Family project, but the Supabase tool asked for a confirmation that wasn't answered in time, so nothing ran. Next: run the test (expect `RESULT: signed-in rows=2, names refused=true, anon=-1`), then apply the migration, then check `app_table_unregistered`.
+- **Database (since applied; the table exists, checked 2026-12-25).** At the time: `supabase/001_reviews.sql` and `test_001_reviews_rollback.sql` are written. The rolled-back test was sent to the Family project, but the Supabase tool asked for a confirmation that wasn't answered in time, so nothing ran. Next: run the test (expect `RESULT: signed-in rows=2, names refused=true, anon=-1`), then apply the migration, then check `app_table_unregistered`.
 
 **Decisions:**
 - Codes `LD-<A–J><1–5>`; retire, don't delete.

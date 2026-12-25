@@ -45,7 +45,7 @@ It replaces Print in bulk, Review and Settings: hearts, rough sketches waiting f
 ## Order of work
 1. Home wall, two-button sheet, folders gone, old sheets archived.
 2. Full-screen drawing and the one question.
-3. Ideas with hearts, and the grown-ups page. Hearts stay on each device until the family database is set up.
+3. Ideas with hearts, and the grown-ups page. Hearts stay on each device until someone signs in there.
 
 ## Decided
 - All 7 live sheets are archived. The wall is empty except for ideas.
