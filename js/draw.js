@@ -8,16 +8,18 @@
     ["magenta", "#c81e8c"], ["grey", "#808080"], ["orange", "#e8741c"], ["purple", "#6a3bb5"]];
   const WEIGHTS = [2, 5, 12, 28];
   const $ = id => document.getElementById(id);
-  const rc = BANK.find(APP.param("code")) || BANK.bank()[0];
+  const rc = BANK.find(APP.param("code"));
+  if (!rc) { location.replace("index.html"); return; }
+  APP.init();
   const KEY = "ltd.ink." + rc.code;
-  document.title = "Draw on #" + rc.code;
+  document.title = rc.title;
   $("back").href = "sheet.html?code=" + rc.code;
   $("sheet").innerHTML = LTD.svg(rc);
 
   const canvas = $("ink"), g = canvas.getContext("2d");
   g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = "round"; g.lineJoin = "round";
   let strokes = APP.store.get(KEY, []), undone = [], color = COLORS[0][1], width = WEIGHTS[1], erasing = false;
-  let live = null, penSeen = false, gesture = null;
+  let changed = false, live = null, penSeen = false, gesture = null;
   const touches = new Map();
   const view = { x: 0, y: 0, z: 1 };
 
@@ -48,14 +50,16 @@
     strokes.forEach(paint);
   }
   function keep() {
+    changed = true;
     try { localStorage.setItem(KEY, JSON.stringify(strokes)); }
     catch (e) { APP.logError("drawing not saved: " + e.message); say("This drawing is too big to keep. Tap 💾 to save a picture."); }
   }
 
   // ---------- the view ----------
   function show() { $("stage").style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`; }
-  const fitZoom = () => Math.min(($("desk").clientWidth - 16) / 850, ($("desk").clientHeight - 16) / 1100);
-  function fit() { view.z = fitZoom(); view.x = ($("desk").clientWidth - 850 * view.z) / 2; view.y = ($("desk").clientHeight - 1100 * view.z) / 2; show(); }
+  const EDGE = 8, room = () => $("desk").clientHeight - ($("tools").offsetHeight + 22);      // the tools float over the bottom of the desk
+  const fitZoom = () => Math.min(($("desk").clientWidth - 2 * EDGE) / 850, (room() - EDGE) / 1100);
+  function fit() { view.z = fitZoom(); view.x = ($("desk").clientWidth - 850 * view.z) / 2; view.y = EDGE + (room() - EDGE - 1100 * view.z) / 2; show(); }
   function zoomAt(cx, cy, k) {                           // cx, cy in desk pixels
     const z = Math.max(fitZoom() * 0.8, Math.min(5, view.z * k)); k = z / view.z;
     view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.z = z; show();
@@ -66,7 +70,7 @@
   // ---------- input ----------
   function drop() { if (live) { strokes.pop(); live = null; repaint(); } }
   $("desk").addEventListener("pointerdown", e => {
-    e.preventDefault();
+    e.preventDefault(); closePops();
     if (e.pointerType === "pen") penSeen = true;
     if (live && live.pen && e.pointerType !== "pen") return;           // the pen wins: a resting palm does nothing
     $("desk").setPointerCapture(e.pointerId);
@@ -114,28 +118,33 @@
   $("desk").addEventListener("wheel", e => { e.preventDefault(); const [x, y] = onDesk(e); zoomAt(x, y, Math.exp(-e.deltaY * 0.002)); }, { passive: false });
 
   // ---------- tools ----------
+  const POPS = [["colorBtn", "colors"], ["widthBtn", "weights"], ["moreBtn", "more"]];
+  function closePops() { POPS.forEach(([b, p]) => { $(p).hidden = true; $(b).setAttribute("aria-expanded", "false"); }); }
+  POPS.forEach(([b, p]) => $(b).addEventListener("click", () => { const open = $(p).hidden; closePops(); $(p).hidden = !open; $(b).setAttribute("aria-expanded", String(open)); }));
   function marks() {
     document.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", String(!erasing && b.dataset.c === color)));
     document.querySelectorAll("[data-w]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.w === width)));
     $("eraser").setAttribute("aria-pressed", String(erasing));
+    $("colorNow").style.background = color; $("widthNow").style.width = $("widthNow").style.height = width + 4 + "px";
   }
   $("colors").innerHTML = COLORS.map(([n, c]) => `<button class="tool" type="button" data-c="${c}" aria-label="${n}"><i style="background:${c}"></i></button>`).join("") +
     `<label class="tool custom" aria-label="Any colour"><i style="background:conic-gradient(red, yellow, lime, cyan, blue, magenta, red)"></i><input type="color" id="any" value="#8a5a2e"></label>`;
   $("weights").innerHTML = WEIGHTS.map(w => `<button class="tool" type="button" data-w="${w}" aria-label="width ${w}"><i style="background:#111;width:${w + 2}px;height:${w + 2}px"></i></button>`).join("");
-  $("colors").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) { color = b.dataset.c; erasing = false; marks(); } });
+  $("colors").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) { color = b.dataset.c; erasing = false; marks(); closePops(); } });
   $("any").addEventListener("input", e => { color = e.target.value; erasing = false; marks(); });
-  $("weights").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (b) { width = +b.dataset.w; marks(); } });
+  $("weights").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (b) { width = +b.dataset.w; marks(); closePops(); } });
   $("eraser").addEventListener("click", () => { erasing = !erasing; marks(); });
   $("undo").addEventListener("click", () => { if (!strokes.length) return; undone.push(strokes.pop()); repaint(); keep(); });
   $("redo").addEventListener("click", () => { if (!undone.length) return; strokes.push(undone.pop()); repaint(); keep(); });
-  $("clear").addEventListener("click", () => { if (!strokes.length || !confirm("Start this sheet again? Your drawing will be removed.")) return; strokes = []; undone = []; repaint(); keep(); });
+  $("clear").addEventListener("click", () => { closePops(); if (!strokes.length || !confirm("Start this sheet again? Your drawing will be removed.")) return; strokes = []; undone = []; repaint(); keep(); });
   const centre = k => zoomAt($("desk").clientWidth / 2, $("desk").clientHeight / 2, k);
   $("zoomIn").addEventListener("click", () => centre(1.4));
   $("zoomOut").addEventListener("click", () => centre(1 / 1.4));
-  $("fit").addEventListener("click", fit);
+  $("fit").addEventListener("click", () => { closePops(); fit(); });
 
   // a picture of the sheet with the drawing on it: share sheet on an iPad, a download elsewhere
-  $("save").addEventListener("click", () => {
+  function savePicture() {
+    closePops();
     const img = new Image();
     img.onload = () => {
       const c = document.createElement("canvas"); c.width = 1700; c.height = 2200;
@@ -148,7 +157,20 @@
     };
     img.onerror = () => say("Could not make the picture.");
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LTD.svg(rc).replace('width="8.5in" height="11in"', 'width="1700" height="2200"'));
+  }
+  $("save").addEventListener("click", savePicture);
+  $("saveDone").addEventListener("click", savePicture);
+
+  // ---------- done: one question, and nobody has to answer it ----------
+  $("faces").innerHTML = BANK.FACES.map(([n, f, t]) => `<button class="tool" type="button" data-face="${n}" aria-label="${t}" aria-pressed="false">${f}</button>`).join("");
+  $("done").addEventListener("click", () => { closePops(); if (!changed && !strokes.length) { location.href = $("back").href; return; } $("ask").hidden = false; $("faces").firstChild.focus(); });
+  $("faces").addEventListener("click", e => {
+    const b = e.target.closest("[data-face]"); if (!b) return;
+    APP.addReview({ code: rc.code, kind: "rating", reason: "like", who: APP.who(), score: +b.dataset.face });
+    document.querySelectorAll("[data-face]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   });
+  $("keepDrawing").addEventListener("click", () => { $("ask").hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("ask").hidden = true; closePops(); } });
 
   window.addEventListener("resize", fit);
   marks(); repaint(); fit();

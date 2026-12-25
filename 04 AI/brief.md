@@ -2,6 +2,8 @@
 
 **What it is:** printable drawing worksheets (Letter portrait, black and white) in 10 kinds × 5 sheets, with a generate → review → print loop borrowed from Felix Maze. Folder `learning-to-draw/` inside the Felix-Maze repo, self-contained so it can become its own repo.
 
+**State (2026-12-25, site 2.0):** the site is a wall of pictures with ideas to ❤️ and one grown-ups page. All 80 sheets are archived; making sheets is paused until Jimmy asks. The pages and data are described in `schematic.md`. The notes below are the first round's history.
+
 **State (2026-11-09, round 1):**
 - 50 sheets in `data/catalog.js`, all pass `tools/check_sheets.js` (margins, code, footer, fingerprints written).
 - Pages: home, sheet, pack (bulk, one/two-sided, flip), review, research. Smoke-tested offline at 390 and 1024 px: no errors, no sideways scroll.

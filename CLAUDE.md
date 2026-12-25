@@ -8,7 +8,8 @@ Purpose: easy follow-along drawing worksheets to print (Letter, one- or two-side
 - AI notes: `04 AI/brief.md` and `04 AI/lessons.md`
 - Shared conventions: the Index repo's root `CLAUDE.md` (public repo, privacy) and its `02 Refs/Skills/` (start-project, ipad-website, settings-gear, supabase-link, smoke-test)
 
-How to run: open `index.html` (works from the file or GitHub Pages; no server). One sheet: `sheet.html?code=LD-A1`.
+How to run: open `index.html` (works from the file or GitHub Pages; no server). One sheet: `sheet.html?code=LD-A1`. The site: `index.html` is a wall of pictures plus the ideas with hearts, `grownups.html` everything else (map in `schematic.md`). All sheets are archived until Jimmy approves new ones; no new sheets until asked.
+Making a sheet: `planning/worksheet-generator.md` (a rough sketch and a yes first). Ideas: edit `planning/gear-wars/worksheets.md`, then `node tools/build_ideas.js` (`--check` to verify).
 Check the bank: `node tools/check_sheets.js` (every sheet draws, stays inside the margins, has its code and footer, and matches `tools/fingerprints.json`; `--update` only when a change to a published sheet is intended).
 
 Rules:

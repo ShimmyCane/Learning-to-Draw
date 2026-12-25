@@ -1,20 +1,20 @@
-/* Shared page helpers (borrowed from Felix Maze's common.js, kept self-contained so this folder can become its own repo):
-   ⚙️ drawer, opt-in error panel, reviews (🚩 flags, faces, results) kept on this device and synced to Supabase
-   when signed in with the family account, and printing a list of Letter portrait pages (one- or two-sided).
-   Settings come from js/config.js (window.APP_CONFIG). The page works fully without the database. */
+/* Shared page helpers: saving on this device, reviews (synced to Supabase when signed in with the family account),
+   printing a list of Letter portrait pages (one- or two-sided), and small pictures of the sheets.
+   Settings come from js/config.js (window.APP_CONFIG). Everything works without the database. */
 (function (root) {
   "use strict";
   const C = root.APP_CONFIG || {};
   const KEY = (C.prefix || "app") + ".reviews";
 
-  // ---------- errors: opt-in panel at the bottom ----------
-  const errors = [];
+  // ---------- errors: kept on this device, shown on the grown-ups page ----------
+  const ERR = (C.prefix || "app") + ".errors";
+  const errors = () => { try { return JSON.parse(localStorage.getItem(ERR)) || []; } catch (e) { return []; } };
   function logError(msg) {
-    errors.push(new Date().toLocaleTimeString() + "  " + msg);
-    const box = document.getElementById("errors");
-    if (box) box.textContent = errors.join("\n");
-    setPill();
+    console.warn(msg);
+    try { localStorage.setItem(ERR, JSON.stringify(errors().concat(new Date().toLocaleString() + "  " + msg).slice(-20))); } catch (e) { /* nowhere to keep it */ }
+    if (api.onSync) api.onSync();
   }
+  const clearErrors = () => { try { localStorage.removeItem(ERR); } catch (e) { /* nothing to clear */ } };
   root.addEventListener("error", e => logError(e.message + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "")));
   root.addEventListener("unhandledrejection", e => logError(String(e.reason)));
 
@@ -25,30 +25,34 @@
   const param = k => new URLSearchParams(location.search).get(k);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-  // ---------- reviews: flag (open until fixed), rating (faces), result (right / wrong), printed ----------
+  // ---------- reviews ----------
+  // rating with a reason: "like" (3 loved it, 2 fine, 1 not for me), "heart" on an idea (1 or 0), "sketch" (1 yes, 0 no).
+  // A rating without a reason is from the old site (1 too easy, 2 just right, 3 too hard). flag = a note, open until done.
+  const NOTE = "SITE";
   const reviews = () => store.get(KEY, []);
   // Postgres returns timestamps as "…+00:00" and this device writes "…Z": compare them as real times, not text.
   const iso = v => (v ? new Date(v).toISOString() : null);
   const keyOf = r => r.code + ":" + r.kind + ":" + iso(r.created_at);
   const openFlags = () => reviews().filter(r => r.kind === "flag" && r.status === "open");
-  const isFlagged = code => openFlags().some(r => r.code === code);
   function addReview({ code, kind, reason = "", who = "", score = null, note = "" }) {
     const now = new Date().toISOString();
     let list = reviews();
-    // one open flag per sheet, one rating / result per sheet and child: a new one replaces the old one on this device
-    const old = list.find(r => r.code === code && r.kind === kind && (kind === "flag" ? r.status === "open" : kind === "printed" ? false : r.who === who));
+    // one rating of each sort per sheet and child: a new one replaces the old one. Notes and prints always add a row.
+    const old = kind === "printed" || code === NOTE ? null : list.find(r => r.code === code && r.kind === kind && (kind === "flag" ? r.status === "open" : r.who === who && (r.reason || "") === reason));
     const row = { code, kind, reason, who, score, note, status: kind === "flag" ? "open" : "done", resolution: "", created_at: old ? old.created_at : now, updated_at: now, resolved_at: null, synced: false };
     if (old) list = list.filter(r => r !== old);
     list.push(row); store.set(KEY, list); syncSoon();
     if (api.onReviews) api.onReviews();
     return row;
   }
-  function resolveFlag(code, status, resolution = "") {
+  function resolveFlag(row, status = "fixed", resolution = "") {
     const now = new Date().toISOString();
-    store.set(KEY, reviews().map(r => (r.code === code && r.kind === "flag" && r.status === "open" ? Object.assign({}, r, { status, resolution, resolved_at: now, updated_at: now, synced: false }) : r)));
+    store.set(KEY, reviews().map(r => (keyOf(r) === keyOf(row) ? Object.assign({}, r, { status, resolution, resolved_at: now, updated_at: now, synced: false }) : r)));
     syncSoon(); if (api.onReviews) api.onReviews();
   }
-  const latest = (code, kind, who = "") => reviews().filter(r => r.code === code && r.kind === kind && r.who === who).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] || null;
+  const latest = (code, reason, who) => reviews().filter(r => r.code === code && r.kind === "rating" && (r.reason || "") === reason && r.who === who).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0] || null;
+  const who = () => store.get("ltd.who", "");                    // who is drawing on this device: "", "younger" or "older"
+  const hearts = code => ["", "younger", "older"].filter(w => { const r = latest(code, "heart", w); return r && r.score === 1; }).length;
 
   // ---------- the database (optional) ----------
   const sync = { sb: null, session: null, state: "device", message: "This device only." };
@@ -64,12 +68,7 @@
     sync.sb = root.supabase.createClient(C.url, C.key);
     return sync.sb;
   }
-  function setState(state, message) { sync.state = state; sync.message = message; setPill(); const el = document.getElementById("syncMsg"); if (el) el.textContent = message; }
-  function setPill() {
-    const el = document.getElementById("pill"); if (!el) return;
-    el.textContent = errors.length ? "⚠️ " + errors.length + (errors.length === 1 ? " problem" : " problems") : sync.state === "ok" ? "☁️ synced" : sync.state === "busy" ? "☁️ …" : "💾 this device";
-    el.classList.toggle("mint", !errors.length && sync.state === "ok");
-  }
+  function setState(state, message) { sync.state = state; sync.message = message; if (api.onSync) api.onSync(); }
   let timer = 0;
   function syncSoon() { clearTimeout(timer); timer = setTimeout(() => { if (sync.session) syncNow().catch(e => logError("Sync: " + e.message)); }, 600); }
 
@@ -116,60 +115,11 @@
     sync.session = data.session; await syncNow();
   }
   async function signOut() { try { if (sync.sb) await sync.sb.auth.signOut(); } catch (e) { logError("Sign out: " + e.message); } sync.session = null; setState("device", "Not signed in. Reviews stay on this device."); }
-  async function dbCheck() {
-    const out = document.getElementById("dbResult"); if (!out) return;
-    out.textContent = "Checking…";
-    try {
-      const sb = await ensureSb();
-      const { count, error } = await withTimeout(sb.from(C.table).select("*", { count: "exact", head: true }));
-      if (error) { out.textContent = "❌ " + C.table + ": " + error.message; logError("Database check: " + error.message); }
-      else out.textContent = "✅ " + C.table + ": " + count + " rows" + (sync.session ? "" : " visible (sign in to see the family's)");
-    } catch (e) { out.textContent = "❌ " + e.message; logError("Database check: " + e.message); }
-  }
-
-  // ---------- ⚙️ drawer ----------
-  function init(extra = "") {
-    const here = location.pathname.split("/").pop() || "index.html";
-    const links = C.links || [];
-    document.body.insertAdjacentHTML("beforeend", `
-      <button class="gear noprint" id="gear" aria-label="Settings">⚙️</button>
-      <div class="drawer noprint" id="drawer" hidden>
-        <h2>Settings</h2>
-        <div id="drawerExtra">${extra}</div>
-        <h3>Pages</h3>
-        <ul>${links.filter(([h]) => h !== here).map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul>
-        <h3>Database</h3>
-        <p><small id="syncMsg">${esc(sync.message)}</small></p>
-        <form id="signForm" class="row" hidden>
-          <input class="field" id="signEmail" type="email" autocomplete="username" placeholder="Email" style="width:100%">
-          <input class="field" id="signPass" type="password" autocomplete="current-password" placeholder="Password" style="width:100%">
-          <button class="btn mint" type="submit">Sign in</button>
-        </form>
-        <div class="row">
-          <button class="btn" id="syncBtn" type="button">☁️ Sync</button>
-          <button class="btn" id="dbCheck" type="button">Check database</button>
-          <button class="btn" id="signOut" type="button" hidden>Sign out</button>
-        </div>
-        <div id="dbResult"><small></small></div>
-        <label><input type="checkbox" id="showErrors"> Show errors</label>
-      </div>
-      <pre class="errors noprint" id="errors" hidden></pre>`);
-    const top = document.querySelector(".top");
-    if (top && !document.getElementById("pill")) top.insertAdjacentHTML("beforeend", `<span class="chip noprint" id="pill">💾 this device</span>`);
-    const drawer = document.getElementById("drawer"), form = document.getElementById("signForm");
-    const refreshForm = () => { form.hidden = !!sync.session || !ok(); document.getElementById("signOut").hidden = !sync.session; };
-    document.getElementById("gear").addEventListener("click", () => { drawer.hidden = !drawer.hidden; if (!drawer.hidden) refreshForm(); });
-    document.getElementById("showErrors").addEventListener("change", e => { document.getElementById("errors").hidden = !e.target.checked; });
-    document.getElementById("errors").textContent = errors.join("\n");
-    form.addEventListener("submit", async e => {
-      e.preventDefault();
-      try { await signIn(document.getElementById("signEmail").value.trim(), document.getElementById("signPass").value); refreshForm(); }
-      catch (err) { setState("error", "Could not sign in: " + err.message); logError("Sign in: " + err.message); }
-    });
-    document.getElementById("syncBtn").addEventListener("click", () => { (sync.session ? syncNow() : connect()).catch(err => logError("Sync: " + err.message)); });
-    document.getElementById("dbCheck").addEventListener("click", dbCheck);
-    document.getElementById("signOut").addEventListener("click", async () => { await signOut(); refreshForm(); });
-    setPill(); connect();
+  // Children's pages only reach for the database when this device is already signed in.
+  function init() {
+    let signedIn = false;
+    try { signedIn = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) { /* private window */ }
+    if (signedIn) connect();
   }
 
   // ---------- printing: a list of page SVGs, one Letter portrait page each ----------
@@ -204,6 +154,6 @@
     img._go = go; io.observe(img);
   }
 
-  const api = { store, param, esc, logError, reviews, addReview, resolveFlag, openFlags, isFlagged, latest, init, syncNow, printPages, toJpeg, lazyThumb, onReviews: null };
+  const api = { NOTE, store, param, esc, logError, errors, clearErrors, reviews, addReview, resolveFlag, openFlags, latest, who, hearts, sync, init, connect, syncNow, signIn, signOut, printPages, toJpeg, lazyThumb, onReviews: null, onSync: null };
   root.APP = api;
 })(window);

@@ -6,69 +6,55 @@
 <title>Learning to Draw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
-<style>
-  .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 4px 0 6px; }
-  .quick .btn { width: 100%; }
-  details.cat { margin: 14px 0; }
-  details.cat > summary { list-style: none; cursor: pointer; font: 26px var(--hand); min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 6px 16px; background: #fff; border: var(--line); border-radius: 16px; box-shadow: var(--pop); }
-  details.cat > summary::-webkit-details-marker { display: none; }
-  details.cat > summary small { font: 600 15px var(--ui); opacity: .75; margin-left: auto; }
-  details.cat[open] > summary { background: var(--sun); }
-  details.cat .cards { margin-top: 14px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-  .mark::after { content: "▸"; margin-left: 4px; }
-  details[open] .mark::after { content: "▾"; }
-</style>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header class="top">
-  <h1 class="title">Learning to Draw <small>Print-and-draw sheets: lines, shapes, letters, 3-D and more</small></h1>
-  <span class="chip sun" id="count">…</span>
-</header>
-<main class="wrap">
-  <div class="quick">
-    <a class="btn go" href="pack.html">🖨️ Print in bulk</a>
-    <a class="btn mint" id="todayBtn" href="sheet.html">⭐ Sheet of the day</a>
-    <a class="btn" href="review.html">🔍 Review</a>
-    <a class="btn" href="visualize-image/index.html">🖼️ Visualize Image</a>
-  </div>
-  <div id="cats"></div>
+<main>
+  <h1>Learning to Draw</h1>
+  <div class="wall" id="wall" hidden></div>
+  <h2>What should we draw next?</h2>
+  <div class="ideas" id="ideas"></div>
+  <div class="middle"><button class="big quiet" id="more" type="button">More ideas</button></div>
 </main>
+<a class="round gear" href="grownups.html" aria-label="Grown-ups">⚙️</a>
 <script src="js/sheets.js"></script>
 <script src="data/catalog.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
+<script src="data/ideas.js"></script>
 <script>
-  (function () {
-    const { esc } = APP;
-    APP.init();
-    function render() {
-      try {
-        const list = BANK.bank(), open = new Set(APP.store.get("ltd.openCats", ["A"]));
-        document.getElementById("count").textContent = list.length + " sheets";
-        const ok = list.filter(r => !APP.isFlagged(r.code));
-        const day = Math.floor(Date.now() / 864e5), pick = ok[(day * 7919) % ok.length];
-        if (pick) document.getElementById("todayBtn").href = "sheet.html?code=" + pick.code;
-        const box = document.getElementById("cats"); box.innerHTML = "";
-        Object.entries(LTD.CATEGORIES).forEach(([c, info]) => {
-          const d = document.createElement("details"); d.className = "cat"; d.open = open.has(c);
-          d.innerHTML = `<summary><span>${info.icon}</span> ${c}. ${esc(info.name)} <span class="mark"></span><small>${esc(info.about)}</small></summary><div class="cards"></div>`;
-          d.addEventListener("toggle", () => { d.open ? open.add(c) : open.delete(c); APP.store.set("ltd.openCats", [...open]); });
-          const cards = d.querySelector(".cards");
-          list.filter(r => r.cat === c).forEach(r => {
-            const a = document.createElement("a"); a.className = "card"; a.href = "sheet.html?code=" + r.code;
-            a.innerHTML = `${APP.isFlagged(r.code) ? '<span class="flag">🚩</span>' : ""}<img alt="${esc(r.title)}"><b>${esc(r.title)}</b><div class="meta"><span>#${r.code}</span><span class="t">${"●".repeat(r.level)}${"○".repeat(3 - r.level)}</span></div>`;
-            cards.append(a);
-            APP.lazyThumb(a.querySelector("img"), r.code, () => LTD.svg(r), 340);
-          });
-          box.append(d);
-        });
-      } catch (e) { APP.logError("home: " + e.message); }
-    }
-    APP.onReviews = render;
-    render();
-  })();
+(function () {
+  const { esc } = APP, $ = id => document.getElementById(id);
+  APP.init();
+  // the wall: pictures only, newest first
+  const wall = BANK.wall();
+  $("wall").hidden = !wall.length;
+  wall.forEach(r => {
+    const a = document.createElement("a"); a.className = "pic"; a.href = "sheet.html?code=" + r.code;
+    a.innerHTML = `<img alt="${esc(r.title)}">`;
+    $("wall").append(a); APP.lazyThumb(a.firstChild, r.code, () => LTD.svg(r), 340);
+  });
+  // the ideas: twelve at a time, in a new order every day
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const mix = s => { let h = 2166136261 ^ day; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0; };
+  const ideas = LTD_IDEAS.slice().sort((a, b) => mix(a.code) - mix(b.code));
+  let shown = 0;
+  const loved = c => { const r = APP.latest(c, "heart", APP.who()); return !!r && r.score === 1; };
+  function more() {
+    $("ideas").insertAdjacentHTML("beforeend", ideas.slice(shown, shown + 12).map(i => `<div class="idea"><div><b>${esc(i.title)}</b>${esc(i.text)}</div><button class="heart" type="button" data-code="${i.code}" aria-pressed="${loved(i.code)}" aria-label="Love ${esc(i.title)}">❤️</button></div>`).join(""));
+    shown += 12; $("more").hidden = shown >= ideas.length;
+  }
+  $("more").addEventListener("click", more);
+  $("ideas").addEventListener("click", e => {
+    const b = e.target.closest(".heart"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    APP.addReview({ code: b.dataset.code, kind: "rating", reason: "heart", who: APP.who(), score: on ? 1 : 0 });
+    b.setAttribute("aria-pressed", on);
+  });
+  APP.onReviews = () => document.querySelectorAll(".heart").forEach(b => b.setAttribute("aria-pressed", loved(b.dataset.code)));
+  more();
+})();
 </script>
 </body>
 </html>

@@ -18,11 +18,12 @@
 
 ## Now
 
-- [ ] Jimmy answers `convo/convo v0.1.md`
-- [ ] Apply `supabase/001_reviews.sql` (test first) so reviews sync
-- [ ] Print a mixed pack and try it with both kids; tap faces; flag what doesn't work
+- [ ] Try the new site on a real iPad with the pen
+- [ ] Family taps ❤️ on ideas
+- [ ] Jimmy: what puts you off the old sheets? (before any new sheet)
+- [ ] Apply `supabase/001_reviews.sql` (test first) so hearts reach every device
 
-## Next
+## Paused: new sheets
 
 - [ ] More "draw a thing" sheets (vehicles: bus, truck, train, boat, plane), two rows of steps for harder ones
 - [ ] A value scale (light → dark) and Montessori-style insets filled with stripes

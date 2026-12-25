@@ -1,6 +1,6 @@
 # A simpler site: proposal
 
-2026-12-25. Nothing here is built. Try the mock-up: [`mock.html`](mock.html).
+2026-12-25. **Built the same day**, all three steps, with every live sheet archived. The first mock-up: [`mock.html`](mock.html). Differences: the ten colours sit behind one button, and hearts are open to everyone.
 
 ## What is wrong now
 | Now | Why it matters |
@@ -47,7 +47,7 @@ It replaces Print in bulk, Review and Settings: hearts, rough sketches waiting f
 2. Full-screen drawing and the one question.
 3. Ideas with hearts, and the grown-ups page. Hearts stay on each device until the family database is set up.
 
-## To decide
-1. Archive all 7 live sheets now, even though the wall starts out empty except for ideas?
-2. Can the kids give hearts too, or only grown-ups?
-3. What is it about the sheets you don't like? The look of the lines, the figures, or how much is on the page?
+## Decided
+- All 7 live sheets are archived. The wall is empty except for ideas.
+- No new sheets for now.
+- **Still open:** what is it about the old sheets that puts Jimmy off? The look of the lines, the figures, or how much is on the page? Answer this before the next sheet.
