@@ -22,6 +22,13 @@ A is the liked rough; B, C and D riff on it. Choose on the site's `sort.html`.
 <tr><td align="center" width="25%"><a href="../sketches/the-hat-tower.svg"><img src="../sketches/the-hat-tower.svg" width="200"></a><br>A. The Hat Tower</td><td align="center" width="25%"><a href="the-hat-tower-b.svg"><img src="the-hat-tower-b.svg" width="200"></a><br>B. The House in the Hat</td><td align="center" width="25%"><a href="the-hat-tower-c.svg"><img src="the-hat-tower-c.svg" width="200"></a><br>C. Timber!</td><td align="center" width="25%"><a href="the-hat-tower-d.svg"><img src="the-hat-tower-d.svg" width="200"></a><br>D. Three Heads, No Hats</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/the-middle-is-missing.svg"><img src="../sketches/the-middle-is-missing.svg" width="200"></a><br>A. The Middle Is Missing</td><td align="center" width="25%"><a href="the-middle-is-missing-b.svg"><img src="the-middle-is-missing-b.svg" width="200"></a><br>B. Knight In, Goat Up</td><td align="center" width="25%"><a href="the-middle-is-missing-c.svg"><img src="the-middle-is-missing-c.svg" width="200"></a><br>C. Tracks to the Crime</td><td align="center" width="25%"><a href="the-middle-is-missing-d.svg"><img src="the-middle-is-missing-d.svg" width="200"></a><br>D. What Woke the Dragon?</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/the-shadow.svg"><img src="../sketches/the-shadow.svg" width="200"></a><br>A. The Shadow</td><td align="center" width="25%"><a href="the-shadow-b.svg"><img src="the-shadow-b.svg" width="200"></a><br>B. Who Made the Monster?</td><td align="center" width="25%"><a href="the-shadow-c.svg"><img src="the-shadow-c.svg" width="200"></a><br>C. Long Evening</td><td align="center" width="25%"><a href="the-shadow-d.svg"><img src="the-shadow-d.svg" width="200"></a><br>D. My Shadow Wants Cake</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/heart-bounce.svg"><img src="../sketches/heart-bounce.svg" width="200"></a><br>A. Bounce</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/heart-lace-collar.svg"><img src="../sketches/heart-lace-collar.svg" width="200"></a><br>A. Lace Collar</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/heart-stairs-that-cant-be.svg"><img src="../sketches/heart-stairs-that-cant-be.svg" width="200"></a><br>A. Stairs That Can't Be</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/heart-the-bow-and-its-shadow.svg"><img src="../sketches/heart-the-bow-and-its-shadow.svg" width="200"></a><br>A. The Bow and Its Shadow</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/heart-the-forge.svg"><img src="../sketches/heart-the-forge.svg" width="200"></a><br>A. The Forge</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/heart-the-lion-dance.svg"><img src="../sketches/heart-the-lion-dance.svg" width="200"></a><br>A. The Lion Dance</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/heart-the-same-helmet-three-ways.svg"><img src="../sketches/heart-the-same-helmet-three-ways.svg" width="200"></a><br>A. The Same Helmet, Three Ways</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/cont-land-big-ears.svg"><img src="../sketches/cont-land-big-ears.svg" width="200"></a><br>A. The Very Big Ears</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/cont-land-biggest-forest.svg"><img src="../sketches/cont-land-biggest-forest.svg" width="200"></a><br>A. The Biggest Forest</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/cont-land-llama-mountain.svg"><img src="../sketches/cont-land-llama-mountain.svg" width="200"></a><br>A. Llama Mountain</td></tr>
@@ -52,11 +59,30 @@ A is the liked rough; B, C and D riff on it. Choose on the site's `sort.html`.
 <tr><td align="center" width="25%"><a href="../sketches/cont-weather-mountain.svg"><img src="../sketches/cont-weather-mountain.svg" width="200"></a><br>A. Wet Side, Dry Side</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/cont-weather-tree.svg"><img src="../sketches/cont-weather-tree.svg" width="200"></a><br>A. One Tree, Four Times</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/cont-weather-wind.svg"><img src="../sketches/cont-weather-wind.svg" width="200"></a><br>A. The Wind Has Your Hat</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/heart-bounce.svg"><img src="../sketches/heart-bounce.svg" width="200"></a><br>A. Bounce</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/heart-lace-collar.svg"><img src="../sketches/heart-lace-collar.svg" width="200"></a><br>A. Lace Collar</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/heart-stairs-that-cant-be.svg"><img src="../sketches/heart-stairs-that-cant-be.svg" width="200"></a><br>A. Stairs That Can't Be</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/heart-the-bow-and-its-shadow.svg"><img src="../sketches/heart-the-bow-and-its-shadow.svg" width="200"></a><br>A. The Bow and Its Shadow</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/heart-the-forge.svg"><img src="../sketches/heart-the-forge.svg" width="200"></a><br>A. The Forge</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/heart-the-lion-dance.svg"><img src="../sketches/heart-the-lion-dance.svg" width="200"></a><br>A. The Lion Dance</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/heart-the-same-helmet-three-ways.svg"><img src="../sketches/heart-the-same-helmet-three-ways.svg" width="200"></a><br>A. The Same Helmet, Three Ways</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-lightning-race.svg"><img src="../sketches/sky-cloud-lightning-race.svg" width="200"></a><br>A. Race the Lightning</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-long-neck.svg"><img src="../sketches/sky-cloud-long-neck.svg" width="200"></a><br>A. The Very Long Neck</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-other-half.svg"><img src="../sketches/sky-cloud-other-half.svg" width="200"></a><br>A. The Other Half</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-sunset-theatre.svg"><img src="../sketches/sky-cloud-sunset-theatre.svg" width="200"></a><br>A. The Sunset Theatre</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-thunder-engine.svg"><img src="../sketches/sky-cloud-thunder-engine.svg" width="200"></a><br>A. The Thunder Engine</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-whale.svg"><img src="../sketches/sky-cloud-whale.svg" width="200"></a><br>A. The Cloud Whale</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-whats-in-it.svg"><img src="../sketches/sky-cloud-whats-in-it.svg" width="200"></a><br>A. What Is in the Cloud?</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-cloud-window-seat.svg"><img src="../sketches/sky-cloud-window-seat.svg" width="200"></a><br>A. Window Seat</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-falling-stars.svg"><img src="../sketches/sky-night-falling-stars.svg" width="200"></a><br>A. Night of Falling Stars</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-great-bear.svg"><img src="../sketches/sky-night-great-bear.svg" width="200"></a><br>A. The Great Bear</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-moon-lodger.svg"><img src="../sketches/sky-night-moon-lodger.svg" width="200"></a><br>A. Who Lives in the Moon?</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-moon-machine.svg"><img src="../sketches/sky-night-moon-machine.svg" width="200"></a><br>A. The Moon Machine</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-sky-goes-round.svg"><img src="../sketches/sky-night-sky-goes-round.svg" width="200"></a><br>A. The Sky Goes Round</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-star-atlas.svg"><img src="../sketches/sky-night-star-atlas.svg" width="200"></a><br>A. The Star Atlas</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-star-claim.svg"><img src="../sketches/sky-night-star-claim.svg" width="200"></a><br>A. Star Claim</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/sky-night-star-river.svg"><img src="../sketches/sky-night-star-river.svg" width="200"></a><br>A. The River of Stars</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-dice-town.svg"><img src="../sketches/dice-dice-town.svg" width="200"></a><br>A. Dice Town</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-dragon-road.svg"><img src="../sketches/dice-dragon-road.svg" width="200"></a><br>A. The Dragon Road</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-fold-a-die.svg"><img src="../sketches/dice-fold-a-die.svg" width="200"></a><br>A. Fold Your Own Die</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-gear-spinner.svg"><img src="../sketches/dice-gear-spinner.svg" width="200"></a><br>A. The Gear Spinner</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-hiding-in-dots.svg"><img src="../sketches/dice-hiding-in-dots.svg" width="200"></a><br>A. Who Hides in the Dots?</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-make-a-board.svg"><img src="../sketches/dice-make-a-board.svg" width="200"></a><br>A. Make Your Own Board</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-roll-a-beast.svg"><img src="../sketches/dice-roll-a-beast.svg" width="200"></a><br>A. Roll a Beast</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-six-rooms.svg"><img src="../sketches/dice-six-rooms.svg" width="200"></a><br>A. Six Rooms</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-twin-giants.svg"><img src="../sketches/dice-twin-giants.svg" width="200"></a><br>A. Twin Giants</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/dice-under-the-table.svg"><img src="../sketches/dice-under-the-table.svg" width="200"></a><br>A. Off the Table!</td></tr>
 </table>
