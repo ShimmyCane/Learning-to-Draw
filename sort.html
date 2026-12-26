@@ -36,9 +36,10 @@
     history.replaceState(null, "", "#" + encodeURIComponent(name));
   }
   const fresh = () => batches.filter(b => all.some(s => s.batch === b && !seen(s)));
+  const next = () => fresh().find(b => b !== "Gear Wars") || fresh()[0];   // the oldest new source first
   const asked = () => batches.find(b => "#" + encodeURIComponent(b) === location.hash);
   const linked = asked();
-  open(linked || fresh().pop() || batches[0]);              // the newest batch with something to see
+  open(linked || next() || batches[0]);
   function show() {
     $("batches").innerHTML = batches.map(b => `<button class="big ${b === batch ? "go" : "quiet"}" type="button" data-batch="${APP.esc(b)}" aria-pressed="${b === batch}">${APP.esc(b)} · ${all.filter(s => s.batch === b && !seen(s)).length} new</button>`).join("");
     const s = sets[at];
@@ -65,7 +66,7 @@ moved = true;     sets[at].options.filter(o => !answer(o)).forEach(o => say(o, 0
     at++; show(); scrollTo(0, 0);
   });
   // once the saved picks arrive, go to the first unseen set unless a tap has already moved on
-  APP.onReviews = () => { if (!moved) open(linked || fresh().pop() || batch); show(); };
+  APP.onReviews = () => { if (!moved) open(linked || next() || batch); show(); };
   show(); APP.init();
 })();
 </script>

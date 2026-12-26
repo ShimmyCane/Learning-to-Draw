@@ -30,13 +30,16 @@ function build(sub, finished) {                            // → { name: { titl
 const gallery = (sub, intro, rows) => fs.writeFileSync(path.join(dir, sub, "README.md"), intro + "\n\n<table>\n" + rows.map(r => "<tr>" + r.map(c =>
   `<td align="center" width="25%"><a href="${path.relative(sub, c.src)}"><img src="${path.relative(sub, c.src)}" width="200"></a><br>${c.label}</td>`).join("") + "</tr>").join("\n") + "\n</table>\n");
 
+// where an idea came from, by the start of its file name; the Choose page has a tab for each
+const BATCHES = { cont: "Felix Continents", sky: "Clouds and Night Sky", dice: "Dice Game" };
 const first = build("drafts/sketches"), riffs = build("drafts/riffs"), groups = [];
 for (const [name, a] of Object.entries(first)) {
   const options = [["A", name], ["B", name + "-b"], ["C", name + "-c"], ["D", name + "-d"]]
     .map(([letter, n]) => { const s = letter === "A" ? a : riffs[n]; return s && { code: "SKETCH-" + n, letter, title: s.title, src: s.src }; }).filter(Boolean);
-  if (options.length > 1 || /^(heart|cont)-/.test(name)) groups.push({ name, title: a.title, batch: name.startsWith("cont-") ? "Felix Continents" : "Gear Wars", options });
+  if (options.length > 1 || /^(heart|cont|sky|dice)-/.test(name)) groups.push({ name, title: a.title, batch: BATCHES[name.split("-")[0]] || "Gear Wars", options });
 }
-groups.sort((a, b) => (a.options.length === 1) - (b.options.length === 1)); // single new roughs last, so Next runs straight through them
+const order = ["Gear Wars", ...Object.values(BATCHES)];
+groups.sort((a, b) => order.indexOf(a.batch) - order.indexOf(b.batch) || (a.options.length === 1) - (b.options.length === 1)); // single new roughs last, so Next runs straight through them
 fs.writeFileSync(path.join(dir, "data/sketches.js"), "/* Rough sketches to choose from (sort.html). Made by tools/build_sketches.js. */\nwindow.LTD_SKETCHES = [\n" + groups.map(g => "  " + JSON.stringify(g)).join(",\n") + "\n];\n");
 const all = Object.values(first).map(s => ({ src: s.src, label: s.title })), four = [];
 for (let i = 0; i < all.length; i += 4) four.push(all.slice(i, i + 4));

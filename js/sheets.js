@@ -638,7 +638,7 @@
     const keep = seen; seen = null;                    // the header and footer are not part of the drawing area
     const hand = rc.cat === "K" ? "gear" : "hand";     // Gear Wars studio has its own lettering
     // a developed sheet has a blurb of its own; published sheets keep the plain footer
-    const footer = rc.blurb ? rc.blurb + " · inspired by " + (rc.inspired === "Felix Continents" ? rc.inspired : "FGW") : [NAME + " #" + code, rc.title, rc.inspired ? "inspired by " + rc.inspired : ""].filter(Boolean).join(" · ");
+    const footer = rc.blurb ? rc.blurb + " · inspired by " + (["Felix Continents", "Generate Clouds", "Felix Dice Game"].includes(rc.inspired) ? rc.inspired : "FGW") : [NAME + " #" + code, rc.title, rc.inspired ? "inspired by " + rc.inspired : ""].filter(Boolean).join(" · ");
     const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="8.5in" height="11in">
 <rect width="${W}" height="${H}" fill="#fff"/>${opts.defs ? `<defs>${opts.defs}</defs>` : ""}
 ${text(60, 62, NAME + " #" + code, { size: 22, font: "ui", weight: 700 })}${text(790, 62, "Name ____________", { size: 24, anchor: "end", font: hand })}

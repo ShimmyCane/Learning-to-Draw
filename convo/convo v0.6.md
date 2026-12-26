@@ -48,3 +48,7 @@ A second, critical pass on the 16 sheets still in review. For Felix Continents: 
 > Merge, I want to review these (keep the previous as a Gear Wars batch, and this as a new batch based on the repo).
 
 The Choose page now has a tab for each batch: Gear Wars and Felix Continents. Merged.
+
+> I've approved a few. Review, post and then merge so that I can review Felix Continents. Also worksheets inspired by Generate Clouds and the night sky, and another set with the Felix dice game. Then merge again.
+
+The fifteen kept on the Review page were read as approved and posted; the carousel dropped. New batches on the Choose page: Clouds and Night Sky (16 roughs, `planning/sky/`) and Dice Game (10 roughs, `planning/dice/`).
