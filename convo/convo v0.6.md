@@ -44,3 +44,7 @@ Developed sheets now print light, with a slider on the review and testing pages.
 > Can you improve those that I had not approved/ left notes for? Separately, let's take a look at the Felix Continents repo. Can you run through a similar workflow/inspiration, and set some art worksheets for that too.
 
 A second, critical pass on the 16 sheets still in review. For Felix Continents: 14 ideas for each of its five worlds (`planning/continents/`) and 30 rough sketches (`drafts/sketches/cont-*`) to choose from on the Choose page.
+
+> Merge, I want to review these (keep the previous as a Gear Wars batch, and this as a new batch based on the repo).
+
+The Choose page now has a tab for each batch: Gear Wars and Felix Continents. Merged.
