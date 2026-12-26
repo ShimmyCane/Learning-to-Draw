@@ -41,7 +41,7 @@ module.exports = {
       o += S(Q([[-18, -92], [-6, -106], [12, -102], [26, -90], [38, -82], [24, -72], [6, -66], [-12, -72]]), WT.bold);
       o += k.dot(X(12), y - 90, 3.5, INK) + C(X(37), y - 82, 3.5, WT.small) + L(Q([[24, -78], [44, -70]]), WT.fine) + L(Q([[22, -76], [36, -62]]), WT.fine) + L(Q([[20, -72], [30, -72]]), WT.fine);
       o += S(Q([[-10, -108], [-2, -122], [12, -118], [18, -100], [2, -106]]), WT.part) + L(Q([[4, -120], [2, -132], [-12, -134]]), WT.part);
-      if (hand) o += S(k.ribbon([[X(6), y - 56], [(X(6) + hand[0]) / 2, (y - 46 + hand[1]) / 2], hand], [9, 7, 6]), WT.part) + C(hand[0], hand[1], 7, WT.part);
+      if (hand) o += S(k.ribbon([[X(12), y - 46], [(X(12) + hand[0]) / 2, (y - 40 + hand[1]) / 2], hand], [8, 7, 6]), WT.part) + C(hand[0], hand[1], 7, WT.part);
       return o;
     };
 
@@ -106,7 +106,7 @@ module.exports = {
     // the crank and the gatekeeper who turns it
     const kn = P(gx3, gy3, 36, 160);
     s += S(k.ribbon([[gx3, gy3], kn], [7, 6]), WT.part) + axle(gx3, gy3) + C(...kn, 9, WT.bold);
-    s += mouse(472, 660, 1, kn);
+    s += mouse(458, 660, 1, kn);
 
     // ---- the gate passage: door and the bolt's own rack ----
     s += S([[382, 882], [382, 752], [400, 718], [434, 700], [468, 718], [486, 752], [486, 882]], WT.bold);

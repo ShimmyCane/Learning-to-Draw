@@ -121,7 +121,7 @@ module.exports = {
     home();
     const peg = (x, y) => S(circ(x, y, 9), WT.part) + k.dot(x, y, 3.2, k.INK);
     for (const [x, y] of [[350, 430], [455, 390], [570, 420], [680, 440], [290, 520], [408, 512], [520, 500], [630, 540], [340, 610], [460, 600], [560, 610], [260, 660], [395, 708], [300, 762], [430, 784]]) s += peg(x, y);
-    s += k.dotted(gearPts(477, 700, 38, 11).concat([gearPts(477, 700, 38, 11)[0]]), 7, 2.1) + peg(477, 700);
+    s += k.dotted(gearPts(466, 698, 38, 11).concat([gearPts(466, 698, 38, 11)[0]]), 7, 2.1) + peg(466, 698);
     // the wheel that lifts the trunk: the power has to get all the way up here
     s += gear(292, 444, 40, 12) + spokes(292, 444, 40, 6);
 

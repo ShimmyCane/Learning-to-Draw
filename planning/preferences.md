@@ -22,6 +22,17 @@ Printed test, 2026-12-25: even the lightest weights are good enough; no very bol
 ## The way of working (praised: repeat it)
 "I feel like you've understood the assignment." Act on every note, make series from what is loved, show the process, and say plainly how an unclear note was read.
 
+## Two-player games
+- **A short line at the top** says how to play and how you win. (This is the exception to "few words".)
+- Turn cards numbered in order, and they must follow on from each other.
+- A blank start where possible; no start that hands one player the win (three in a row is too easy: four).
+
+## Round 4 (2026-12-26): liked and not
+- Liked (kept or hearted): most of the first and second rounds, game maps and walls, the gear machines you can follow (drawbridge, well, clock dragon, sky machine), scribble owl, sheep and hedgehog, the kit set.
+- Wanted: more invitation to draw, inside and around; more things in a big drawing; smoother lines; lead dots smaller and lighter; fewer scribbles to fill.
+- Not now: machines whose purpose is not obvious; a story whose picture gives the child nothing to imagine.
+- Ideas hearted: the lion dance, bounce, the same helmet three ways, stairs that can't be, the bow and its shadow, the forge, lace collar.
+
 ## Room for the child
 - Generous space, with **starts in several places** (dots, a half-drawn one) to set the imagination going.
 - Lead a little where the page is open. Small **vignettes** (feathers, claws, eyes) give ideas without instructions.

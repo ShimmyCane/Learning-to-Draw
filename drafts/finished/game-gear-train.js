@@ -1,6 +1,7 @@
-// Gear Train: take turns drawing a gear beside one of your own (not diagonal). Touch the treasure, or wall the other in, and win.
+// Gear Train: draw gears beside your own (not diagonal). When the board is full, the most gears wins.
+// First turn 1 gear, then 2 a turn (that takes away the first player's head start). 41 gears in all, so no ties.
 module.exports = {
-  rc: { cat: "K", type: 97, level: 2, title: "Gear Train", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 97, level: 2, title: "Gear Train", how: "Add gears next to your own. Full board? Most gears wins!", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -103,53 +104,51 @@ module.exports = {
     for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) s += C(X(i) + 44, Y(j) + 43, 3, WT.fine);
     const taken = { "3,0": 1, "0,5": 1, "6,5": 1, "0,4": 1, "6,4": 1 };
     for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) if (!taken[i + "," + j]) s += L(k.circ(X(i), Y(j), 34), WT.part, { dash: "2 7", c: PREV }) + C(X(i), Y(j), 7, WT.part) + k.dot(X(i), Y(j), 2.6, INK);
-    // ---------- treasure ----------
-    s += gear(X(3), Y(0), 36, 12, WT.edge) + C(X(3), Y(0), 25, WT.part) + C(X(3), Y(0), 17, WT.small) + star(X(3), Y(0), 14, WT.bold);
+    s += k.text(60, 192, "Bear starts with 1 gear, then 2 each turn. Stuck? Skip.", { size: 26, font: "gear" });
+    // the prize: a crown on top of the board
     {
-      const x = X(3), y = 288;
-      s += S([[x - 62, y - 46], [x - 58, y - 76], [x - 36, y - 92], [x + 36, y - 92], [x + 58, y - 76], [x + 62, y - 46]], WT.edge);
-      for (const u of [-34, -12, 14, 36]) s += C(x + u, y - 46, 12, WT.part) + C(x + u, y - 46, 6, WT.fine);
-      s += S([[x - 8, y - 56], [x, y - 68], [x + 10, y - 56], [x + 1, y - 46]], WT.part, H);
-      s += box(x - 64, y - 42, 128, 46, WT.edge);
-      for (const u of [-44, 44]) s += box(x + u - 6, y - 42, 12, 46, WT.part) + k.dot(x + u, y - 32, 2.5, INK) + k.dot(x + u, y - 6, 2.5, INK);
-      s += box(x - 12, y - 42, 24, 24, WT.bold) + C(x, y - 32, 4, WT.small, { fill: INK }) + L([[x, y - 30], [x, y - 23]], WT.bold, H);
-      const tw = (u, v, r) => L([[x + u - r, y + v], [x + u + r, y + v]], WT.part, H) + L([[x + u, y + v - r], [x + u, y + v + r]], WT.part, H);
-      s += tw(-88, -62, 9) + tw(90, -74, 11) + tw(-104, -26, 6) + tw(100, -28, 7);
+      const x = X(3), y = 262;
+      s += S([[x - 48, y + 28], [x - 56, y - 30], [x - 28, y - 6], [x, y - 42], [x + 28, y - 6], [x + 56, y - 30], [x + 48, y + 28]], WT.edge, H) + box(x - 50, y + 14, 100, 16, WT.bold);
+      for (const [u, v] of [[-56, -34], [0, -46], [56, -34]]) s += C(x + u, y + v, 6, WT.part);
+      for (const u of [-26, 0, 26]) s += C(x + u, y + 6, 6, WT.small);
     }
-    // an owl watching from the frame, and a mouse hole gear
-    { const x = 170, y = 252;
+    // an owl has the middle square of the top row (nobody can draw there)
+    { const x = X(3), y = Y(0) - 4;
       s += S([[x - 26, y + 38], [x - 32, y], [x - 26, y - 30], [x - 12, y - 22], [x, y - 26], [x + 12, y - 22], [x + 26, y - 30], [x + 32, y], [x + 26, y + 38]], WT.bold);
       for (const d of [-1, 1]) s += C(x + d * 12, y - 6, 12, WT.part) + k.dot(x + d * 11, y - 5, 4.5, INK) + L([[x + d * 31, y + 2], [x + d * 22, y + 16], [x + d * 24, y + 30]], WT.part);
       s += S([[x - 5, y + 3], [x + 5, y + 3], [x, y + 13]], WT.part, H);
       for (const [u, v] of [[-8, 20], [8, 20], [0, 29]]) s += L([[x + u - 5, y + v], [x + u, y + v + 4], [x + u + 5, y + v]], WT.fine); }
     s += gear(668, 250, 30, 10) + C(668, 250, 10, WT.part) + gear(722, 226, 15, 7, WT.part) + k.dot(722, 226, 3, INK);
+    // where each side writes its count at the end
+    for (const [x, m] of [[176, markA], [500, markB]]) s += gear(x + 22, 256, 18, 9, WT.part) + m(x + 22, 256, 10) + box(x + 52, 232, 78, 48, WT.bold);
     // ---------- the two starts, and each champion's first gear ----------
     s += mine(X(0), Y(5), markA) + mine(X(0), Y(4), markA) + mine(X(6), Y(5), markB) + mine(X(6), Y(4), markB);
-    // cranks from the champions up to their gears
-    for (const [gx, d] of [[X(0), -1], [X(6), 1]]) s += L([[gx, Y(5)], [gx + d * 34, 838], [gx + d * 30, 866]], WT.edge, H) + C(gx, Y(5), 7, WT.bold) + C(gx + d * 30, 870, 7, WT.bold);
     // ---------- the champions ----------
     const wrench = d => (x, y) => R([[x, y + 4], [x + d * 4, y - 46]], [6, 6], WT.bold) + S([[x + d * 4 - 6, y - 40], [x + d * 4 - 17, y - 52], [x + d * 4 - 15, y - 68], [x + d * 4 - 6, y - 72], [x + d * 4 - 6, y - 58], [x + d * 4 + 6, y - 58], [x + d * 4 + 6, y - 72], [x + d * 4 + 15, y - 68], [x + d * 4 + 17, y - 52], [x + d * 4 + 6, y - 40]], WT.bold, H);
     s += player(A, 108, 1010, 1, (x, y) => markA(x, y, 12), wrench(1));
     s += player(B, 742, 1010, -1, (x, y) => markB(x, y, 12), wrench(-1));
     s += L([[50, 1018], [800, 1018]], WT.fine, H);
-    // ---------- how to play ----------
-    const g2 = (x, y, m) => gear(x, y, 14, 8, WT.part) + m(x, y, 8);
-    const peg = (x, y) => L(k.circ(x, y, 15), WT.part, { dash: "2 5", c: PREV }) + k.dot(x, y, 2.5, INK);
-    const tre = (x, y) => gear(x, y, 14, 10, WT.bold) + star(x, y, 9);
-    const cards = [190, 309, 428, 547];
-    cards.forEach((x, i) => { s += box(x, 840, 113, 168) + num(x + 13, 861, i + 1); });
-    // 1 and 2: draw a gear touching your own
-    [[cards[0], A, markA], [cards[1], B, markB]].forEach(([x, who, m]) => {
-      s += head(who, x + 58, who === B ? 884 : 882, 0.42);
-      s += g2(x + 30, 970, m) + g2(x + 64, 970, m) + peg(x + 64, 932) + g2(x + 64, 936, m) + pencil(x + 104, 902, x + 76, 928);
+    // ---------- how to play: a small board, four turns in order ----------
+    // start: bear bottom left, robot bottom right. A new gear has a thick line.
+    const cards = [190, 309, 428, 547], cell = 27;
+    const turns = [
+      { bear: ["0,2", "0,1"], bot: ["3,2"], now: ["0,1"], who: A },
+      { bear: ["0,2", "0,1"], bot: ["3,2", "3,1", "2,2"], now: ["3,1", "2,2"], who: B },
+      { bear: ["0,2", "0,1", "1,1", "0,0"], bot: ["3,2", "3,1", "2,2"], now: ["1,1", "0,0"], who: A },
+      { bear: ["0,2", "0,1", "1,1", "0,0", "1,0", "2,0", "1,2"], bot: ["3,2", "3,1", "2,2", "2,1", "3,0"], now: [], who: A }
+    ];
+    cards.forEach((x, i) => {
+      const t = turns[i], y = 840;
+      s += box(x, y, 113, 168) + num(x + 13, y + 21, i + 1);
+      if (i < 3) s += head(t.who, x + 60, y + (t.who === B ? 46 : 42), 0.4);
+      else s += crown(x + 45, y + 15, 0.6) + head(A, x + 45, y + 40, 0.32) + k.text(x + 45, y + 75, "7", { size: 20, anchor: "middle", font: "gear", weight: 700 }) + head(B, x + 87, y + 42, 0.32) + k.text(x + 87, y + 75, "5", { size: 20, anchor: "middle", font: "gear" });
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) {
+        const gx = x + 16 + c * cell, gy = y + 93 + r * cell, id = c + "," + r;
+        const m = t.bear.includes(id) ? markA : t.bot.includes(id) ? markB : null;
+        if (!m) s += L(k.circ(gx, gy, 10), WT.small, { dash: "2 4", c: PREV }) + k.dot(gx, gy, 2, INK);
+        else s += gear(gx, gy, 10.5, 8, t.now.includes(id) ? WT.edge : WT.small) + m(gx, gy, 6);
+      }
     });
-    // 3: reach the treasure and win
-    { const x = cards[2];
-      s += crown(x + 57, 862) + head(A, x + 57, 898, 0.42) + tre(x + 76, 938) + g2(x + 76, 972, markA) + g2(x + 42, 972, markA); }
-    // 4: wall the other one in and win
-    { const x = cards[3];
-      s += crown(x + 57, 862) + head(B, x + 57, 900, 0.42);
-      s += g2(x + 26, 978, markA) + g2(x + 26, 944, markB) + g2(x + 60, 978, markB) + cross(x + 88, 940, 0.65); }
 
     return s;
   }

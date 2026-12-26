@@ -1,4 +1,5 @@
-/* Finished: Who Works the Armour? A walking suit cut open. One lookout has arrived; the child draws the rest of the crew. */
+/* Finished: Who Works the Armour? A walking suit cut open. One lookout has arrived; the child draws the rest of the crew,
+   what is in the empty rooms, and who is coming to visit outside. */
 module.exports = {
   rc: { cat: "K", type: 92, level: 2, title: "Who Works the Armour?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -10,6 +11,8 @@ module.exports = {
     const F = (p, o = {}) => L(p, WT.fine, o);
     const C = (x, y, r, w = WT.part) => S(k.circ(x, y, r), w);
     const R = (x, y, X, Y, w = WT.part) => S([[x, y], [X, y], [X, Y], [x, Y]], w, H);
+    // the lead dots: small and light
+    const dots = p => k.sample(p, 6.5).map(q => k.dot(q[0], q[1], 1.05, PREV)).join("");
     const rivet = (x, y, r = 3.4) => L(k.circ(x, y, r), WT.small, { close: true, fill: "#fff" });
     const gear = (x, y, r, n, w = WT.part) => S(k.gearPts(x, y, r, n), w, H) + C(x, y, r * 0.62, WT.small) + C(x, y, r * 0.2, WT.small);
     // the cut edge of the metal: diagonal hatching across a shape (the room is then laid on top)
@@ -30,8 +33,8 @@ module.exports = {
 
     // ---------- the sky and the small world far below ----------
     const cloud = (x, y, q) => L([].concat(k.earc(x - 24 * q, y, 17 * q, 14 * q, 90, 260), k.earc(x - 4 * q, y - 13 * q, 19 * q, 18 * q, 190, 325), k.earc(x + 23 * q, y - 6 * q, 19 * q, 15 * q, 245, 440), [[x - 24 * q, y + 14 * q]]), WT.fine, { c: PREV });
-    s += cloud(120, 270, 1.3) + cloud(200, 370, 0.7) + cloud(725, 560, 1) + cloud(105, 460, 0.6);
-    for (const [x, y] of [[248, 232], [276, 250], [234, 268]]) s += F([[x - 10, y - 4], [x - 4, y - 8], [x, y], [x + 4, y - 8], [x + 10, y - 4]]);
+    s += cloud(250, 340, 0.7);
+    for (const [x, y] of [[270, 222], [298, 240], [256, 258]]) s += F([[x - 10, y - 4], [x - 4, y - 8], [x, y], [x + 4, y - 8], [x + 10, y - 4]]);
     s += L([[50, 896], [110, 876], [180, 892], [260, 930]], WT.fine, { c: PREV }) + L([[590, 920], [650, 884], [720, 872], [800, 892]], WT.fine, { c: PREV });
     s += L([[50, 998], [800, 998]], WT.bold, H);
     const house = (x, w, h, door = 1) => R(x, 998 - h, x + w, 998, WT.small) + S([[x - 4, 998 - h], [x + w / 2, 998 - h - w * 0.6], [x + w + 4, 998 - h]], WT.small, H) + (door ? R(x + w * 0.38, 998 - h * 0.55, x + w * 0.64, 998, WT.fine) : "");
@@ -84,12 +87,15 @@ module.exports = {
     s += C(342, 884, 43, WT.bold) + C(342, 884, 35, WT.small);
     for (let a = 0; a < 360; a += 20) s += F([[342 + 35 * Math.cos(k.deg(a)), 884 + 35 * Math.sin(k.deg(a))], [342 + 43 * Math.cos(k.deg(a)), 884 + 43 * Math.sin(k.deg(a))]], H);
     s += L([[310, 932], [342, 884], [374, 932]], WT.part, H) + C(342, 884, 6);
-    s += gear(342, 786, 24, 10) + rope([[318, 786], [303, 840], [300, 884]]) + rope([[366, 786], [384, 840], [385, 884]]);
+    s += L([[303, 776], [318, 802], [342, 812], [366, 802], [382, 776]], WT.bold) + L([[304, 776], [320, 790], [342, 796], [364, 790], [381, 776]], WT.part);
+    for (const x of [322, 342, 362]) s += F([[x, 792], [x, 809]], H);
+    s += L([[303, 776], [303, 764]], WT.small, H) + L([[382, 776], [382, 764]], WT.small, H);
     // right leg: the way up, and the teapot shelf
     s += ladder(478, 746, 932);
     s += L([[512, 800], [544, 800]], WT.bold, H) + F([[520, 801], [516, 814], [512, 814]], H);
     s += S([[520, 798], [518, 786], [524, 780], [536, 780], [541, 786], [539, 798]], WT.small) + L([[540, 788], [546, 786], [546, 780]], WT.small) + L([[519, 786], [513, 786], [515, 794], [519, 794]], WT.fine) + C(530, 777, 2.5, WT.fine);
     s += F([[528, 770], [524, 764], [530, 758], [527, 752]]);
+    s += L([[506, 872], [548, 872]], WT.bold, H) + L([[510, 872], [510, 932]], WT.part, H) + S([[510, 872], [512, 862], [524, 860], [528, 872]], WT.small);
     // knee cops and boots
     for (const d of [-1, 1]) {
       const X = x => 425 + d * x, P = p => p.map(([x, y]) => [X(x), y]);
@@ -98,6 +104,7 @@ module.exports = {
       s += L(P([[28, 950], [146, 952]]), WT.part, H) + L(P([[148, 960], [150, 997]]), WT.part) + F(P([[172, 966], [176, 997]]));
       for (const x of [42, 70, 98, 126]) s += rivet(X(x), 943);
     }
+    s += S([[266, 996], [266, 976], [278, 962], [306, 958], [334, 962], [346, 976], [346, 996]], WT.bold) + L([[268, 988], [344, 988]], WT.small, H);
     // the little door in the boot, a plank up to it, and someone arriving for work
     s += S([[512, 996], [512, 972], [517, 963], [526, 960], [535, 963], [540, 972], [540, 996]], WT.bold) + F([[521, 964], [521, 994]], H) + F([[531, 964], [531, 994]], H) + k.dot(535, 979, 2.2, INK);
     // ---------- the body: two rooms ----------
@@ -109,31 +116,31 @@ module.exports = {
     s += R(398, 496, 452, 540, WT.bold) + L([[406, 496], [406, 540]], WT.small, H) + L([[444, 496], [444, 540]], WT.small, H);
     for (let y = 502; y < 540; y += 8) s += F([[398, y + 3], [452, y - 3]], H);
     s += R(390, 484, 460, 496) + R(388, 540, 462, 550);
-    for (const x of [-64, -38, 38, 64]) s += L([[425, 490], [425 + x, 490 + (Math.abs(x) > 50 ? -12 : -26)]], WT.bold, H) + C(425 + x, 490 + (Math.abs(x) > 50 ? -12 : -26), 5.5);
+    for (const x of [-48, -28, 28, 48]) s += L([[425, 490], [425 + x, 490 + (Math.abs(x) > 40 ? -12 : -26)]], WT.bold, H) + C(425 + x, 490 + (Math.abs(x) > 40 ? -12 : -26), 5.5);
     // two stools for the pushers, a lamp
-    for (const x of [322, 500]) s += R(x, 522, x + 30, 529) + L([[x + 5, 529], [x + 2, 550]], WT.part, H) + L([[x + 25, 529], [x + 28, 550]], WT.part, H);
-    s += F([[360, 414], [360, 434]], H) + S([[350, 434], [370, 434], [376, 448], [344, 448]], WT.small, H) + F([[352, 454], [348, 462]]) + F([[360, 456], [360, 466]]) + F([[368, 454], [372, 462]]);
+    for (const x of [334, 494]) s += R(x, 522, x + 30, 529) + L([[x + 5, 529], [x + 2, 550]], WT.part, H) + L([[x + 25, 529], [x + 28, 550]], WT.part, H);
+    s += F([[502, 414], [502, 434]], H) + S([[492, 434], [512, 434], [518, 448], [486, 448]], WT.small, H) + F([[494, 454], [490, 462]]) + F([[502, 456], [502, 466]]) + F([[510, 454], [514, 462]]);
     // lower room: the heart gear, a chain and the pedals
     s += planks(292, 558, 672);
-    s += gear(484, 618, 44, 14, WT.bold) + C(484, 618, 30, WT.part) + S(k.heartPts(484, 620, 20), WT.part) + k.dot(484, 618, 3.5, INK);
-    s += gear(527, 582, 15, 8) + gear(525, 655, 14, 8);
-    s += L([[362, 624], [482, 574]], WT.part, H) + L([[362, 660], [482, 662]], WT.part, H);
-    for (let x = 384; x < 436; x += 15) s += C(x, 661, 3, WT.fine) + C(x, 615 - (x - 384) * 0.416, 3, WT.fine);
-    s += gear(362, 642, 19, 10) + L([[350, 628], [374, 656]], WT.part, H) + R(340, 622, 356, 628, WT.small) + R(368, 656, 384, 662, WT.small);
-    // the empty saddle and handlebar
-    s += L([[362, 642], [330, 606], [326, 596]], WT.bold, H) + L([[362, 642], [330, 672]], WT.bold, H) + S([[308, 590], [316, 586], [346, 589], [348, 594], [320, 600], [310, 598]], WT.part);
-    s += L([[362, 642], [392, 594], [398, 580]], WT.bold, H) + L([[386, 578], [398, 580], [408, 574], [412, 582]], WT.part);
+    s += gear(506, 596, 30, 12, WT.bold) + C(506, 596, 20, WT.part) + S(k.heartPts(506, 598, 13), WT.part) + k.dot(506, 596, 3, INK);
+    s += gear(533, 642, 16, 8);
+    s += dots(k.gearPts(454, 634, 24, 10).concat([k.gearPts(454, 634, 24, 10)[0]])) + k.dot(454, 634, 2.4, PREV) + dots(k.gearPts(414, 616, 15, 8).concat([k.gearPts(414, 616, 15, 8)[0]])) + k.dot(414, 616, 2.4, PREV);
+    s += L([[298, 610], [350, 610]], WT.part, H) + F([[306, 610], [312, 620]], H) + F([[344, 610], [338, 620]], H) + S([[312, 610], [312, 596], [324, 596], [324, 610]], WT.small, H) + L([[324, 599], [329, 601], [324, 606]], WT.small);   // a shelf with one mug
     // belt
     s += S([[258, 700], [592, 700], [584, 730], [266, 730]], WT.edge, H);
     for (const x of [282, 312, 342, 508, 538, 568]) s += rivet(x, 715, 5);
     s += S(k.gearPts(425, 715, 27, 12), WT.bold, H) + S(k.heartPts(425, 716, 16), WT.part);
 
-    // two of the crew begun in dots: a pusher on a stool and a runner in the wheel
-    const dash = (p, soft = true) => L(p, WT.part, { c: PREV, dash: "3 6", soft });
-    const ghost = (x, y, q) => { const P = p => p.map(([u, v]) => [x + u * q, y + v * q]);   // a mouse facing right, seat at x,y
-      return dash(P([[-10, 0], [-13, -16], [-6, -30], [6, -30], [12, -16], [10, 0], [-10, 0]])) + dash(P([[-8, -32], [-6, -44], [4, -48], [14, -42], [24, -32], [12, -28], [-2, -28], [-8, -32]]))
-        + dash(P(k.circ(-6, -52, 9))) + dash(P(k.circ(9, -54, 8))) + dash(P([[2, -22], [14, -18], [26, -34]])) + dash(P([[-12, -4], [-22, -2], [-24, -14]])) + k.dot(x + 8 * q, y - 39 * q, 2.4, PREV); };
-    s += ghost(336, 521, 1) + ghost(338, 912, 0.9);
+    // two of the crew begun: one clean mouse outline each, sitting, facing right (seat at x,y)
+    const dash = p => dots(k.smooth(p, 6));
+    const ghost = (x, y, q, begun) => { const P = p => p.map(([u, v]) => [x + u * q, y + v * q]);
+      const body = [[-6, -30], [-15, -18], [-12, 0], [12, 0], [13, -16], [6, -29]];
+      const head = [[-10, -40], [-3, -49], [8, -49], [18, -42], [29, -35], [18, -29], [3, -27], [-7, -31], [-10, -40]];
+      const line = p => begun ? L(k.smooth(P(p), 8), WT.part) : dash(P(p));
+      let o = line(head) + line(k.circ(-10, -53, 9)) + line(k.circ(7, -57, 8));
+      o += dash(P(body)) + dash(P([[6, -21], [17, -15], [29, -23]])) + dash(P([[-13, -5], [-27, -2], [-29, -17]]));
+      return o + k.dot(x + 9 * q, y - 40 * q, 2.6, begun ? INK : PREV); };
+    s += ghost(332, 521, 1, true) + ghost(338, 912, 0.95);
 
     // ---------- the shoulders, with their pulleys ----------
     for (const x of [270, 580]) {
@@ -179,7 +186,30 @@ module.exports = {
     j += L([[612, 978], [592, 986]], WT.part) + L([[592, 986], [572, 976]], WT.bold, H) + L(k.earc(567, 973, 7, 7, 60, 340), WT.part) + C(592, 986, 4.5, WT.small);
     j += S([[600, 996], [598, 990], [610, 990], [612, 996]], WT.small) + S([[616, 996], [616, 990], [628, 991], [629, 996]], WT.small);
     s += '<g transform="translate(186 199) scale(0.8)">' + j + '</g>';
-    for (const x of [250, 300, 360, 470, 665, 780]) s += F([[x, 1010], [x + 4, 1002], [x + 7, 1009], [x + 12, 1001], [x + 15, 1010]], H);
+    // ---------- visitors outside, half begun ----------
+    // a balloon: one side drawn, the other in dots, nobody in the basket
+    s += L([[140, 224], [108, 228], [80, 250], [72, 282], [82, 316], [106, 346], [128, 362]], WT.bold) + L([[140, 224], [118, 254], [112, 292], [120, 332], [134, 362]], WT.small);
+    s += dots(k.smooth([[140, 224], [172, 228], [200, 250], [208, 282], [198, 316], [174, 346], [152, 362]], 8)) + L([[128, 362], [152, 362]], WT.part, H);
+    s += L([[128, 362], [122, 388]], WT.small, H) + L([[152, 362], [158, 388]], WT.small, H) + S([[116, 388], [164, 388], [158, 416], [122, 416]], WT.bold, H) + F([[119, 398], [161, 398]], H);
+    // a painter's plank hung from the elbow, waiting for a painter
+    s += rope([[682, 494], [650, 570], [640, 646]]) + rope([[708, 494], [756, 570], [772, 646]]) + S([[622, 646], [790, 646], [790, 657], [622, 657]], WT.bold, H);
+    s += S([[748, 646], [746, 624], [772, 624], [770, 646]], WT.part, H) + L(k.earc(759, 624, 13, 11, 180, 360), WT.small);
+    s += ghost(680, 645, 1.15);
+    // a tool board: two tools hung up, two pegs still empty
+    s += R(648, 716, 794, 830, WT.bold) + F([[664, 716], [690, 690]], H) + F([[778, 716], [752, 690]], H);
+    for (const [x, y] of [[672, 734], [708, 734], [744, 734], [774, 734]]) s += C(x, y, 3, WT.small);
+    s += L(k.earc(672, 746, 8, 9, -50, 230), WT.part) + L([[672, 755], [672, 804]], WT.bold, H) + L(k.earc(672, 811, 7, 7, 130, 410), WT.part);
+    s += S([[696, 740], [722, 740], [722, 754], [696, 754]], WT.part, H) + S([[705, 754], [713, 754], [713, 806], [705, 806]], WT.small, H);
+    s += dots([[744, 738], [744, 808]]) + dots(k.circ(774, 756, 13, 20).concat([[787, 756]]));
+    // a basket let down from the hand
+    s += rope([[106, 772], [96, 800], [100, 830]]) + L([[76, 858], [100, 830], [128, 858]], WT.part) + S([[70, 858], [134, 858], [126, 890], [78, 890]], WT.bold, H) + F([[74, 869], [130, 869]], H) + F([[76, 880], [128, 880]], H);
+    s += dots(k.smooth([[86, 856], [84, 840], [94, 830]], 6)) + dots(k.smooth([[112, 830], [122, 840], [118, 856]], 6));
+    // a kite somebody is flying, and its tail still to tie
+    s += '<g transform="translate(0 -108)">';
+    s += S([[92, 548], [120, 584], [92, 634], [64, 584]], WT.bold, H) + L([[92, 548], [92, 634]], WT.small, H) + L([[64, 584], [120, 584]], WT.small, H) + L([[92, 634], [88, 666], [102, 690]], WT.small) + S([[81, 660], [89, 665], [82, 673]], WT.small, H) + S([[97, 660], [89, 665], [96, 673]], WT.small, H);
+    s += dots(k.smooth([[102, 690], [118, 714], [108, 736]], 8));
+    s += '</g>';
+    for (const x of [665, 780]) s += F([[x, 1010], [x + 4, 1002], [x + 7, 1009], [x + 12, 1001], [x + 15, 1010]], H);
     return s;
   }
 };

@@ -152,7 +152,7 @@ module.exports = {
     for (const d of [-1, 1]) s += E(mx + d * 11, my + 8, 10, 5, WT.part) + C(mx + d * 27, my - 56, 13) + C(mx + d * 27, my - 56, 7, WT.fine);
     s += S([[mx - 22, my - 56], [mx + 22, my - 56], [mx + 17, my - 40], [mx + 4, my - 31], [mx - 4, my - 31], [mx - 17, my - 40]], WT.part);
     s += k.dot(mx - 9, my - 48, 3.4, k.INK) + k.dot(mx + 9, my - 48, 3.4, k.INK) + k.dot(mx, my - 35, 3.6, k.INK) + F([[mx - 6, my - 38], [mx - 30, my - 42]]) + F([[mx + 6, my - 38], [mx + 30, my - 42]]);
-    s += E(mx, my - 60, 42, 8, WT.bold) + S([[mx - 24, my - 62], [mx - 30, my - 128], [mx, my - 134], [mx + 30, my - 128], [mx + 24, my - 62], [mx, my - 59]], WT.bold) + L([[mx - 25, my - 77], [mx, my - 72], [mx + 25, my - 77]], WT.part);
+    s += E(mx, my - 60, 42, 8, WT.bold) + S([[mx - 24, my - 62], [mx - 28, my - 104], [mx, my - 109], [mx + 28, my - 104], [mx + 24, my - 62], [mx, my - 59]], WT.bold) + L([[mx - 25, my - 77], [mx, my - 72], [mx + 25, my - 77]], WT.part);
     return s;
   }
 };

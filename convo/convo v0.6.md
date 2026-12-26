@@ -36,3 +36,15 @@ Round 1: 18 yes, 22 no (`drafts/sketches/round1.md`). 54 riffs made by Sonnet ag
 > (With a photo of the printed line-weight test.) Even the lightest lines are probably good enough. A slider to make it dense and solid may be nice.
 
 Developed sheets now print light, with a slider on the review and testing pages.
+
+> Ok, I've updated the list, let's review and create more. (Then: Just signed in.)
+
+53 verdicts, 16 notes and 8 hearted ideas. Notes applied, newly kept sheets built, seven new roughs (`drafts/sketches/heart-*`) on the Choose page.
+
+> Can you improve those that I had not approved/ left notes for? Separately, let's take a look at the Felix Continents repo. Can you run through a similar workflow/inspiration, and set some art worksheets for that too.
+
+A second, critical pass on the 16 sheets still in review. For Felix Continents: 14 ideas for each of its five worlds (`planning/continents/`) and 30 rough sketches (`drafts/sketches/cont-*`) to choose from on the Choose page.
+
+> Merge, I want to review these (keep the previous as a Gear Wars batch, and this as a new batch based on the repo).
+
+The Choose page now has a tab for each batch: Gear Wars and Felix Continents. Merged.

@@ -97,3 +97,4 @@ details summary { cursor: pointer; min-height: 44px; font-weight: 700; }
 .said:empty { display: none; }
 .weight { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 16px; min-height: 44px; }
 .weight input { width: min(60%, 320px); height: 44px; }
+.four > .choice:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 560px); }

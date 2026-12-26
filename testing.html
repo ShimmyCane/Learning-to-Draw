@@ -17,7 +17,7 @@
   <p class="said" id="said"></p>
   <div class="tree" id="tree" aria-label="How it grew"></div>
   <div class="middle"><button class="big quiet" id="love" type="button"></button><button class="big go" id="print" type="button">🖨️ Print</button></div>
-  <form class="say" id="say"><textarea class="field" id="note" aria-label="What to change" placeholder="Send it back: what should change?"></textarea><button class="big quiet" type="submit">Save note</button></form>
+  <form class="say" id="say"><textarea class="field" id="note" aria-label="What to change" placeholder="A note, or what should change"></textarea><button class="big quiet" type="submit">Save note</button><button class="big quiet" id="back" type="button">↩️ Send back</button></form>
   <div class="notes" id="notes"></div>
 </div>
 <script src="js/config.js"></script>
@@ -43,7 +43,8 @@
   // a note sends it back to "needs work", and takes the heart away
   const sendBack = () => { APP.addReview({ code: list[at].code, kind: "rating", reason: "heart", score: 0 }); APP.addReview({ code: list[at].code, kind: "rating", reason: "final", score: 1 }); };
   const go = d => { keepNote(); at = Math.max(0, Math.min(list.length - 1, at + d)); step = -1; show(); scrollTo(0, 0); };
-  function keepNote() { const t = $("note").value.trim(); if (!t) return; $("note").value = ""; APP.addReview({ code: list[at].code, kind: "flag", reason: "other", note: t }); sendBack(); }
+  function keepNote() { const t = $("note").value.trim(); if (!t) return; $("note").value = ""; APP.addReview({ code: list[at].code, kind: "flag", reason: "other", note: t }); }
+  $("back").addEventListener("click", () => { keepNote(); sendBack(); });
   $("say").addEventListener("submit", e => { e.preventDefault(); keepNote(); });
   $("tree").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) { step = +b.dataset.step; show(); } });
   $("prev").addEventListener("click", () => go(-1)); $("next").addEventListener("click", () => go(1));

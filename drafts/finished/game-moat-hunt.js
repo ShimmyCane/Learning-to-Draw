@@ -1,7 +1,7 @@
 // Moat Hunt: a two-player hidden-creature hunt. Cut the page in two. Each player hides a serpent, two
 // fish and a frog in their own moat, then they take turns asking for a square: splash, or got you.
 module.exports = {
-  rc: { cat: "K", type: 94, level: 2, title: "Moat Hunt", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 94, level: 2, title: "Moat Hunt", how: "Like Battleship! Cut apart. Hide creatures in your moat.", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, GUIDE } = k;
     let s = "";
@@ -74,8 +74,10 @@ module.exports = {
     const sq = (x, y) => box(x - 22, y - 22, 44, 44, WT.part);
 
     // ---------- how to play, in pictures ----------
-    const Y = 196, h = 138;
+    const Y = 202, h = 138;
     const num = (x, n) => k.text(x + 14, Y + 24, String(n), { size: 20, anchor: "middle", font: "gear", weight: 700 });
+    // the blurb's second line, under rc.how
+    s += k.text(60, 190, "Take turns guessing squares. Find them all to win!", { size: 26, font: "gear" });
     // 1 hide, and keep it secret
     s += box(56, Y, 188, h) + num(56, 1);
     for (let i = 0; i < 3; i++) s += box(84 + i * 34, Y + 44, 34, 34, WT.small);
@@ -108,7 +110,7 @@ module.exports = {
     };
     // cut here
     const cut = y => L([[88, y], [800, y]], WT.part, Object.assign({ dash: "12 9" }, H)) + scissors(73, y);
-    s += cut(350) + half(364, owl, pig) + cut(682) + half(696, pig, owl);
+    s += cut(356) + half(364, owl, pig) + cut(682) + half(696, pig, owl);
     return s;
   }
 };

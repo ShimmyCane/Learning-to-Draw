@@ -40,14 +40,14 @@ module.exports = {
       let o = S(k.ribbon(keys, w), WT.edge);
       const sp = k.smooth(keys, 8);
       o += L(sp.slice(2, -3), WT.small);
-      for (let i = 4; i < sp.length - 4; i += 3) {
+      for (let i = 6; i < sp.length - 7; i += 3) {
         const a = sp[i - 1], b = sp[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
-        [-1, 1].forEach(d => { o += L([sp[i], [sp[i][0] - d * uy * 15 + ux * 12, sp[i][1] + d * ux * 15 + uy * 12]], WT.fine); });
+        [-1, 1].forEach(d => { o += L([sp[i], [sp[i][0] - d * uy * 12 + ux * 11, sp[i][1] + d * ux * 12 + uy * 11]], WT.fine); });
       }
       return o;
     };
     s += feather([[262, 272], [200, 232], [128, 232], [82, 290], [70, 372]], [6, 25, 28, 20, 3]);
-    s += feather([[270, 272], [230, 226], [180, 208], [130, 212]], [6, 20, 19, 3]);
+    s += feather([[270, 272], [230, 228], [180, 212], [130, 216]], [6, 20, 19, 3]);
     s += feather([[258, 280], [196, 268], [146, 296], [126, 352], [134, 410]], [6, 21, 22, 15, 2]);
     // stand
     s += P([[258, 540], [306, 540], [312, 588], [252, 588]], WT.edge) + E(282, 589, 88, 12, WT.edge) + L([[270, 548], [268, 576]], WT.fine) + L([[292, 550], [296, 580]], WT.fine);

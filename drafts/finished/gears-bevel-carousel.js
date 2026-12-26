@@ -1,8 +1,8 @@
-/* The Corner Gears Carousel. A crank turns a flat shaft; a small bevel gear on its end meshes a big bevel gear
-   on the upright pole, so the turn goes round the corner and the carousel spins. The child cuts the missing
-   teeth, and puts riders on the empty poles. */
+/* Who Rides the Carousel? The bear turns the handle, the little wheel turns the big wheel round the corner, and
+   round go the seats. Numbers 1 to 4 follow the turn. The child's job: draw who is riding, paint the roof, and
+   fill the queue. */
 module.exports = {
-  rc: { cat: "K", type: 99, level: 2, title: "The Corner Gears Carousel", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 99, level: 2, title: "Who Rides the Carousel?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -17,7 +17,7 @@ module.exports = {
       return L(p, WT.bold) + L([pol(e[0], e[1], 13, t + 150), e, pol(e[0], e[1], 13, t - 150)], WT.bold, H); };
 
     // ---- the two bevel gears, in true perspective: both cones share the apex (OX, OY) ----
-    const OX = 330, OY = 714, R1 = 150, R2 = 81, N1 = 24, N2 = 13; // pitch radii; teeth in the same ratio
+    const OX = 340, OY = 870, R1 = 122, R2 = 66, N1 = 24, N2 = 13; // pitch radii; teeth in the same ratio
     const TILT = 0.27, CT = Math.cos(Math.asin(TILT)), IN = 0.66;  // look slightly down; IN = inner end of a tooth
     const proj = ([x, y, z]) => [OX + x, OY - y * CT + z * TILT];
     const depth = ([, y, z]) => y * TILT + z * CT;
@@ -26,7 +26,7 @@ module.exports = {
       return [(r + rr * n[0] / l) * Math.sin(a), -h + rr * n[1] / l, (r + rr * n[0] / l) * Math.cos(a)]; };
     const pin = (a, t, rr) => { const d = R1 * t, r = R2 * t, n = [R1, R2], l = Math.hypot(...n);
       return [d - rr * n[1] / l, (r + rr * n[0] / l) * Math.cos(a), (r + rr * n[0] / l) * Math.sin(a)]; };
-    const TH = 17;
+    const TH = 15;
     // one gear as a list of faces, far ones first
     const bevel = (f, N, a0, skip) => {
       const faces = [], q = 2 * Math.PI / N;
@@ -49,102 +49,98 @@ module.exports = {
     const visible = (f, t) => { const o = []; for (let i = 0; i <= 36; i++) o.push(proj(f(-Math.PI / 2 + i / 36 * Math.PI, t, 0))); return o; };
 
     // ---- the carousel ----
-    const CX = OX, FY = 578, TY = 320;                                  // floor and canopy rim heights
+    const CX = OX, FY = 732, TY = 292, RR = 272;                                  // floor and canopy rim heights
     const at = (a, r, y) => [CX + r * Math.sin(rad(a)), y + r * 0.17 * Math.cos(rad(a))];
     const pole = (a, r = 186) => { const [x, y] = at(a, r, FY), [, y2] = at(a, r, TY); let o = S([[x - 5, y2], [x + 5, y2], [x + 5, y], [x - 5, y]], WT.part, H);
       for (let t = y2 + 18; t < y - 10; t += 22) o += L([[x - 5, t + 7], [x + 5, t - 3]], WT.fine, H); return o + S(k.earc(x, y, 12, 4, 0, 360), WT.part); };
 
-    // sky
+    // sky: balloons, one still to draw
     const balloon = (x, y, r) => S(k.earc(x, y, r, r * 1.18, 0, 360), WT.part) + S([[x - 5, y + r * 1.18 + 9], [x, y + r * 1.18], [x + 5, y + r * 1.18 + 9]], WT.small, H) + L([[x, y + r * 1.18 + 9], [x - 8, y + r * 2], [x + 4, y + r * 2.7], [x - 4, y + r * 3.4]], WT.fine) + L(k.earc(x - r * 0.35, y - r * 0.4, r * 0.25, r * 0.4, 110, 220), WT.fine);
-    s += balloon(668, 262, 30) + balloon(724, 306, 24) + balloon(702, 228, 20);
-    // bunting
-    const bunt = k.smooth([[560, 400], [640, 440], [720, 440], [800, 405]], 6);
-    s += L(bunt, WT.small);
-    for (let i = 1; i < bunt.length - 1; i += 3) { const [x, y] = bunt[i]; s += S([[x - 9, y], [x + 9, y + 2], [x, y + 24]], WT.small, H); }
-
-    // back poles, centre pole
-    s += pole(130) + pole(230);
-    s += S([[CX - 20, TY], [CX + 20, TY], [CX + 20, FY + 4], [CX - 20, FY + 4]], WT.bold, H);
-    for (let y = 350; y < FY; y += 34) s += L([[CX - 20, y + 16], [CX + 20, y - 4]], WT.small, H);
+    s += balloon(690, 270, 32) + balloon(752, 322, 26) + balloon(736, 228, 21);
+    const dots = p => k.sample(p, 9).map(q => k.dot(q[0], q[1], 1, PREV)).join("");
+    s += dots(k.earc(684, 450, 30, 36, 0, 360, 40)) + dots([[684, 486], [676, 520], [690, 550], [680, 590]]);
 
     // canopy
-    const tip = [CX, 214], rim = []; for (let a = -90; a <= 90; a += 22.5) rim.push(at(a, 228, TY));
-    s += S([[CX - 228, TY], tip, [CX + 228, TY], ...rim.slice().reverse()], WT.edge, H);
+    const tip = [CX, 212], rim = []; for (let a = -90; a <= 90; a += 22.5) rim.push(at(a, RR, TY));
+    s += S([[CX - RR, TY], tip, [CX + RR, TY], ...rim.slice().reverse()], WT.edge, H);
     for (const p of rim.slice(1, -1)) s += L([tip, [(tip[0] + p[0]) / 2 + (p[0] - CX) * 0.01, (tip[1] + p[1]) / 2 + 7], p], WT.part);
     for (let i = 0; i < rim.length - 1; i++) { const a = rim[i], b = rim[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; s += S([a, [a[0], a[1] + 14], [m[0], m[1] + 30], [b[0], b[1] + 14], b], WT.part) + C(m[0], m[1] + 16, 4, WT.fine); }
-    s += L([[CX, 214], [CX, 196]], WT.part, H) + S([[CX, 196], [CX + 36, 202], [CX, 212]], WT.part, H);
+    s += L([[CX, 212], [CX, 193]], WT.part, H) + S([[CX, 193], [CX + 36, 200], [CX, 209]], WT.part, H);
+    for (const [x, y, r] of [[146, 281, 9], [193, 262, 7.5], [238, 243, 5.5]]) s += L(k.heartPts(x, y, r), WT.small, { close: true });
 
     // platform
-    s += S([...k.earc(CX, FY, 232, 40, 0, 180), [CX - 232, FY + 18], ...k.earc(CX, FY + 18, 232, 40, 180, 0)], WT.edge, H);
-    s += S(k.earc(CX, FY, 232, 40, 0, 360), WT.bold);
-    s += S(k.earc(CX, FY, 32, 7, 0, 360), WT.part);
-    for (let a = -75; a <= 75; a += 25) { const [x, y] = at(a, 232, FY); s += C(x, FY + 40 * Math.cos(rad(a)) + 9, 4.5, WT.small); }
+    s += S([...k.earc(CX, FY, RR, 40, 0, 180), [CX - RR, FY + 18], ...k.earc(CX, FY + 18, RR, 40, 180, 0)], WT.edge, H);
+    s += S(k.earc(CX, FY, RR, 40, 0, 360), WT.bold);
+    for (let a = -75; a <= 75; a += 25) { const [x] = at(a, RR, FY); s += C(x, FY + 40 * Math.cos(rad(a)) + 9, 4.5, WT.small); }
 
-    // front poles and riders
-    s += pole(-68) + pole(68) + pole(0);
-    // a duck rider, finished
-    { const [x] = at(-68, 186, FY), y = 488;
-      s += S([[x - 46, y - 6], [x - 62, y - 30], [x - 36, y - 20], [x - 12, y - 22], [x + 10, y - 20], [x + 16, y - 44], [x + 40, y - 46], [x + 44, y - 16], [x + 46, y + 6], [x + 30, y + 26], [x, y + 32], [x - 30, y + 24]], WT.bold);
-      s += C(x + 28, y - 52, 22, WT.bold) + C(x + 34, y - 57, 6, WT.small) + k.dot(x + 36, y - 57, 3, INK) + S([[x + 47, y - 54], [x + 68, y - 48], [x + 48, y - 40]], WT.part);
-      s += S([[x - 30, y - 2], [x - 6, y - 10], [x + 18, y - 4], [x + 4, y + 14], [x - 16, y + 14]], WT.part) + L([[x - 14, y + 2], [x + 6, y]], WT.fine);
-      s += L([[x - 18, y - 20], [x - 10, y - 32], [x + 8, y - 30], [x + 12, y - 20]], WT.part) + rivet(x, y - 8); }
-    // a snail rider, finished
-    { const [x] = at(68, 186, FY), y = 492;
-      s += S([[x - 58, y + 26], [x - 30, y + 14], [x + 20, y + 10], [x + 30, y - 30], [x + 44, y - 40], [x + 58, y - 30], [x + 56, y + 4], [x + 46, y + 26], [x + 10, y + 32], [x - 30, y + 32]], WT.bold);
-      for (const [a, b] of [[36, 26], [52, 62]]) s += L([[x + a, y - 34], [x + b, y - 60]], WT.part) + C(x + b, y - 62, 6, WT.part) + k.dot(x + b + 1, y - 62, 2.6, INK);
-      s += L([[x + 42, y - 14], [x + 48, y - 10], [x + 55, y - 13]], WT.small);
-      s += C(x - 6, y - 14, 36, WT.bold); const sp = []; for (let a = 0; a <= 720; a += 30) sp.push(pol(x - 6, y - 14, 30 - a / 28, a)); s += L(sp, WT.part); }
-    // the empty pole: a dotted saddle for the child's rider
-    { const [x, yy] = at(0, 186, FY), y = 512; s += k.dotted([[x - 34, y], [x - 26, y + 16], [x, y + 21], [x + 26, y + 16], [x + 34, y - 6], [x + 20, y], [x - 16, y + 2], [x - 34, y]], 8, 1.9); }
-    s += arrow(CX, FY - 4, 262, 58, 158, 116);
+    // three poles, wide apart
+    const PL = [CX - 196, CX, CX + 196];
+    const post = (x) => { let o = S([[x - 6, TY + 30], [x + 6, TY + 30], [x + 6, FY + 6], [x - 6, FY + 6]], WT.part, H);
+      for (let t = TY + 50; t < FY - 6; t += 22) o += L([[x - 6, t + 7], [x + 6, t - 3]], WT.fine, H); return o + S(k.earc(x, FY + 6, 14, 5, 0, 360), WT.part); };
+    for (const x of PL) s += post(x);
 
-    // ---- the cut-open box under the floor ----
-    s += S([[64, 634], [108, 628], [108, 880], [64, 880]], WT.part, H) + S([[552, 628], [596, 634], [596, 880], [552, 880]], WT.part, H);
-    for (let y = 648; y < 872; y += 26) for (const x of [64, 552]) s += L([[x + 4, y + 16], [x + 40, y]], WT.fine, H);
-    s += S([[50, 880], [612, 880], [612, 906], [50, 906]], WT.edge, H);
-    // upright pole down through the big gear into its bearing
-    s += S([[OX - 14, FY + 40], [OX + 14, FY + 40], [OX + 14, OY + R2 * CT], [OX - 14, OY + R2 * CT]], WT.bold, H);
-    for (const y of [644, 668]) s += L([[OX - 14, y], [OX + 14, y]], WT.small, H);
+    // a carousel horse, facing right; (x, y) is the middle of its body
+    const horse = (x, y) => { const T = pts => pts.map(([u, v]) => [x + u * 0.9, y + v * 0.9]); let o = "";
+      const leg = p => S(T(k.ribbon(p, [12, 8, 6])), WT.part) + S(T([[p[2][0] - 8, p[2][1] - 3], [p[2][0] + 7, p[2][1] - 3], [p[2][0] + 10, p[2][1] + 11], [p[2][0] - 10, p[2][1] + 11]]), WT.part, H);
+      o += S(T([[-48, -14], [-70, -24], [-88, -8], [-90, 20], [-82, 44], [-74, 20], [-66, 36], [-62, 8], [-46, 4]]), WT.bold);
+      o += leg([[-34, 12], [-62, 30], [-58, 60]]) + leg([[36, 8], [62, 28], [50, 54]]);
+      o += S(T(k.earc(-4, 0, 54, 30, 0, 360, 30)), WT.edge);
+      o += leg([[-20, 14], [-42, 42], [-32, 68]]) + leg([[42, 6], [76, 16], [70, 46]]);
+      o += S(T([[18, -14], [32, -54], [52, -74], [72, -68], [98, -42], [96, -26], [80, -22], [62, -38], [52, 6]]), WT.edge);
+      o += S(T([[44, -68], [46, -92], [60, -72]]), WT.part, H) + S(T([[46, -72], [28, -66], [32, -50], [18, -42], [24, -26], [10, -16], [26, -10], [40, -40]]), WT.bold);
+      o += C(...T([[66, -52]])[0], 6, WT.small) + k.dot(...T([[68, -51]])[0], 3, INK) + k.dot(...T([[90, -34]])[0], 2.2, INK) + L(T([[80, -28], [88, -28], [94, -31]]), WT.small);
+      // saddle cloth
+      o += S(T([[-28, -28], [16, -30], [20, 8], [8, 2], [-4, 14], [-16, 2], [-30, 10]]), WT.part) + L(k.starPts(x - 5, y - 9, 8, 3.5), WT.fine, { close: true, soft: false });
+      return o; };
+
+    // 1: a finished rider shows how: a mouse holding the pole
+    { const x = PL[0], y = 610;
+      s += horse(x, y);
+      s += L([[x - 34, y - 42], [x - 58, y - 38], [x - 66, y - 60], [x - 54, y - 76]], WT.part);
+      s += S([[x - 40, y - 24], [x - 36, y - 62], [x - 22, y - 74], [x - 6, y - 64], [x - 2, y - 24]], WT.bold);
+      s += C(x - 36, y - 114, 13, WT.bold) + C(x - 6, y - 119, 13, WT.bold) + C(x - 19, y - 94, 23, WT.bold) + k.dot(x - 15, y - 100, 3, INK) + k.dot(x - 2, y - 99, 3, INK) + C(x + 4, y - 89, 4.5, WT.part) + L([[x - 14, y - 82], [x - 8, y - 79], [x - 2, y - 82]], WT.small);
+      s += S(k.ribbon([[x - 18, y - 60], [x - 6, y - 50], [x - 1, y - 54]], [6, 5, 4]), WT.part) + C(x, y - 55, 7, WT.part);
+      s += S(k.ribbon([[x - 26, y - 28], [x - 2, y - 24], [x - 4, y + 4]], [8, 7, 6]), WT.part) + S(k.earc(x + 2, y + 8, 10, 6, 0, 360), WT.part); }
+    // 2: a horse waiting: draw who rides it
+    s += horse(PL[1], 610);
+    // 3: only a saddle on the pole: draw the animal, then its rider
+    { const x = PL[2], y = 610;
+      s += S([[x - 36, y - 30], [x - 24, y - 20], [x, y - 17], [x + 24, y - 20], [x + 36, y - 34], [x + 32, y - 2], [x + 16, y + 8], [x - 18, y + 8], [x - 32, y - 2]], WT.bold) + L([[x - 24, y - 6], [x, y - 2], [x + 24, y - 6]], WT.fine);
+      s += dots(k.smooth([[x + 16, y - 20], [x + 26, y - 52], [x + 34, y - 76], [x + 56, y - 82], [x + 68, y - 68], [x + 58, y - 58], [x + 46, y - 62], [x + 42, y - 40], [x + 46, y - 12], [x + 34, y + 16], [x + 6, y + 30], [x - 26, y + 26], [x - 46, y + 6], [x - 58, y - 24], [x - 36, y - 14]], 8));
+      s += k.dot(x + 52, y - 71, 2.6, PREV); }
+    s += arrow(CX, FY - 2, RR + 22, 62, 152, 112);
+
+    // ---- under the floor: the gears ----
+    const GY = OY + R2 * CT;
+    s += S([[OX - 14, FY + 58], [OX + 14, FY + 58], [OX + 14, GY], [OX - 14, GY]], WT.bold, H);
 
     // ---- the big gear: a drum under its teeth ----
-    const GY = OY + R2 * CT;
-    s += S([...k.earc(OX, GY + 30, R1, R1 * TILT, 0, 180), [OX - R1, GY], ...k.earc(OX, GY, R1, R1 * TILT, 180, 0)], WT.edge, H);
-    for (let a = 20; a < 180; a += 28) { const x = OX + R1 * Math.cos(rad(a)), y = GY + R1 * TILT * Math.sin(rad(a)); s += rivet(x, y + 17); }
-    s += S([[OX - 22, GY + 40], [OX + 22, GY + 40], [OX + 30, 880], [OX - 30, 880]], WT.part, H) + rivet(OX - 16, 872) + rivet(OX + 16, 872);
+    s += S([...k.earc(OX, GY + 22, R1, R1 * TILT, 0, 180), [OX - R1, GY], ...k.earc(OX, GY, R1, R1 * TILT, 180, 0)], WT.edge, H);
+    for (let a = 20; a < 180; a += 28) { const x = OX + R1 * Math.cos(rad(a)), y = GY + R1 * TILT * Math.sin(rad(a)); s += rivet(x, y + 12); }
 
-    // the gap where the child's teeth go: the front-left of the big gear
-    const gone = a => { const d = Math.atan2(Math.sin(a), Math.cos(a)) * 180 / Math.PI; return d > -82 && d < -8; };
     s += S(ring(big, 1), WT.bold, H);
-    s += bevel(big, N1, Math.PI / 2, gone);
+    s += bevel(big, N1, Math.PI / 2, () => false);
     s += S(ring(big, IN), WT.bold, H);
-    // the hub on top of the big gear
     const HY = OY + R2 * IN * CT;
-    s += S(k.earc(OX, HY, 58, 58 * TILT, 0, 360), WT.part);
-    s += S([[OX - 14, FY + 40], [OX + 14, FY + 40], ...k.earc(OX, HY, 14, 4, 0, 180)], WT.bold, H);
-    for (const y of [644, 668]) s += L([[OX - 14, y], [OX + 14, y]], WT.small, H);
-    // dotted guides for the missing teeth
-    for (let i = 0; i < N1; i++) { const a = Math.PI / 2 + i * 2 * Math.PI / N1; if (!gone(a)) continue;
-      const q = 2 * Math.PI / N1; s += k.dotted([big(a - q * 0.29, 1, 0), big(a - q * 0.17, 1, TH), big(a + q * 0.17, 1, TH), big(a + q * 0.29, 1, 0)].map(proj), 6, 1.7) + k.dotted([big(a, IN, TH * IN), big(a, 1, TH)].map(proj), 8, 1.4); }
-
+    s += S(k.earc(OX, HY, 46, 46 * TILT, 0, 360), WT.part);
+    s += S([[OX - 14, FY + 58], [OX + 14, FY + 58], ...k.earc(OX, HY, 14, 4, 0, 180)], WT.bold, H);
     // ---- the flat shaft and the little gear (half a tooth off, so they mesh) ----
-    const PX = OX + R1, SX = 676;
-    s += S([[PX, OY - 12], [SX, OY - 12], [SX, OY + 12], [PX, OY + 12]], WT.bold, H);
-    // bearing post on the box wall
-    s += S([[556, OY - 28], [592, OY - 28], [592, OY + 28], [556, OY + 28]], WT.bold, H) + rivet(564, OY - 19) + rivet(584, OY - 19) + rivet(564, OY + 19) + rivet(584, OY + 19);
-    // pinion: its teeth sit between those of the big gear where they touch (at the bottom)
+    const PX = OX + R1, SX = 604;
+    s += S([[PX, OY - 11], [SX, OY - 11], [SX, OY + 11], [PX, OY + 11]], WT.bold, H);
+    s += S([[522, OY + 20], [548, OY + 20], [556, 1006], [514, 1006]], WT.bold, H) + S([[520, OY - 24], [550, OY - 24], [550, OY + 24], [520, OY + 24]], WT.bold, H) + rivet(535, OY - 16) + rivet(535, OY + 16);
     s += S(ring(pin, 1), WT.bold, H);
     s += bevel(pin, N2, Math.PI + Math.PI / N2, () => false);
-    s += S([...k.earc(PX, OY, 24, R2 * CT, -90, 90), [PX, OY + R2 * CT]], WT.part, H) + S(k.earc(PX, OY, 24, R2 * CT, 0, 360), WT.bold);
-    s += S(k.earc(PX + 6, OY, 10, 30, 0, 360), WT.part) + S([[PX + 6, OY - 12], [556, OY - 12], [556, OY + 12], [PX + 6, OY + 12]], WT.part, H) + L([[PX + 12, OY - 2], [552, OY - 2]], WT.fine, H);
+    s += S([...k.earc(PX, OY, 20, R2 * CT, -90, 90), [PX, OY + R2 * CT]], WT.part, H) + S(k.earc(PX, OY, 20, R2 * CT, 0, 360), WT.bold);
+    s += S(k.earc(PX + 5, OY, 9, 25, 0, 360), WT.part) + S([[PX + 5, OY - 11], [520, OY - 11], [520, OY + 11], [PX + 5, OY + 11]], WT.part, H);
 
     // ---- the crank and the bear who turns it ----
-    s += C(SX, OY, 58, WT.edge) + C(SX, OY, 47, WT.part);
-    for (let a = 15; a < 360; a += 60) s += L([[SX, OY], pol(SX, OY, 47, a)], WT.bold, H);
-    s += C(SX, OY, 15, WT.bold) + C(SX, OY, 5, WT.part);
-    const hx = SX + 24, hy = OY + 34;
-    s += arrow(SX, OY, 76, 76, 228, 296);
+    s += C(SX, OY, 56, WT.edge) + C(SX, OY, 45, WT.part);
+    for (let a = 15; a < 360; a += 60) s += L([[SX, OY], pol(SX, OY, 45, a)], WT.bold, H);
+    s += C(SX, OY, 14, WT.bold) + C(SX, OY, 5, WT.part);
+    const hx = SX + 28, hy = OY + 26;
+    s += arrow(SX, OY, 72, 72, 228, 300);
 
-    const BX = 724, DOWN = 46;                       // he stands a step lower, so he reaches up to the handle
+    const BX = 718, DOWN = 118;
     s += `<g transform="translate(0 ${DOWN})">`;
     s += S(k.earc(BX - 18, 874, 24, 12, 0, 360), WT.bold) + S(k.earc(BX + 26, 874, 24, 12, 0, 360), WT.bold);
     s += S([[BX - 22, 780], [BX + 16, 770], [BX + 46, 794], [BX + 52, 836], [BX + 40, 868], [BX + 4, 874], [BX - 26, 862], [BX - 34, 824]], WT.edge);
@@ -154,18 +150,12 @@ module.exports = {
     for (const x of [BX - 15, BX + 7]) s += C(x, 742, 6, WT.small) + k.dot(x - 2, 743, 3, INK);
     s += S(k.ribbon([[BX - 22, 806], [BX - 48, 774], [hx - 4, hy - DOWN + 6]], [12, 10, 8]), WT.bold) + "</g>";
     s += S(k.ribbon([[hx - 10, hy - 7], [hx + 8, hy + 2]], [7, 7]), WT.bold) + C(hx, hy, 11, WT.part) + L([[hx - 6, hy - 7], [hx + 1, hy - 2]], WT.fine) + L([[hx - 9, hy - 2], [hx - 2, hy + 3]], WT.fine);
-    s += S([[622, 926], [800, 926], [800, 948], [622, 948]], WT.bold, H);
-
-    for (const x of [648, 764]) s += S([[x, 948], [x + 16, 948], [x + 20, 1008], [x - 4, 1008]], WT.bold, H);
-
-    // ---- the ground: grass, and tools for a gear cutter ----
-    for (let x = 56; x < 790; x += 48) s += L([[x, 1016], [x + 4, 1006], [x + 8, 1015], [x + 12, 1001], [x + 15, 1016], [x + 22, 1008]], WT.small, H);
-    // spare gears lying about
-    for (const [x, y, r, n] of [[120, 950, 32, 10], [180, 972, 19, 8], [610, 981, 24, 9]]) s += S(k.gearPts(x, y, r, n), WT.part, H) + C(x, y, r * 0.55, WT.small) + C(x, y, r * 0.2, WT.small);
-    // a file and a little hammer
-    s += S([[270, 950], [390, 940], [412, 944], [392, 954], [272, 964]], WT.part, H) + S([[226, 951], [270, 948], [272, 967], [228, 968]], WT.bold);
-    for (let x = 290; x < 386; x += 12) s += L([[x, 961 - (x - 290) * 0.08], [x + 8, 950 - (x - 290) * 0.08]], WT.fine, H);
-    s += S([[462, 964], [556, 944], [558, 954], [464, 974]], WT.part, H) + S([[548, 926], [576, 920], [586, 968], [558, 974]], WT.bold, H);
+    s += L([[50, 1008], [800, 1008]], WT.bold);
+    for (const x of [62, 100, 176, 640, 780]) s += L([[x - 10, 1008], [x - 7, 998], [x - 3, 1007], [x, 993], [x + 3, 1008]], WT.small, H);
+    // 1 the bear turns the handle, 2 the little wheel, 3 the big wheel, and round go the horses
+    const num = (x, y, n) => C(x, y, 17, WT.part) + k.text(x, y + 9, n, { size: 26, anchor: "middle", font: "gear", weight: 700 });
+    s += num(690, 814, "1") + num(486, 790, "2") + num(160, 874, "3");
+    s += arrow(OX, OY + 30, 170, 56, 166, 126);
     return s;
   }
 };

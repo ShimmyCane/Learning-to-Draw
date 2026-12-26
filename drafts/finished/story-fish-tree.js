@@ -1,4 +1,4 @@
-// Why Is a Fish in the Tree? Picture 4 is drawn; the fish leads through pictures 1 and 3; the child tells how.
+// Why Is a Fish in the Tree? 1: a hook from outside the picture. 3: a bird's feet. The child finishes both and draws 2.
 module.exports = {
   rc: { cat: "K", type: 91, level: 2, title: "Why Is a Fish in the Tree?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -38,8 +38,25 @@ module.exports = {
     const wave = (x, y, n, o) => { const p = []; for (let i = 0; i <= n * 12; i++) p.push([x + i * 2.4, y - 6 * Math.abs(Math.sin(i / 12 * Math.PI))]); return L(p, W.part, Object.assign({ soft: false }, o)); };
     const scene = x => L([[x + 2, 396], [x + 70, 390], [x + 120, 400], [x + 150, 424], [x + 238, 420]], W.part, faint) + wave(x + 152, 434, 2, faint) + L([[x + 26, 394], [x + 28, 362]], W.part, faint) + L(k.smooth([[x + 14, 362], [x + 4, 346], [x + 12, 330], [x + 28, 322], [x + 46, 330], [x + 54, 348], [x + 42, 362], [x + 28, 358], [x + 14, 362]]), W.part, faint);
     panels();
-    s += fish(212, 420, 0.34, 0, "calm") + wave(170, 438, 3) + E(174, 396, 4, 4, W.small) + E(166, 380, 3, 3, W.small);
-    s += fish(660, 312, 0.46, 34, "fly") + S([[706, 420], [700, 398], [714, 406], [720, 386], [728, 408], [744, 396], [738, 420]], W.part) + E(696, 374, 4, 6, W.small) + E(724, 362, 3, 5, W.small);
+    // 1: a worm on a hook comes down from outside the picture: who is holding the line?
+    s += fish(135, 396, 0.55, 14, "fly") + wave(64, 432, 3) + wave(176, 438, 2) + E(70, 366, 5, 5, W.small) + E(80, 345, 3, 3, W.small);
+    s += L([[236, 196], [230, 282]], W.part) + L([[230, 282], [230, 346], [220, 358], [208, 354], [204, 340], [211, 346]], W.bold, { soft: false });
+    { const worm = [[206, 296], [222, 290], [234, 302], [230, 320], [222, 332], [232, 346], [250, 344]]; s += S(k.ribbon(worm, [10, 9, 8, 8, 8, 7, 4]), W.part); }
+    s += L([[228, 312], [240, 316]], W.fine) + L([[216, 328], [228, 336]], W.fine) + L([[226, 344], [228, 356]], W.fine) + eye(207, 290, 4.5) + eye(216, 287, 4.5) + L([[202, 299], [206, 303], [212, 301]], W.small);
+    // 3: a great bird has him: only its tummy and feet are in the picture
+    s += fish(678, 372, 0.55, 8, "fly");
+    for (const x of [650, 712]) {
+      s += S([[x - 7, 250], [x + 7, 250], [x + 6, 318], [x - 6, 318]], W.bold, H);
+      for (let y = 266; y < 310; y += 13) s += L([[x - 7, y], [x + 7, y + 3]], W.fine);
+      for (const e of [-1, 1]) {
+        s += S(k.ribbon([[x, 318], [x + e * 15, 322], [x + e * 23, 335], [x + e * 22, 348]], [8, 7, 6, 4]), W.part);
+        s += S([[x + e * 18, 346], [x + e * 26, 345], [x + e * 16, 364]], W.small, H) + L([[x + e * 14, 318], [x + e * 19, 328]], W.fine);
+      }
+      s += S(k.circ(x, 318, 10, 24), W.part);
+    }
+    { const belly = [[610, 196], [612, 226]]; for (let i = 0; i < 6; i++) belly.push([620 + i * 25, 252 + 16 * Math.sin((i + 0.5) / 6 * Math.PI)], [633 + i * 25, 266 + 14 * Math.sin((i + 0.5) / 6 * Math.PI)]); belly.push([772, 230], [774, 196]); s += S(belly, W.edge); }
+    for (const [x, y] of [[640, 222], [676, 232], [712, 228], [744, 216], [660, 250], [698, 254]]) s += L([[x - 12, y - 6], [x, y + 6], [x + 12, y - 6]], W.small);
+    s += leaf(590, 312, 60, 1.3) + leaf(756, 318, 120, 1.1) + wave(590, 438, 3, faint) + E(652, 420, 4, 7, W.small) + E(682, 434, 3, 6, W.small);
 
     s += frame() + four();
     s += L([[52, 950], [220, 944], [420, 954], [540, 950]], W.bold);
@@ -56,12 +73,10 @@ module.exports = {
     for (const x of [760, 778]) s += L([[x, 944], [x + 4, 866]], W.part) + E(x + 4, 874, 6, 18, W.small);
     // clue: a fishing rod, its line up in the tree
     s += S(k.ribbon([[80, 950], [106, 840], [170, 766]], [5, 4, 2]), W.part) + E(98, 884, 13, 13) + k.dot(98, 884, 4, k.INK) + L([[170, 766], [222, 800], [262, 772], [300, 790]], W.fine) + L([[300, 790], [304, 806], [294, 812], [290, 802]], W.part);
-    // clue: a spring-loaded plank with a gear latch
-    s += S([[120, 966], [240, 966], [240, 982], [120, 982]], W.bold, H); const sp = []; for (let i = 0; i <= 100; i++) { const t = i / 100; sp.push([204 + 22 * Math.sin(t * 10 * Math.PI), 964 - t * 74]); } s += L(sp, W.part);
-    s += S([[112, 934], [116, 920], [240, 874], [246, 890]], W.bold, H) + S(k.gearPts(130, 956, 17, 8), W.part, H) + k.dot(130, 956, 4, k.INK);
-    // clue: a storm cloud that picked something up
-    s += S(k.smooth([[596, 560], [580, 540], [592, 518], [608, 512], [630, 516], [634, 496], [656, 484], [688, 484], [708, 498], [712, 514], [730, 506], [752, 512], [766, 536], [756, 556], [730, 564], [690, 560], [650, 566], [620, 560], [596, 560]]), W.bold);
-    s += L([[650, 570], [712, 586], [648, 600], [700, 616], [656, 628], [688, 642], [668, 654], [678, 668]], W.part) + E(724, 606, 4, 7, W.small) + E(630, 624, 4, 7, W.small);
+    // clue: a tipped bucket by the rod
+    s += S([[150, 942], [214, 926], [236, 978], [174, 996]], W.bold, H) + S(k.earc(152, 969, 14, 31, 0, 360).map(([x, y]) => [x + (y - 969) * 0.4, y]), W.part) + L([[150, 940], [190, 902], [236, 978]], W.small) + S(k.smooth([[132, 990], [104, 996], [112, 1008], [160, 1006], [156, 994], [132, 990]]), W.small);
+    // clue: great feathers drifting down
+    for (const [x, y, a, z] of [[660, 590, 35, 1], [720, 720, 120, 1.3], [610, 838, 160, 0.9]]) { const p = pen(x, y, z, a); s += p.S([[-40, 0], [-20, -13], [12, -14], [40, 0], [14, 10], [6, 4], [-2, 12], [-24, 9]], W.part) + p.L([[-52, 2], [30, 0]], W.small) + p.L([[-18, 1], [-8, -9]], W.fine) + p.L([[2, 1], [12, -9]], W.fine); }
     // the cat who would like to know too
     s += S([[462, 1002], [458, 966], [470, 946], [496, 946], [508, 966], [508, 1002]], W.part) + L([[506, 1000], [528, 996], [530, 974]], W.bold) + S([[460, 946], [456, 912], [472, 924], [494, 924], [510, 912], [506, 946], [484, 956]], W.bold) + eye(472, 936, 6) + eye(494, 936, 6) + L([[466, 948], [444, 946]], W.fine) + L([[500, 948], [522, 944]], W.fine);
     for (const [x, y] of [[70, 1000], [290, 990], [370, 1004]]) s += tuft(x, y);

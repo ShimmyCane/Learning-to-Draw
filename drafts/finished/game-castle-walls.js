@@ -1,6 +1,6 @@
 // Castle Walls: boxes game on a castle wall. Join two bolts with mortar; close a brick, mark it, go again. 25 bricks, most wins.
 module.exports = {
-  rc: { cat: "K", type: 95, level: 2, title: "Castle Walls", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 95, level: 2, title: "Castle Walls", how: "Draw a line. Close a brick, go again. Most bricks wins!", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -150,7 +150,7 @@ module.exports = {
     // the most bricks wins
     {
       const x = 195, y = 910;
-      s += box(x, y, 460, 100);
+      s += box(x, y, 460, 100) + num(x + 14, y + 22, 4);
       s += crown(x + 40, y + 22) + head(A, x + 40, y + 70, 0.4);
       for (let i = 0; i < 3; i++) s += box(x + 78 + i * 52, y + 38, 46, 32, WT.bold) + markA(x + 101 + i * 52, y + 54, 11);
       s += L([[x + 254, y + 10], [x + 254, y + 90]], WT.fine, H);

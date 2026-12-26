@@ -1,6 +1,6 @@
 // Tower Vines: take turns joining two neighbour windows (side, up or slant). One vine to a window, no crossing; last vine wins.
 module.exports = {
-  rc: { cat: "K", type: 98, level: 2, title: "Tower Vines", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 98, level: 2, title: "Tower Vines", how: "Take turns joining two next-door windows. Last vine wins!", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -125,8 +125,10 @@ module.exports = {
     const v2 = (p, q, kind) => { let o = L([p, q], WT.bold, H); const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; return o + (kind === A ? leaf(m[0], m[1], -1.1, 0.8) : flower(m[0], m[1], 6)); };
     [[55, 342, 1, A], [55, 500, 2, B]].forEach(([x, y, n, who]) => {
       s += box(x, y, 140, 148) + num(x + 14, y + 22, n) + head(who, x + 72, y + 44, 0.45);
-      const p = [x + 36, y + 120], q = [x + 92, y + 88];
-      s += v2(p, q, who) + w2(...p) + w2(...q) + w2(x + 36, y + 88) + w2(x + 92, y + 120) + pencil(x + 130, y + 62, x + 100, y + 84);
+      const a = [x + 36, y + 122], b = [x + 92, y + 122], c = [x + 36, y + 84], d = [x + 92, y + 84];
+      // card 2 carries on from card 1: the first vine is still there
+      s += v2(a, b, A) + (n === 2 ? v2(c, d, B) : "") + [a, b, c, d].map(q => w2(...q)).join("");
+      s += n === 1 ? pencil(x + 123, y + 93, x + 98, y + 115) : pencil(x + 130, y + 56, x + 102, y + 79);
     });
     // never cross
     { const x = 655, y = 342;

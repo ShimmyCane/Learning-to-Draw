@@ -11,6 +11,7 @@
 <body>
 <main>
   <div class="bar"><a class="round" href="grownups.html" aria-label="Back">←</a><span id="count" role="status"></span></div>
+  <div class="middle" id="batches"></div>
   <h2 id="title"></h2>
   <p class="small">Tap the ones you like. 🔍 looks closer.</p>
   <div class="four" id="four"></div>
@@ -23,33 +24,49 @@
 <script>
 /* One idea at a time: A and its riffs. Tap to pick any number. "Next" records the rest as not picked. */
 (function () {
-  const $ = id => document.getElementById(id), sets = LTD_SKETCHES;
-  if (!sets.length) { $("count").textContent = "No sketches waiting"; $("prev").hidden = $("next").hidden = true; return; }
+  const $ = id => document.getElementById(id), all = LTD_SKETCHES;
+  if (!all.length) { $("count").textContent = "No sketches waiting"; $("prev").hidden = $("next").hidden = true; return; }
   const answer = o => ["", "younger", "older"].map(w => APP.latest(o.code, "pick", w)).filter(Boolean).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
   const seen = s => s.options.every(answer), picked = o => { const a = answer(o); return !!a && a.score === 1; };
   const say = (o, score) => APP.addReview({ code: o.code, kind: "rating", reason: "pick", score });
-  let at = Math.max(0, sets.findIndex(s => !seen(s)));
+  const batches = [...new Set(all.map(s => s.batch))];   // one tab for each source of ideas
+  let batch, sets, at, moved = false;
+  function open(name) {
+    batch = name; sets = all.filter(s => s.batch === name); at = Math.max(0, sets.findIndex(s => !seen(s)));
+    history.replaceState(null, "", "#" + encodeURIComponent(name));
+  }
+  const fresh = () => batches.filter(b => all.some(s => s.batch === b && !seen(s)));
+  const asked = () => batches.find(b => "#" + encodeURIComponent(b) === location.hash);
+  const linked = asked();
+  open(linked || fresh().pop() || batches[0]);              // the newest batch with something to see
   function show() {
+    $("batches").innerHTML = batches.map(b => `<button class="big ${b === batch ? "go" : "quiet"}" type="button" data-batch="${APP.esc(b)}" aria-pressed="${b === batch}">${APP.esc(b)} · ${all.filter(s => s.batch === b && !seen(s)).length} new</button>`).join("");
     const s = sets[at];
     $("title").textContent = s.title;
     $("count").textContent = `${at + 1} of ${sets.length} · ${sets.flatMap(x => x.options).filter(picked).length} picked`;
     $("four").innerHTML = s.options.map((o, i) => `<div class="choice"><button class="pic" type="button" data-i="${i}" aria-pressed="${picked(o)}" aria-label="${o.letter}: ${APP.esc(o.title)}"><img src="${APP.esc(o.src)}" alt=""></button><div><b>${o.letter}</b><button class="look" type="button" data-look="${i}" aria-label="Look closer at ${o.letter}">🔍</button></div></div>`).join("");
     $("prev").disabled = !at; $("next").textContent = at === sets.length - 1 ? "Done" : "Next ›";
   }
+  $("batches").addEventListener("click", e => {
+    const b = e.target.closest("[data-batch]");
+    if (b) { moved = true; open(b.dataset.batch); show(); }
+  });
   $("four").addEventListener("click", e => {
     const look = e.target.closest("[data-look]"), pic = e.target.closest("[data-i]");
     if (look) { $("zoomImg").src = sets[at].options[+look.dataset.look].src; $("zoom").hidden = false; $("shut").focus(); }
-    else if (pic) { const o = sets[at].options[+pic.dataset.i]; say(o, picked(o) ? 0 : 1); }
+    else if (pic) { moved = true; const o = sets[at].options[+pic.dataset.i]; say(o, picked(o) ? 0 : 1); }
   });
   $("shut").addEventListener("click", () => { $("zoom").hidden = true; });
   document.addEventListener("keydown", e => { if (e.key === "Escape") $("zoom").hidden = true; });
-  $("prev").addEventListener("click", () => { at--; show(); scrollTo(0, 0); });
+  $("prev").addEventListener("click", () => { moved = true; at--; show(); scrollTo(0, 0); });
   $("next").addEventListener("click", () => {
-    sets[at].options.filter(o => !answer(o)).forEach(o => say(o, 0));
+moved = true;     sets[at].options.filter(o => !answer(o)).forEach(o => say(o, 0));
     if (at === sets.length - 1) { location.href = "grownups.html"; return; }
     at++; show(); scrollTo(0, 0);
   });
-  APP.onReviews = show; show(); APP.init();
+  // once the saved picks arrive, go to the first unseen set unless a tap has already moved on
+  APP.onReviews = () => { if (!moved) open(linked || fresh().pop() || batch); show(); };
+  show(); APP.init();
 })();
 </script>
 </body>

@@ -54,7 +54,7 @@ module.exports = {
     s += S(mir(cover), WT.bold) + scal(580, 500) + scal(609, 500) + scal(594, 523);
 
     // ---------- body ----------
-    const body = [[425, 420], [340, 446], [292, 530], [282, 640], [312, 734], [368, 790], [425, 804], [482, 790], [538, 734], [568, 640], [558, 530], [510, 446]];
+    const body = [[425, 420], [354, 450], [292, 530], [282, 640], [312, 734], [368, 790], [425, 804], [482, 790], [538, 734], [568, 640], [558, 530], [496, 450]];
     s += S(body, WT.edge) + scallops(body, (x, y) => x < 420 && y > 500);
     s += scal(436, 560) + scal(465, 560) + scal(450, 583);
 
@@ -63,7 +63,7 @@ module.exports = {
     s += S(head, WT.edge);
     const disc = d => [[425, 334], [425 + d * 44, 298], [425 + d * 102, 302], [425 + d * 134, 352], [425 + d * 128, 420], [425 + d * 90, 460], [425 + d * 38, 464], [425, 440]];
     const inDisc = (x, y) => inside([x, y], disc(-1)) || inside([x, y], disc(1));
-    for (let y = 270, row = 0; y < 505; y += 21, row++) for (let x = 282 + (row % 2) * 12; x < 424; x += 25) if (fits(head, x, y, 9) && !inDisc(x - 10, y) && !inDisc(x + 10, y) && !inDisc(x, y + 8)) s += scal(x, y, 9);
+    for (let y = 270, row = 0; y < 505; y += 21, row++) for (let x = 282 + (row % 2) * 12; x < 424; x += 25) if (fits(head, x, y, 9) && !inDisc(x - 10, y) && !inDisc(x + 10, y) && !inDisc(x, y + 8) && !inDisc(x - 9, y - 5) && !inDisc(x + 9, y - 5)) s += scal(x, y, 9);
     s += L(disc(-1), WT.bold) + L(disc(1), WT.bold);
     [-1, 1].forEach(d => {
       const x = 425 + d * 66;
@@ -82,7 +82,7 @@ module.exports = {
     s += leaf(92, 930, 2.5, 40) + leaf(92, 930, 1.5, 46) + leaf(730, 778, -1.2, 46) + leaf(770, 776, 0.9, 30);
     // talons over the branch
     [360, 490].forEach(x => {
-      [-24, 0, 24].forEach(a => { s += S(k.ribbon([[x + a * 0.7, 794], [x + a, 818], [x + a, 836]], [11, 10, 8]), WT.bold) + S([[x + a - 7, 838], [x + a + 7, 838], [x + a + 1, 858]], WT.part, { soft: false }); });
+      [-24, 24, 0].forEach(a => { s += S(k.ribbon([[x + a * 0.7, 794], [x + a, 818], [x + a, 836]], [11, 10, 8]), WT.bold) + S([[x + a - 7, 838], [x + a + 7, 838], [x + a + 1, 858]], WT.part, { soft: false }); });
     });
 
     // ---------- a little owl below, barely begun ----------

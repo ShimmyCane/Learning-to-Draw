@@ -1,8 +1,9 @@
 // Snail Trail: a two-player pencil game on a garden bed. Take turns drawing your snail's trail one square
 // up, down or sideways. Never into a square with a trail, a snail or anything growing. No way to move: you lose.
-// Every move fills a square, so the game always ends.
+// Every move fills a square, so the game always ends. The bed is the same turned upside down, so the second
+// player can always answer a move: no first-player head start.
 module.exports = {
-  rc: { cat: "K", type: 96, level: 2, title: "Snail Trail", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 96, level: 2, title: "Snail Trail", how: "Draw your trail 1 square. Trap the other snail!", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -32,8 +33,9 @@ module.exports = {
       return o;
     };
 
+    s += k.text(60, 192, "Not across trails or plants. Can't move? You lose!", { size: 25, font: "gear" });
     // ---------- the garden bed ----------
-    const N = 6, CS = 104, X0 = 113, Y0 = 221, XE = X0 + N * CS, YE = Y0 + N * CS;
+    const N = 6, CS = 101, X0 = 122, Y0 = 231, XE = X0 + N * CS, YE = Y0 + N * CS;
     const mid = (c, r) => [X0 + c * CS + CS / 2, Y0 + r * CS + CS / 2];
     s += box(X0 - 17, Y0 - 17, N * CS + 34, N * CS + 34, WT.edge) + box(X0, Y0, N * CS, N * CS, WT.bold);
     for (const x of [X0 - 9, XE + 9]) for (const y of [Y0 - 9, YE + 9]) s += C(x, y, 5, WT.small) + L([[x - 3, y + 2], [x + 3, y - 2]], WT.fine, H);
@@ -57,14 +59,9 @@ module.exports = {
     };
     s += toadstool(...mid(2, 1)) + rocks(...mid(4, 2)) + cabbage(...mid(1, 3)) + pot(...mid(3, 4));
 
-    // the snails at home in opposite corners, each with one square already crawled
+    // the snails at home in opposite corners: no trails yet
     const [ax, ay] = mid(0, 0), [bx, by] = mid(5, 5);
-    const slime = (x0, y0, x1, y1) => {
-      const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push([x0 + (x1 - x0) * t + (y1 !== y0 ? Math.sin(t * Math.PI * 4) * 7 : 0), y0 + (y1 - y0) * t + (x1 !== x0 ? Math.sin(t * Math.PI * 4) * 7 : 0)]); }
-      return L(pts, WT.edge);
-    };
-    s += slime(ax, ay + 24, ax, ay + 118) + snail(ax + 2, ay + 12, 1, false);
-    s += k.dotted([[bx - 62, by + 22], [bx - 112, by + 22]], 12, 4.5, INK) + snail(bx - 4, by + 6, -1, true);
+    s += snail(ax + 2, ay + 12, 1, false) + snail(bx - 4, by + 6, -1, true);
 
     // ---------- round the bed: flowers, carrots, a watering can ----------
     const flower = (x, y, h) => {
@@ -76,34 +73,33 @@ module.exports = {
       [-14, 0, 14].map(d => L([[x, y - 5], [x + d * 0.5, y - 20], [x + d, y - 32]], WT.part)).join("");
     s += flower(70, 372, 80) + flower(80, 520, 55) + carrot(73, 600) + carrot(73, 710) + flower(70, 845, 60);
     s += flower(778, 300, 62) + flower(772, 438, 80) + carrot(777, 492) + flower(778, 840, 70);
-    s += L(k.earc(765, 668, 13, 18, 185, 355), WT.bold) + S([[776, 674], [794, 650], [798, 655], [778, 692]], WT.part, H) + S([[791, 646], [797, 640], [799, 662]], WT.part, H) +
-      S([[751, 665], [779, 665], [777, 706], [753, 706]], WT.bold, H) + L([[752, 676], [778, 676]], WT.fine, H) + L([[753, 697], [777, 697]], WT.fine, H);
+    s += L(k.earc(773, 668, 13, 18, 185, 355), WT.bold) + S([[784, 674], [794, 652], [798, 657], [786, 692]], WT.part, H) + S([[791, 648], [797, 642], [799, 662]], WT.part, H) +
+      S([[759, 665], [787, 665], [785, 706], [761, 706]], WT.bold, H) + L([[760, 676], [786, 676]], WT.fine, H) + L([[761, 697], [785, 697]], WT.fine, H);
 
-    // ---------- picture cards: two turns, never touch, trapped loses ----------
-    const CY = 872, CH = 144;
-    const mini = (x, list) => list.map(([a, b]) => box(x + 17 + a * 34, CY + 40 + b * 34, 34, 34, WT.fine)).join("");
-    const all = []; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) all.push([a, b]);
-    const m = (x, a, b) => [x + 34 + a * 34, CY + 57 + b * 34];
-    const A = (x, a, b) => snail(x, b + 3, a, false, 0.34, WT.small);
-    const B = (x, a, b) => snail(x, b + 3, a, true, 0.34, WT.small);
-    const arrow = (p, q) => { const a = Math.atan2(q[1] - p[1], q[0] - p[0]), h = d => [q[0] - 10 * Math.cos(a + d), q[1] - 10 * Math.sin(a + d)]; return L([p, q], WT.bold, H) + L([h(0.55), q, h(-0.55)], WT.bold, H); };
-    const cross = (x, y, z = 1) => S([[-20, -12], [-12, -20], [0, -8], [12, -20], [20, -12], [8, 0], [20, 12], [12, 20], [0, 8], [-12, 20], [-20, 12], [-8, 0]].map(([a, b]) => [x + a * z, y + b * z]), WT.bold, H);
-    let x = 52;
-    const card = (w, n) => box(x, CY, w, CH) + (n ? k.text(x + 15, CY + 24, String(n), { size: 20, anchor: "middle", font: "gear", weight: 700 }) : "");
-    // 1: the round snail crawls one square
-    s += card(136, 1) + mini(x, all) + L([m(x, 0, 0), m(x, 0, 1)], WT.edge, H) + A(m(x, 0, 0)[0], 1, m(x, 0, 0)[1]) + arrow([m(x, 0, 1)[0], m(x, 0, 1)[1] - 12], [m(x, 0, 1)[0], m(x, 0, 1)[1] + 12]) + B(m(x, 2, 2)[0], -1, m(x, 2, 2)[1]);
-    x += 148;
-    // 2: then the pointed one
-    s += card(136, 2) + mini(x, all) + L([m(x, 0, 0), m(x, 0, 1)], WT.edge, H) + A(m(x, 0, 1)[0], 1, m(x, 0, 1)[1]) + B(m(x, 2, 2)[0], -1, m(x, 2, 2)[1]) + k.dotted([m(x, 2, 2), m(x, 1, 2)], 7, 2.6, INK) + arrow([m(x, 1, 2)[0] + 12, m(x, 1, 2)[1]], [m(x, 1, 2)[0] - 12, m(x, 1, 2)[1]]);
-    x += 148;
-    // never onto a trail or a thing
-    s += card(136) + mini(x, all) + L([m(x, 1, 0), m(x, 1, 2)], WT.edge, H) + A(m(x, 0, 1)[0], 1, m(x, 0, 1)[1]) + arrow([m(x, 0, 1)[0] + 17, m(x, 0, 1)[1]], [m(x, 1, 1)[0] + 4, m(x, 1, 1)[1]]) + cross(x + 105, CY + 75, 0.95);
-    x += 148;
-    // stuck: the other one gets the crown
-    s += card(304) + mini(x, all) + L([m(x, 1, 0), m(x, 1, 1), m(x, 0, 1)], WT.edge, H) + A(m(x, 0, 0)[0], 1, m(x, 0, 0)[1]) + cross(x + 24, CY + 34, 0.7);
-    s += arrow([x + 128, CY + 90], [x + 160, CY + 90]);
-    const fx = x + 232, fy = CY + 108;
-    s += snail(fx - 4, fy, 1, true, 0.9) + S([[fx - 34, fy - 56], [fx - 38, fy - 86], [fx - 26, fy - 72], [fx - 16, fy - 90], [fx - 6, fy - 72], [fx + 6, fy - 86], [fx + 2, fy - 56]], WT.bold, H);
+    // ---------- picture cards: one small game, turn by turn, to a trapped snail ----------
+    const CY = 862, CH = 156, c3 = 42;
+    const cross = (x, y, z = 1) => S([[-20, -12], [-12, -20], [0, -8], [12, -20], [20, -12], [8, 0], [20, 12], [12, 20], [0, 8], [-12, 20], [-20, 12], [-8, 0]].map(([a, b]) => [x + a * z, y + b * z]), WT.part, H);
+    const num = (x, n) => k.text(x + 14, CY + 24, String(n), { size: 20, anchor: "middle", font: "gear", weight: 700 });
+    // trails as squares visited: the round snail (A) starts top left, the pointed one (B) bottom right
+    const card = (x, n, A, B, moved) => {
+      const m = ([a, b]) => [x + 40 + a * c3 + c3 / 2, CY + 20 + b * c3 + c3 / 2];
+      let o = box(x, CY, 180, CH) + num(x, n);
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) o += box(x + 40 + a * c3, CY + 20 + b * c3, c3, c3, WT.fine);
+      o += S(k.earc(...m([2, 0]), 13, 13, 0, 360, 20), WT.part) + L(k.earc(...m([2, 0]), 6, 11, 90, 270, 10), WT.small);   // a cabbage in the way
+      for (const t of [A, B]) if (t.length > 1) o += L(t.map(m), WT.edge, H) + k.dot(...m(t[0]), 5, INK);
+      const [p, q] = [m(A[A.length - 1]), m(B[B.length - 1])];
+      o += snail(p[0], p[1] + 5, 1, false, 0.4, WT.small) + snail(q[0], q[1] + 5, -1, true, 0.4, WT.small);
+      if (moved) { const [u, v] = m(moved); o += L([[u - 21, v - 21], [u + 21, v - 21], [u + 21, v + 21], [u - 21, v + 21], [u - 21, v - 21]], WT.edge, H); }
+      return o;
+    };
+    s += card(52, 1, [[0, 0], [0, 1]], [[2, 2]], [0, 1]);
+    s += card(241, 2, [[0, 0], [0, 1]], [[2, 2], [1, 2]], [1, 2]);
+    s += card(430, 3, [[0, 0], [0, 1], [1, 1]], [[2, 2], [1, 2]], [1, 1]);
+    // 4: the pointed snail takes its last square. Trail on both sides: stuck. The round snail wins.
+    s += card(619, 4, [[0, 0], [0, 1], [1, 1]], [[2, 2], [1, 2], [0, 2]]);
+    s += cross(619 + 22, CY + 125, 0.65);
+    s += S([[619 + 7, CY + 76], [619 + 4, CY + 53], [619 + 14, CY + 64], [619 + 21, CY + 46], [619 + 28, CY + 64], [619 + 38, CY + 53], [619 + 35, CY + 76]], WT.bold, H) + snail(619 + 20, CY + 101, 1, false, 0.34, WT.small);
+
     return s;
   }
 };
