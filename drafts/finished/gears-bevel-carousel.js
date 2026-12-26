@@ -1,8 +1,8 @@
-/* The Corner Gears Carousel. A crank turns a flat shaft; a small bevel gear on its end meshes a big bevel gear
-   on the upright pole, so the turn goes round the corner and the carousel spins. The child cuts the missing
-   teeth, and puts riders on the empty poles. */
+/* Who Rides the Carousel? The bear turns the handle, the little wheel turns the big wheel round the corner, and
+   round go the seats. Numbers 1 to 4 follow the turn. The child's job: draw who is riding, paint the roof, and
+   fill the queue. */
 module.exports = {
-  rc: { cat: "K", type: 99, level: 2, title: "The Corner Gears Carousel", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 99, level: 2, title: "Who Rides the Carousel?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -49,7 +49,7 @@ module.exports = {
     const visible = (f, t) => { const o = []; for (let i = 0; i <= 36; i++) o.push(proj(f(-Math.PI / 2 + i / 36 * Math.PI, t, 0))); return o; };
 
     // ---- the carousel ----
-    const CX = OX, FY = 578, TY = 320;                                  // floor and canopy rim heights
+    const CX = OX, FY = 586, TY = 292;                                  // floor and canopy rim heights
     const at = (a, r, y) => [CX + r * Math.sin(rad(a)), y + r * 0.17 * Math.cos(rad(a))];
     const pole = (a, r = 186) => { const [x, y] = at(a, r, FY), [, y2] = at(a, r, TY); let o = S([[x - 5, y2], [x + 5, y2], [x + 5, y], [x - 5, y]], WT.part, H);
       for (let t = y2 + 18; t < y - 10; t += 22) o += L([[x - 5, t + 7], [x + 5, t - 3]], WT.fine, H); return o + S(k.earc(x, y, 12, 4, 0, 360), WT.part); };
@@ -68,11 +68,14 @@ module.exports = {
     for (let y = 350; y < FY; y += 34) s += L([[CX - 20, y + 16], [CX + 20, y - 4]], WT.small, H);
 
     // canopy
-    const tip = [CX, 214], rim = []; for (let a = -90; a <= 90; a += 22.5) rim.push(at(a, 228, TY));
+    const tip = [CX, 210], rim = []; for (let a = -90; a <= 90; a += 22.5) rim.push(at(a, 228, TY));
     s += S([[CX - 228, TY], tip, [CX + 228, TY], ...rim.slice().reverse()], WT.edge, H);
     for (const p of rim.slice(1, -1)) s += L([tip, [(tip[0] + p[0]) / 2 + (p[0] - CX) * 0.01, (tip[1] + p[1]) / 2 + 7], p], WT.part);
     for (let i = 0; i < rim.length - 1; i++) { const a = rim[i], b = rim[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; s += S([a, [a[0], a[1] + 14], [m[0], m[1] + 30], [b[0], b[1] + 14], b], WT.part) + C(m[0], m[1] + 16, 4, WT.fine); }
-    s += L([[CX, 214], [CX, 196]], WT.part, H) + S([[CX, 196], [CX + 36, 202], [CX, 212]], WT.part, H);
+    s += L([[CX, 210], [CX, 192]], WT.part, H) + S([[CX, 192], [CX + 36, 198], [CX, 208]], WT.part, H);
+    // two roof stripes already painted: a row of hearts and a row of dots
+    for (const [x, y, r] of [[150, 282, 9], [190, 262, 7], [228, 244, 5]]) s += L(k.heartPts(x, y, r), WT.small, { close: true });
+    for (const [x, y, r] of [[196, 290, 8], [232, 270, 6.5], [262, 249, 5]]) s += C(x, y, r, WT.small);
 
     // platform
     s += S([...k.earc(CX, FY, 232, 40, 0, 180), [CX - 232, FY + 18], ...k.earc(CX, FY + 18, 232, 40, 180, 0)], WT.edge, H);
@@ -88,15 +91,18 @@ module.exports = {
       s += C(x + 28, y - 52, 22, WT.bold) + C(x + 34, y - 57, 6, WT.small) + k.dot(x + 36, y - 57, 3, INK) + S([[x + 47, y - 54], [x + 68, y - 48], [x + 48, y - 40]], WT.part);
       s += S([[x - 30, y - 2], [x - 6, y - 10], [x + 18, y - 4], [x + 4, y + 14], [x - 16, y + 14]], WT.part) + L([[x - 14, y + 2], [x + 6, y]], WT.fine);
       s += L([[x - 18, y - 20], [x - 10, y - 32], [x + 8, y - 30], [x + 12, y - 20]], WT.part) + rivet(x, y - 8); }
-    // a snail rider, finished
-    { const [x] = at(68, 186, FY), y = 492;
-      s += S([[x - 58, y + 26], [x - 30, y + 14], [x + 20, y + 10], [x + 30, y - 30], [x + 44, y - 40], [x + 58, y - 30], [x + 56, y + 4], [x + 46, y + 26], [x + 10, y + 32], [x - 30, y + 32]], WT.bold);
-      for (const [a, b] of [[36, 26], [52, 62]]) s += L([[x + a, y - 34], [x + b, y - 60]], WT.part) + C(x + b, y - 62, 6, WT.part) + k.dot(x + b + 1, y - 62, 2.6, INK);
-      s += L([[x + 42, y - 14], [x + 48, y - 10], [x + 55, y - 13]], WT.small);
-      s += C(x - 6, y - 14, 36, WT.bold); const sp = []; for (let a = 0; a <= 720; a += 30) sp.push(pol(x - 6, y - 14, 30 - a / 28, a)); s += L(sp, WT.part); }
-    // the empty pole: a dotted saddle for the child's rider
-    { const [x, yy] = at(0, 186, FY), y = 512; s += k.dotted([[x - 34, y], [x - 26, y + 16], [x, y + 21], [x + 26, y + 16], [x + 34, y - 6], [x + 20, y], [x - 16, y + 2], [x - 34, y]], 8, 1.9); }
+    // two seats waiting for riders: the child draws them
+    const saddle = (x, y) => S([[x - 36, y - 6], [x - 24, y + 2], [x, y + 4], [x + 24, y + 2], [x + 36, y - 12], [x + 34, y + 14], [x + 20, y + 28], [x, y + 32], [x - 20, y + 28], [x - 34, y + 14]], WT.bold) + L([[x - 26, y + 16], [x, y + 20], [x + 26, y + 16]], WT.fine);
+    const dots = p => k.sample(p, 6.5).map(q => k.dot(q[0], q[1], 1.1, PREV)).join("");
+    { const [x0] = at(0, 186, FY), [x1] = at(68, 186, FY), y = 506;
+      s += saddle(x0, y) + saddle(x1, y);
+      s += dots(k.circ(x0, 436, 22, 30).concat([[x0 + 22, 436]])) + dots(k.smooth([[x0 - 22, 500], [x0 - 20, 468], [x0, 459], [x0 + 20, 468], [x0 + 22, 500]], 6));
+      s += dots(k.circ(x1, 468, 18, 26).concat([[x1 + 18, 468]])); for (const d of [-1, 1]) s += dots(k.smooth([[x1 + d * 5, 450], [x1 + d * 8, 416], [x1 + d * 17, 408], [x1 + d * 21, 424], [x1 + d * 15, 456]], 6)); s += k.dot(x1 - 6, 466, 2.4, PREV) + k.dot(x1 + 6, 466, 2.4, PREV); }
     s += arrow(CX, FY - 4, 262, 58, 158, 116);
+
+    // ticket hut, its window empty
+    s += S([[672, 640], [672, 528], [784, 528], [784, 640]], WT.bold, H) + S([[660, 532], [728, 478], [796, 532]], WT.bold, H) + S([[692, 544], [764, 544], [764, 596], [692, 596]], WT.part, H) + S([[682, 596], [774, 596], [774, 606], [682, 606]], WT.part, H);
+    s += S([[706, 618], [750, 618], [750, 632], [706, 632]], WT.small, H) + L(k.heartPts(728, 510, 9), WT.small, { close: true }) + L([[660, 640], [796, 640]], WT.part, H);
 
     // ---- the cut-open box under the floor ----
     s += S([[64, 634], [108, 628], [108, 880], [64, 880]], WT.part, H) + S([[552, 628], [596, 634], [596, 880], [552, 880]], WT.part, H);
@@ -112,20 +118,14 @@ module.exports = {
     for (let a = 20; a < 180; a += 28) { const x = OX + R1 * Math.cos(rad(a)), y = GY + R1 * TILT * Math.sin(rad(a)); s += rivet(x, y + 17); }
     s += S([[OX - 22, GY + 40], [OX + 22, GY + 40], [OX + 30, 880], [OX - 30, 880]], WT.part, H) + rivet(OX - 16, 872) + rivet(OX + 16, 872);
 
-    // the gap where the child's teeth go: the front-left of the big gear
-    const gone = a => { const d = Math.atan2(Math.sin(a), Math.cos(a)) * 180 / Math.PI; return d > -82 && d < -8; };
     s += S(ring(big, 1), WT.bold, H);
-    s += bevel(big, N1, Math.PI / 2, gone);
+    s += bevel(big, N1, Math.PI / 2, () => false);
     s += S(ring(big, IN), WT.bold, H);
     // the hub on top of the big gear
     const HY = OY + R2 * IN * CT;
     s += S(k.earc(OX, HY, 58, 58 * TILT, 0, 360), WT.part);
     s += S([[OX - 14, FY + 40], [OX + 14, FY + 40], ...k.earc(OX, HY, 14, 4, 0, 180)], WT.bold, H);
     for (const y of [644, 668]) s += L([[OX - 14, y], [OX + 14, y]], WT.small, H);
-    // dotted guides for the missing teeth
-    for (let i = 0; i < N1; i++) { const a = Math.PI / 2 + i * 2 * Math.PI / N1; if (!gone(a)) continue;
-      const q = 2 * Math.PI / N1; s += k.dotted([big(a - q * 0.29, 1, 0), big(a - q * 0.17, 1, TH), big(a + q * 0.17, 1, TH), big(a + q * 0.29, 1, 0)].map(proj), 6, 1.7) + k.dotted([big(a, IN, TH * IN), big(a, 1, TH)].map(proj), 8, 1.4); }
-
     // ---- the flat shaft and the little gear (half a tooth off, so they mesh) ----
     const PX = OX + R1, SX = 676;
     s += S([[PX, OY - 12], [SX, OY - 12], [SX, OY + 12], [PX, OY + 12]], WT.bold, H);
@@ -158,14 +158,21 @@ module.exports = {
 
     for (const x of [648, 764]) s += S([[x, 948], [x + 16, 948], [x + 20, 1008], [x - 4, 1008]], WT.bold, H);
 
-    // ---- the ground: grass, and tools for a gear cutter ----
-    for (let x = 56; x < 790; x += 48) s += L([[x, 1016], [x + 4, 1006], [x + 8, 1015], [x + 12, 1001], [x + 15, 1016], [x + 22, 1008]], WT.small, H);
-    // spare gears lying about
-    for (const [x, y, r, n] of [[120, 950, 32, 10], [180, 972, 19, 8], [610, 981, 24, 9]]) s += S(k.gearPts(x, y, r, n), WT.part, H) + C(x, y, r * 0.55, WT.small) + C(x, y, r * 0.2, WT.small);
-    // a file and a little hammer
-    s += S([[270, 950], [390, 940], [412, 944], [392, 954], [272, 964]], WT.part, H) + S([[226, 951], [270, 948], [272, 967], [228, 968]], WT.bold);
-    for (let x = 290; x < 386; x += 12) s += L([[x, 961 - (x - 290) * 0.08], [x + 8, 950 - (x - 290) * 0.08]], WT.fine, H);
-    s += S([[462, 964], [556, 944], [558, 954], [464, 974]], WT.part, H) + S([[548, 926], [576, 920], [586, 968], [558, 974]], WT.bold, H);
+    // ---- the queue: one has a ticket, the others are still to draw ----
+    s += L([[50, 1012], [612, 1008], [800, 1012]], WT.bold);
+    { const x = 112, y = 1010;
+      s += L([[x - 20, y - 14], [x - 40, y - 10], [x - 44, y - 30], [x - 56, y - 36]], WT.part);
+      s += S([[x - 24, y - 6], [x - 20, y - 36], [x - 4, y - 46], [x + 14, y - 38], [x + 20, y - 6]], WT.bold);
+      s += C(x - 14, y - 76, 11, WT.bold) + C(x + 18, y - 76, 11, WT.bold) + C(x + 3, y - 60, 19, WT.bold) + k.dot(x + 6, y - 64, 2.8, INK) + k.dot(x + 17, y - 63, 2.8, INK) + C(x + 22, y - 54, 4, WT.small);
+      s += S([[x + 22, y - 36], [x + 52, y - 40], [x + 55, y - 24], [x + 25, y - 20]], WT.part, H) + L(k.starPts(x + 39, y - 30, 6, 2.6), WT.fine, { close: true, soft: false }) + C(x + 22, y - 27, 5.5, WT.part) + L([[x - 14, y - 4], [x - 2, y - 4]], WT.part) + L([[x + 6, y - 4], [x + 18, y - 4]], WT.part); }
+    for (const [x, h] of [[232, 0], [348, 14], [464, -4]]) s += dots(k.circ(x, 946 - h, 20, 30).concat([[x + 20, 946 - h]])) + dots(k.smooth([[x - 22, 1004], [x - 18, 976 - h / 2], [x, 969 - h], [x + 18, 976 - h / 2], [x + 22, 1004]], 6));
+    for (let x = 540; x < 610; x += 30) s += L([[x, 1010], [x, 944]], WT.bold, H) + C(x, 938, 6, WT.part);
+    s += L([[540, 954], [570, 968], [600, 954]], WT.part);
+    for (const x of [178, 290, 406, 662, 712, 790]) s += L([[x - 10, 1012], [x - 7, 1002], [x - 3, 1011], [x, 997], [x + 3, 1012]], WT.small, H);
+    // 1 the bear turns the handle, 2 the little wheel, 3 the big wheel, 4 round we go
+    const num = (x, y, n) => C(x, y, 17, WT.part) + k.text(x, y + 9, n, { size: 26, anchor: "middle", font: "gear", weight: 700 });
+    s += num(766, 672, "1") + num(520, 646, "2") + num(152, 668, "3") + num(72, 548, "4");
+    s += arrow(OX, OY + 30, 200, 54, 172, 128);
     return s;
   }
 };

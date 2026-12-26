@@ -2,7 +2,7 @@
 // Take turns marking one stone. The beaver wants a path from the top bank to the bottom bank, the duck
 // from the left bank to the right. Stones that touch are a step. The board can never end in a draw.
 module.exports = {
-  rc: { cat: "K", type: 94, level: 2, title: "Bridge Builders", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 94, level: 2, title: "Bridge Builders", how: "Mark one stone a turn. Join your two banks to win!", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK } = k;
     let s = "";
@@ -39,8 +39,6 @@ module.exports = {
     // ---------- the builders' marks: the beaver's plank cross, the duck's spiral ----------
     const bm = (x, y, q = 1) => L([[x - 13 * q, y - 13 * q], [x + 13 * q, y + 13 * q]], WT.edge, H) + L([[x + 13 * q, y - 13 * q], [x - 13 * q, y + 13 * q]], WT.edge, H);
     const dm = (x, y, q = 1) => { const p = []; for (let a = 0; a <= 720; a += 30) { const r = (2 + 14 * a / 720) * q, t = a * Math.PI / 180; p.push([x + r * Math.cos(t), y + r * Math.sin(t)]); } return L(p, WT.bold); };
-    s += bm(...at(0, 3)) + bm(...at(1, 3)) + dm(...at(3, 0)) + dm(...at(3, 1));
-
     // ---------- the builders ----------
     const beaver = (x, y, q = 1) => {
       let o = [-1, 1].map(d => C(x + d * 17 * q, y - 20 * q, 8 * q, WT.part)).join("");
@@ -75,22 +73,22 @@ module.exports = {
     [[1, 56, beaver, bm], [2, 172, duck, dm]].forEach(([n, x, who, mark]) => {
       s += box(x, Y, 108, h) + num(x, n) + who(x + 62, Y + 42, 0.95) + stone(x + 46, Y + 104) + mark(x + 46, Y + 104) + pencil(x + 66, Y + 98);
     });
-    // 3 the goal: a chain of touching stones from bank to bank
     const chain = (x, mark, steps) => steps.map(([u, v]) => stone(x + u, Y + v, 14) + mark(x + u, Y + v, 0.55)).join("");
-    s += box(288, Y, 310, h) + num(288, 3);
-    // beaver: top to bottom
-    s += beaver(336, Y + 76, 0.9) + L([[376, Y + 12], [438, Y + 12]], WT.edge, H) + L([[376, Y + 132], [438, Y + 132]], WT.edge, H);
-    s += chain(0, bm, [[398, 28], [413, 52], [398, 76], [413, 100], [398, 118]]);
-    s += L([[448, Y + 18], [448, Y + h - 18]], WT.small, H);
-    // duck: side to side
-    s += duck(523, Y + 36, 0.85) + L([[462, Y + 66], [462, Y + 128]], WT.edge, H) + L([[584, Y + 66], [584, Y + 128]], WT.edge, H);
-    s += chain(0, dm, [[477, 104], [500, 90], [523, 104], [546, 90], [569, 104]]);
-    // 4 blocking
-    s += box(606, Y, 188, h) + num(606, 4);
-    s += chain(0, bm, [[660, 34], [672, 60]]) + chain(0, dm, [[648, 84], [676, 88], [704, 84]]);
-    s += duck(752, Y + 48, 0.95);
+    // 3 blocking
+    s += box(288, Y, 188, h) + num(288, 3);
+    s += chain(0, bm, [[342, 34], [354, 60]]) + chain(0, dm, [[330, 84], [358, 88], [386, 84]]);
+    s += duck(434, Y + 48, 0.95);
     // the beaver's way is stopped
-    s += L([[706, Y + 110], [730, Y + 134]], WT.edge, H) + L([[730, Y + 110], [706, Y + 134]], WT.edge, H) + beaver(660, Y + 123, 0.62);
+    s += L([[388, Y + 110], [412, Y + 134]], WT.edge, H) + L([[412, Y + 110], [388, Y + 134]], WT.edge, H) + beaver(342, Y + 123, 0.62);
+    // 4 the goal: a chain of touching stones from bank to bank
+    s += box(484, Y, 310, h) + num(484, 4);
+    // beaver: top to bottom
+    s += beaver(532, Y + 76, 0.9) + L([[572, Y + 12], [634, Y + 12]], WT.edge, H) + L([[572, Y + 132], [634, Y + 132]], WT.edge, H);
+    s += chain(0, bm, [[594, 28], [609, 52], [594, 76], [609, 100], [594, 118]]);
+    s += L([[644, Y + 18], [644, Y + h - 18]], WT.small, H);
+    // duck: side to side
+    s += duck(719, Y + 36, 0.85) + L([[658, Y + 66], [658, Y + 128]], WT.edge, H) + L([[780, Y + 66], [780, Y + 128]], WT.edge, H);
+    s += chain(0, dm, [[673, 104], [696, 90], [719, 104], [742, 90], [765, 104]]);
     return s;
   }
 };

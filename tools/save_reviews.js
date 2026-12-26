@@ -23,6 +23,9 @@ for (const [key, e] of Object.entries(seen)) {
   const from = path.join(dir, "drafts/finished", e.name), to = path.join(dir, "drafts/history", `${e.name}.v${e.v}`);
   if (fs.existsSync(from + ".js") && !fs.existsSync(to + ".js")) for (const x of [".js", ".svg"]) fs.copyFileSync(from + x, to + x);
 }
+// how an unclear verdict was read (kept apart so the next save does not undo it)
+const readings = path.join(dir, "drafts/readings.json");
+if (fs.existsSync(readings)) for (const [key, x] of Object.entries(JSON.parse(fs.readFileSync(readings, "utf8")))) if (all.has(key)) all.get(key).verdict = x.verdict;
 const out = [...all.values()].sort((a, b) => a.name.localeCompare(b.name) || a.v - b.v);
 fs.writeFileSync(file, "[\n" + out.map(r => "  " + JSON.stringify(r)).join(",\n") + "\n]\n");
 console.log(out.length + " verdicts saved; new or changed: " + fresh.length);

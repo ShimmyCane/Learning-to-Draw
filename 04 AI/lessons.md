@@ -63,3 +63,9 @@ Jimmy: "I feel like you've understood the assignment."
 - Open every picture as an image; one stray tag left a sheet blank.
 - A shell command with an unset variable waited on input until it timed out: set paths in each call.
 - Before publishing to the catalog, give each developed sheet its own code (several drafts share K numbers).
+
+## 2026-12-26 (round 4)
+- A button that does two things loses meaning: a note on the testing page also sent the sheet back, so praise ("Yes yes") read as a complaint. Note and Send back are separate now.
+- Two-player games need their rule in words at the top. Picture cards alone did not carry it. Simulating play found unfair openings (gear train) before a child did.
+- When no new verdicts show, check the database before anything else: the device had not signed in.
+- A hearted idea goes to a single rough first (stage 2); `sort.html` shows it alone.

@@ -1,4 +1,4 @@
-// Why Is the King in the Soup? Picture 4 is drawn; the king leads through pictures 1 and 3; the child tells how.
+// Why Is the King in the Soup? 1: a smell from outside the picture. 3: something horned. The child finishes both and draws 2.
 module.exports = {
   rc: { cat: "K", type: 91, level: 2, title: "Why Is the King in the Soup?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -40,8 +40,16 @@ module.exports = {
       return o; };
     const scene = x => L([[x + 2, 414], [x + 238, 414]], W.part, faint) + L([[x + 140, 272], [x + 226, 272]], W.part, faint) + L([[x + 156, 270], [x + 156, 248], [x + 178, 248], [x + 178, 270]], W.part, Object.assign({ soft: false }, faint)) + L([[x + 192, 258], [x + 196, 270], [x + 214, 270], [x + 218, 258], [x + 192, 258]], W.part, faint) + L([[x + 174, 372], [x + 224, 372], [x + 224, 380], [x + 174, 380], [x + 174, 372]], W.part, Object.assign({ soft: false }, faint)) + L([[x + 184, 380], [x + 178, 412]], W.part, faint) + L([[x + 214, 380], [x + 220, 412]], W.part, faint);
     panels();
-    s += king(112, 366, 0.46, 0, "calm") + L([[62, 398], [76, 397]]) + L([[58, 408], [74, 408]]);
-    s += king(652, 326, 0.46, 24, "fly") + L([[612, 394], [600, 406]]) + L([[632, 394], [628, 410]]) + L([[596, 372], [582, 380]]);
+    // 1: the king follows a lovely smell coming from outside the picture
+    s += king(112, 364, 0.6, 8, "calm");
+    for (const [y, d] of [[304, 0], [334, 12], [364, 4]]) s += L(k.smooth([[289, y + 12], [272, y + 3], [254, y + 8], [238, y + 14], [220, y + 6], [204 + d, y], [188 + d, y - 4], [188 + d, y - 14], [198 + d, y - 12]]), W.part);
+    s += L([[58, 410], [72, 410]]) + L([[60, 396], [74, 397]]);
+    // 3: something with horns has just butted him: the child draws the rest of it
+    s += king(727, 292, 0.55, 32, "fly");
+    s += S([[560, 444], [560, 340], [583, 344], [607, 352], [639, 374], [647, 394], [635, 408], [613, 406], [595, 420], [587, 444]], W.edge);
+    s += S(k.ribbon([[577, 346], [585, 312], [607, 298], [631, 306]], [10, 8, 5, 1]), W.bold) + S(k.ribbon([[599, 352], [617, 326], [645, 322], [663, 338]], [9, 7, 4, 1]), W.bold);
+    s += eye(599, 372, 8) + L([[587, 358], [611, 366]], W.bold) + k.dot(634, 390, 3, k.INK) + L([[617, 400], [641, 398]], W.part) + S([[607, 408], [611, 436], [601, 424], [595, 440], [595, 418]], W.small);
+    for (const [a, b] of [[[653, 376], [679, 358]], [[657, 392], [689, 388]], [[651, 410], [675, 420]]]) s += L([a, b], W.part);
 
     s += frame() + four();
     s += L([[52, 956], [798, 956]], W.bold, H);

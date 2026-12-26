@@ -48,11 +48,11 @@ module.exports = {
     const m = 11, N = 22, cx = 300, cy = 440, rp = m * N / 2, pitch = Math.PI * m, GY = 578;
     // ---- sky, sun, a little house ----
     s += C(108, 250, 28, WT.part); for (let a = 0; a < 360; a += 45) s += L([P(108, 250, 36, a), P(108, 250, 50, a)], WT.small, H);
-    s += S([[560, 262], [576, 244], [598, 250], [620, 232], [648, 248], [670, 246], [684, 262], [620, 268]], WT.small);
+    s += S([[660, 262], [676, 244], [698, 250], [720, 232], [748, 248], [770, 246], [784, 262], [720, 268]], WT.small);
     // ---- the earth, cut open ----
     s += L([[50, GY], [262, GY]], WT.edge, H) + L([[448, GY], [800, GY]], WT.edge, H);
     for (let x = 58; x < 800; x += 27) if (x < 250 || x > 460) s += L([[x, GY], [x + 3, GY - 12]], WT.fine, H) + L([[x + 6, GY], [x + 13, GY - 9]], WT.fine, H);
-    for (const y of [700, 850]) for (const [a, b] of [[50, 250], [460, 800]]) s += G([[a, y], [a + 50, y - 10], [a + 100, y + 6], [a + 150, y - 6], [b, y]], WT.small);
+    for (const y of [700, 850]) for (const [a, b] of [[50, 250], [460, 800]]) s += G([[a, y], [a + 50, y - 10], [a + 100, y + 6], [a + 150, y - 6], ...(b - a > 250 ? [[a + 200, y + 5], [a + 250, y - 7], [a + 300, y + 3]] : []), [b, y]], WT.small);
     // ---- the well shaft, stone lined, with water ----
     s += bricks(262, GY, 288, 1020, 26, 24) + bricks(422, GY, 448, 1020, 26, 24);
     for (const y of [955, 980, 1004]) s += L([[290, y], [312, y - 6], [334, y], [356, y - 6], [378, y], [400, y - 6], [420, y]], WT.small);

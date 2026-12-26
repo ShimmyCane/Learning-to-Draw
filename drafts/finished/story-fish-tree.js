@@ -1,4 +1,4 @@
-// Why Is a Fish in the Tree? Picture 4 is drawn; the fish leads through pictures 1 and 3; the child tells how.
+// Why Is a Fish in the Tree? 1: a hook from outside the picture. 3: a bird's feet. The child finishes both and draws 2.
 module.exports = {
   rc: { cat: "K", type: 91, level: 2, title: "Why Is a Fish in the Tree?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -38,8 +38,16 @@ module.exports = {
     const wave = (x, y, n, o) => { const p = []; for (let i = 0; i <= n * 12; i++) p.push([x + i * 2.4, y - 6 * Math.abs(Math.sin(i / 12 * Math.PI))]); return L(p, W.part, Object.assign({ soft: false }, o)); };
     const scene = x => L([[x + 2, 396], [x + 70, 390], [x + 120, 400], [x + 150, 424], [x + 238, 420]], W.part, faint) + wave(x + 152, 434, 2, faint) + L([[x + 26, 394], [x + 28, 362]], W.part, faint) + L(k.smooth([[x + 14, 362], [x + 4, 346], [x + 12, 330], [x + 28, 322], [x + 46, 330], [x + 54, 348], [x + 42, 362], [x + 28, 358], [x + 14, 362]]), W.part, faint);
     panels();
-    s += fish(212, 420, 0.34, 0, "calm") + wave(170, 438, 3) + E(174, 396, 4, 4, W.small) + E(166, 380, 3, 3, W.small);
-    s += fish(660, 312, 0.46, 34, "fly") + S([[706, 420], [700, 398], [714, 406], [720, 386], [728, 408], [744, 396], [738, 420]], W.part) + E(696, 374, 4, 6, W.small) + E(724, 362, 3, 5, W.small);
+    // 1: a worm on a hook comes down from outside the picture: who is holding the line?
+    s += fish(135, 396, 0.55, 14, "fly") + wave(64, 432, 3) + wave(176, 438, 2) + E(70, 366, 5, 5, W.small) + E(80, 345, 3, 3, W.small);
+    s += L([[232, 196], [228, 290]], W.part) + L([[228, 290], [229, 334], [219, 344], [209, 336], [212, 326]], W.bold) + S(k.ribbon([[214, 312], [236, 322], [220, 334], [236, 350], [226, 362]], [3, 6, 6, 5, 2]), W.part) + k.dot(215, 310, 2, k.INK);
+    // 3: two big feet have the fish: the child draws the rest of the bird
+    s += fish(674, 340, 0.55, 8, "fly");
+    for (const [x, d] of [[650, -1], [716, 1]]) {
+      s += S([[x - 9, 196], [x + 9, 196], [x + 8, 272], [x - 8, 272]], W.bold, H) + L([[x - 8, 232], [x + 8, 236]], W.fine) + L([[x - 8, 254], [x + 8, 258]], W.fine);
+      for (const e of [-22, 0, 22]) s += S(k.ribbon([[x, 264], [x + e, 280], [x + e * 1.15, 302], [x + e * 0.8, 318]], [8, 7, 4, 1]), W.part);
+    }
+    s += E(640, 408, 4, 7, W.small) + E(662, 428, 3, 6, W.small) + wave(590, 438, 3, faint);
 
     s += frame() + four();
     s += L([[52, 950], [220, 944], [420, 954], [540, 950]], W.bold);

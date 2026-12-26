@@ -1,4 +1,4 @@
-// A horse rowing a tiny boat: the child draws 1, 2 and 3 in the portholes; the mouse leads.
+// A horse rowing a tiny boat. 1: a map in a bottle. 3: a leap away from a giant claw. The child finishes both and draws 2.
 module.exports = {
   rc: { cat: "K", type: 97, level: 2, title: "A Horse in a Boat?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -10,32 +10,40 @@ module.exports = {
     const D = (x, y, r) => k.dot(x, y, r, k.INK);
     const rot = (x, y, a, z = 1, f = 1) => { const c = Math.cos(k.deg(a)), n = Math.sin(k.deg(a)); return pts => pts.map(([u, v]) => [x + (u * c - v * n) * z * f, y + (u * n + v * c) * z]); };
     const num = (x, y, n, r = 19) => S(k.circ(x, y, r, 36), W.bold) + k.text(x, y + r * 0.47, String(n), { size: r * 1.4, anchor: "middle", font: "gear", weight: 700 });
-    // the guide: a small mouse in a cap who points the way (x, y = between its feet; f = -1 faces left)
-    const mouse = (x, y, z = 1, f = 1) => {
-      const T = rot(x, y, 0, z, f); let o = "";
-      o += L(T([[-12, -12], [-28, -5], [-38, -12], [-36, -24], [-28, -23]]), W.part);
-      o += S(T([[-9, -8], [-12, -1], [-2, 0], [-2, -8]]), W.part) + S(T([[4, -8], [4, 0], [15, -1], [10, -8]]), W.part);
-      o += S(T([[-8, -41], [7, -41], [13, -26], [15, -9], [2, -6], [-14, -9], [-13, -27]]), W.bold);
-      o += L(T([[1, -39], [2, -8]]), W.fine) + D(...T([[5, -28]])[0], 1.3) + D(...T([[6, -18]])[0], 1.3);
-      o += E(...T([[-11, -67]])[0], 12 * z, 13 * z, W.bold) + E(...T([[-11, -67]])[0], 6 * z, 7 * z, W.fine);
-      o += S(T([[-12, -55], [-6, -66], [7, -66], [17, -57], [28, -50], [18, -43], [4, -39], [-8, -42]]), W.bold);
-      o += D(...T([[28, -50]])[0], 2.6 * z) + D(...T([[8, -55]])[0], 2.5 * z) + L(T([[18, -44], [13, -43]]), W.fine);
-      o += L(T([[21, -48], [34, -45]]), W.fine) + L(T([[20, -46], [31, -39]]), W.fine);
-      o += S(T([[-9, -64], [-3, -77], [8, -80], [13, -65], [3, -68]]), W.part, hard) + S(T([[3, -78], [-3, -89], [-14, -94], [-13, -86], [-6, -80]]), W.small) + L(T([[2, -79], [-10, -90]]), W.fine);
-      o += S(T([[-10, -43], [8, -41], [6, -35], [-10, -37]]), W.part, hard) + S(T([[-8, -39], [-20, -34], [-16, -28], [-6, -35]]), W.small, hard);
-      o += S(T([[1, -33], [14, -31], [30, -34], [35, -28], [28, -23], [12, -21], [2, -25]]), W.part) + E(...T([[36, -29]])[0], 4.5 * z, 4.5 * z, W.small);
-      o += L(T([[37, -33], [44, -56]]), W.part) + S(T(k.gearPts(46, -63, 8, 7)), W.small, hard) + D(...T([[46, -63]])[0], 1.8);
+    // the little horse for pictures 1 and 3: (0,0) is the middle of its body; it faces right
+    const pony = (x, y, z, a, mood) => {
+      const T = rot(x, y, a, z), jump = mood === "jump"; let o = "";
+      const leg = p => S(T(k.ribbon(p, [13, 9, 7])), W.part) + S(T([[p[2][0] - 9, p[2][1] - 4], [p[2][0] + 8, p[2][1] - 4], [p[2][0] + 11, p[2][1] + 12], [p[2][0] - 11, p[2][1] + 12]]), W.part, hard);
+      o += S(T([[-50, -18], [-82, -24], [-100, -2], [-104, 34], [-88, 16], [-86, 42], [-70, 6], [-50, 4]]), W.bold);
+      o += leg(jump ? [[-32, 10], [-70, 34], [-92, 60]] : [[-40, 10], [-46, 40], [-44, 68]]) + leg(jump ? [[36, 8], [74, 26], [66, 56]] : [[30, 10], [28, 40], [30, 68]]);
+      o += E(...T([[-4, 0]])[0], 56 * z, 30 * z, W.edge);
+      o += leg(jump ? [[-22, 14], [-52, 48], [-72, 76]] : [[-22, 14], [-20, 42], [-20, 68]]) + leg(jump ? [[46, 2], [88, 10], [88, 42]] : [[46, 8], [50, 40], [52, 68]]);
+      o += S(T([[22, -12], [40, -62], [58, -76], [78, -70], [108, -48], [112, -32], [96, -26], [70, -42], [56, 4]]), W.edge);
+      o += S(T([[48, -70], [50, -94], [64, -74]]), W.part, hard) + S(T([[40, -66], [22, -60], [32, -52], [12, -40], [28, -34], [12, -20], [34, -16], [44, -44]]), W.part, hard);
+      o += E(...T([[70, -58]])[0], 6 * z, 7 * z, W.small) + D(...T([[72, -57]])[0], 3.2 * z) + D(...T([[102, -40]])[0], 2.4 * z);
+      o += jump ? E(...T([[96, -31]])[0], 4 * z, 5 * z, W.small) : L(T([[90, -34], [98, -31], [106, -33]]), W.small);
       return o;
     };
     const waves = (x, y, n, o, w = W.small) => { const p = []; for (let i = 0; i < n; i++) p.push([x + i * 44, y], [x + i * 44 + 20, y - 9], [x + i * 44 + 30, y - 3]); p.push([x + n * 44, y]); return L(p, w, o); };
-    // ---------- pictures 1, 2, 3: three portholes ----------
-    [[174, 322], [425, 322], [676, 322]].forEach(([x, y], i) => {
-      s += S(k.circ(x, y, 124, 80), W.edge) + L(k.circ(x, y, 113, 80), W.part, { close: true });
-      for (let j = 0; j < 8; j++) { const a = k.deg(j * 45 + 22); s += E(x + Math.cos(a) * 118.5, y + Math.sin(a) * 118.5, 3, 3, W.fine); }
-      s += waves(x - 92, y + 62, 4, P) + waves(x - 66, y + 86, 3, P);
-      s += num(x - 84, y - 92, i + 1);
-      if (i !== 1) { s += S([[x - 92, y + 40], [x - 18, y + 40], [x - 24, y + 58], [x - 88, y + 58]], W.part, hard) + L([[x - 92, y + 49], [x - 21, y + 49]], W.fine) + mouse(x - 56, y + 40, 0.78, 1); }
+    // ---------- pictures 1, 2, 3 ----------
+    [50, 305, 560].forEach((x, i) => {
+      s += k.rect(x, 195, 240, 250, { w: W.bold, soft: false }) + num(x + 30, 224, i + 1);
     });
+    s += L([[307, 424], [450, 420]], W.part, P) + waves(450, 424, 2, P) + waves(470, 440, 1, P);
+    // 1: a bottle with a map in it washes up: where does the map lead?
+    s += L([[52, 424], [196, 420]], W.part, P) + waves(196, 424, 2, P) + waves(200, 440, 1, P);
+    s += pony(128, 352, 0.72, 4, "stand");
+    const B = rot(238, 398, -22);
+    s += S(B([[-34, -13], [8, -13], [18, -6], [32, -6], [32, 6], [18, 6], [8, 13], [-34, 13]]), W.bold, hard) + S(B([[32, -8], [40, -8], [40, 8], [32, 8]]), W.part, hard) + S(B([[-26, -8], [2, -8], [2, 8], [-26, 8]]), W.small, hard) + L(B([[-20, -4], [-12, 3], [-4, -2]]), W.fine) + L(B([[-10, -4], [-4, 3]]), W.fine) + L(B([[-4, -4], [-10, 3]]), W.fine);
+    s += waves(196, 416, 2, {}, W.part);
+    // 3: a mighty leap off the jetty from a giant claw: the child draws whose claw it is
+    s += S([[562, 360], [634, 360], [634, 372], [562, 372]], W.bold, hard) + L([[584, 372], [584, 443]], W.bold) + L([[616, 372], [616, 443]], W.bold);
+    s += pony(704, 282, 0.6, 16, "jump");
+    s += S([[560, 330], [584, 318], [592, 338], [560, 356]], W.bold);
+    s += S([[580, 330], [572, 306], [580, 282], [600, 268], [630, 264], [652, 276], [628, 282], [618, 288], [612, 298], [622, 304], [648, 298], [638, 320], [620, 338], [596, 342]], W.edge);
+    for (const [x, y] of [[634, 281], [622, 286], [630, 303]]) s += S([[x - 4, y - 2], [x + 1, y + 7], [x + 5, y - 3]], W.small, hard);
+    s += L([[586, 310], [590, 292], [602, 280]], W.fine);
+    s += S([[692, 414], [778, 414], [766, 434], [704, 434]], W.bold, hard) + L([[696, 421], [774, 421]], W.fine) + waves(656, 438, 3, {}, W.part) + waves(712, 400, 1, P);
 
     // ---------- picture 4 ----------
     s += k.rect(50, 466, 750, 554, { w: W.bold, soft: false });
@@ -81,7 +89,7 @@ module.exports = {
     s += L([[210, 858], [270, 882], [420, 892], [598, 866]], W.part) + L([[236, 902], [320, 918], [460, 920], [580, 902]], W.fine) + L([[262, 928], [360, 936], [556, 926]], W.fine);
     for (let x = 250; x < 580; x += 40) s += D(x, x < 300 ? 884 : 896, 1.6);
     s += E(262, 896, 3, 3, W.fine);
-    s += k.text(518, 916, "1", { size: 26, anchor: "middle", font: "gear", weight: 700 }).replace(">1<", ">⚓<");
+    s += E(518, 893, 5, 5, W.part) + L([[518, 898], [518, 924]], W.bold) + L([[508, 904], [528, 904]], W.part) + L([[502, 912], [506, 922], [518, 926], [530, 922], [534, 912]], W.bold);
     // front legs and the near oar
     s += oar([404, 802], [198, 886], 156);
     s += S([[392, 758], [352, 790], [324, 824], [306, 832], [316, 856], [342, 852], [372, 818], [418, 794]], W.bold);

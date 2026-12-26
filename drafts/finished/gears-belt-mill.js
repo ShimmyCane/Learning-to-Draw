@@ -32,7 +32,7 @@ module.exports = {
       for (let i = 0; i < spokes; i++) { const a = a0 + i * 360 / spokes; o += S([pol(x, y, 10, a - 30), pol(x, y, r - 12, a - 6), pol(x, y, r - 12, a + 6), pol(x, y, 10, a + 30)], WT.small, H); }
       return o + C(x, y, 13, WT.part) + C(x, y, 5, WT.part); };
 
-    const P0 = [425, 340, 44], P1 = [425, 545, 64], P1b = [425, 545, 34], P2 = [205, 640, 52], P3 = [645, 640, 52], P4 = [580, 850, 50];
+    const P0 = [425, 340, 44], P1 = [425, 545, 64], P1b = [425, 545, 34], P2 = [205, 640, 52], P3 = [645, 640, 52], P4 = [545, 826, 50];
 
     // ---- sky ----
     const cloud = (x, y, z) => S([...k.earc(x - 30 * z, y, 20 * z, 16 * z, 90, 270), ...k.earc(x - 4 * z, y - 14 * z, 24 * z, 20 * z, 190, 340), ...k.earc(x + 30 * z, y - 1, 22 * z, 17 * z, 270, 450)], WT.small, H);

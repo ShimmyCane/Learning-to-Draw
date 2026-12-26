@@ -1,7 +1,7 @@
 // Kingdom Map: a two-player pencil game on an island of many lands. Take turns drawing your sign in one
 // empty land (cat: flags, rabbit: trees). When every land is taken, the biggest joined kingdom wins.
 module.exports = {
-  rc: { cat: "K", type: 94, level: 2, title: "Kingdom Map", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 94, level: 2, title: "Kingdom Map", how: "Claim one land a turn. Biggest joined kingdom wins.", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK } = k;
     let s = "";
@@ -61,6 +61,8 @@ module.exports = {
     }
     const shore = chain.flatMap(([a, b]) => wig(a, b, 4.5).slice(0, -1));
 
+    // the tie rule, a second line under rc.how
+    s += k.text(60, 185, "A tie? Compare your next biggest.", { size: 26, font: "gear" });
     // ---------- the sea ----------
     s += box(56, 196, 738, 632, WT.bold) + box(64, 204, 722, 616, WT.small);
     const wave = (x, y) => L([[x - 16, y], [x - 8, y - 6], [x, y], [x + 8, y - 6], [x + 16, y]], WT.small);
@@ -121,14 +123,14 @@ module.exports = {
     // lands that touch make one kingdom; count the biggest
     const group = (cx, cy, sign, at, ring) => at.map(([u, v]) => hex(cx + u, cy + v, 21) + sign(cx + u, cy + v, 0.55)).join("");
     const trio = [[0, 0], [31.5, 18.2], [0, 36.4], [31.5, -18.2]];
-    s += box(316, CY, 478, CH);
+    s += box(316, CY, 272, CH) + box(600, CY, 194, CH);
     s += k.text(331, CY + 25, "3", { size: 22, anchor: "middle", font: "gear", weight: 700 });
     s += catIcon(362, CY + 52) + group(420, CY + 50, flag, trio);
     s += rabIcon(362, CY + 134) + group(420, CY + 138, tree, [[0, 0], [31.5, 18.2]]) + group(505, CY + 138, tree, [[0, 0]]);
     // counting
     for (let i = 0; i < 4; i++) s += C(496 + i * 22, CY + 52, 7, WT.part, { fill: INK });
     for (let i = 0; i < 2; i++) s += C(548 + i * 22, CY + 140, 7, WT.part);
-    s += L([[596, CY + 18], [596, CY + CH - 18]], WT.small, H);
+    s += k.text(615, CY + 25, "4", { size: 22, anchor: "middle", font: "gear", weight: 700 });
     // the winner: a big crown
     s += S([[640, CY + 82], [628, CY + 28], [662, CY + 54], [694, CY + 16], [726, CY + 54], [760, CY + 28], [748, CY + 82]], WT.edge, H) + L([[641, CY + 70], [747, CY + 70]], WT.part, H) + [[628, 28], [694, 16], [760, 28]].map(([x, y]) => C(x, CY + y, 5, WT.part)).join("");
     s += catIcon(694, CY + 128) + [-1, 1].map(d => L([[694 + d * 30, CY + 112], [694 + d * 46, CY + 100]], WT.part, H) + L([[694 + d * 32, CY + 130], [694 + d * 52, CY + 132]], WT.part, H)).join("");

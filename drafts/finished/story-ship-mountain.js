@@ -1,4 +1,4 @@
-// A Ship on a Mountain? Picture 4 is drawn; the captain's ship leads through pictures 1 and 3; the child tells how.
+// A Ship on a Mountain? 1: an eye in the sea. 3: ropes from above. The child finishes both and draws 2.
 module.exports = {
   rc: { cat: "K", type: 91, level: 2, title: "A Ship on a Mountain?", how: "", inspired: "Felix Gear Wars" },
   draw(k) {
@@ -41,8 +41,16 @@ module.exports = {
     const wave = (x, y, n, w, o) => { const p = []; for (let i = 0; i <= n * 12; i++) p.push([x + i * w / 12, y - 7 * Math.abs(Math.sin(i / 12 * Math.PI))]); return L(p, W.part, Object.assign({ soft: false }, o)); };
     const scene = x => wave(x + 4, 404, 8, 29, faint) + wave(x + 16, 428, 7, 29, faint) + L(k.earc(x + 196, 244, 14, 14, 0, 360), W.part, faint) + [0, 45, 90, 135, 180, 225, 270, 315].map(a => L([[x + 196 + 19 * Math.cos(k.deg(a)), 244 + 19 * Math.sin(k.deg(a))], [x + 196 + 27 * Math.cos(k.deg(a)), 244 + 27 * Math.sin(k.deg(a))]], W.part, faint)).join("");
     panels();
-    s += ship(118, 386, 0.46, 0, "calm");
-    s += ship(668, 346, 0.46, -18) + S([[564, 408], [590, 372], [620, 362], [640, 378], [626, 380], [632, 392], [660, 384], [690, 366], [722, 378], [700, 384], [720, 396], [746, 408]], W.part);
+    // 1: somebody big is looking out of the sea: the child decides who
+    s += ship(115, 374, 0.48, 0, "calm");
+    s += S([[176, 444], [184, 402], [202, 364], [232, 344], [268, 342], [289, 350], [289, 444]], W.edge) + E(226, 378, 17, 19, W.bold) + k.dot(218, 381, 8, k.INK) + L([[206, 354], [226, 350], [246, 358]], W.bold) + L([[250, 396], [262, 408], [280, 408]], W.part);
+    s += wave(168, 438, 4, 30) + L([[166, 424], [152, 420]], W.part) + L([[174, 406], [162, 398]], W.part);
+    // 3: up it goes on two ropes: who is pulling?
+    s += L([[612, 196], [608, 356]], W.bold) + L([[776, 196], [744, 340]], W.bold);
+    s += ship(674, 362, 0.55, -8);
+    s += E(608, 358, 7, 7, W.bold) + E(744, 341, 7, 7, W.bold);
+    s += S([[590, 444], [634, 414], [660, 426], [692, 406], [744, 444]], W.bold, H) + L([[618, 425], [636, 432], [650, 422]], W.small) + L([[674, 418], [694, 428], [712, 420]], W.small);
+    for (const x of [640, 674, 708]) s += L([[x, 400], [x - 2, 410]], W.small);
 
     s += frame() + four();
     // the mountain

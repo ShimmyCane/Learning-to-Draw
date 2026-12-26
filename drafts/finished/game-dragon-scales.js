@@ -1,6 +1,7 @@
-// Dragon Scales: take turns drawing 1, 2 or 3 scales, tail to nose. Whoever must draw the last one (by the nose) loses.
+// Dragon Scales: take turns drawing 1, 2 or 3 scales, tail to nose. Whoever must draw the flame by the nose loses.
+// 29 places to draw (28 dashed scales and the flame), so the second player has the winning line, not the first.
 module.exports = {
-  rc: { cat: "K", type: 96, level: 2, title: "Dragon Scales", how: "", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 96, level: 2, title: "Dragon Scales", how: "Draw 1, 2 or 3 scales a turn. Draw the flame and you lose!", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -100,7 +101,7 @@ module.exports = {
     const half = d => Math.min(44, 7 + d * 0.14);
     const off = (d, v) => { const { p, u } = at(d); return [p[0] - u[1] * v, p[1] + u[0] * v]; };
     // sky
-    const cloud = (x, y) => L([[x - 40, y], [x - 32, y - 14], [x - 16, y - 12], [x - 6, y - 26], [x + 14, y - 22], [x + 20, y - 10], [x + 36, y - 12], [x + 42, y]], WT.part) + L([[x - 40, y], [x + 42, y]], WT.part, H);
+    const cloud = (x, y) => [[-24, 0, 17], [2, -8, 22], [27, 1, 15]].map(([u, v, r]) => L(k.earc(x + u, y + v, r, r, 180, 360, 20), WT.part)).join("") + L([[x - 41, y], [x + 42, y + 1]], WT.part, H);
     s += cloud(560, 222) + cloud(100, 440) + cloud(300, 640);
     // clawed legs, hanging under the body
     const leg = d => { const [x, y] = off(d, at(d).u[0] > 0 ? half(d) - 8 : -(half(d) - 8));
@@ -123,7 +124,7 @@ module.exports = {
     const scale = (d, o) => { const h = 17, pts = [[-9, -h * 0.9], [3, -h * 0.75], [13, 0], [3, h * 0.75], [-9, h * 0.9]].map(([f, v]) => off(d + f, v)); return L(pts, o.w, o); };
     for (let i = 0; i < N - 1; i++) {
       const d = d0 + i * step;
-      if (i < 3) s += scale(d, { w: WT.edge }) + (i === 0 ? k.dot(...off(d, 0), 4, INK) : L([off(d - 7, 0), off(d + 3, 0)], WT.bold));
+      if (i < 2) s += scale(d, { w: WT.edge }) + (i === 0 ? k.dot(...off(d, 0), 4, INK) : L([off(d - 7, 0), off(d + 3, 0)], WT.bold));
       else s += scale(d, { w: WT.part, dash: "3 5", c: PREV }) + k.dot(...off(d - 4, 0), 2.4, PREV);
     }
     // ---------- the head ----------
@@ -146,26 +147,24 @@ module.exports = {
     s += player(A, 108, 1010, 1, markA, pen(1), tailA);
     s += player(B, 742, 1010, -1, markB, pen(-1), tailB);
     s += L([[50, 1018], [800, 1018]], WT.fine, H);
-    // ---------- how to play: one, two or three scales; the last one loses ----------
-    const mini = (x, y, mark) => S([[x - 8, y - 16], [x + 4, y - 14], [x + 14, y], [x + 4, y + 14], [x - 8, y + 16]], WT.edge) + (mark === A ? k.dot(x, y, 3.5, INK) : L([[x - 7, y], [x + 4, y]], WT.bold, H));
-    const dashed = (x, y) => L([[x - 8, y - 16], [x + 4, y - 14], [x + 14, y], [x + 4, y + 14], [x - 8, y + 16]], WT.part, { dash: "3 5", c: PREV });
-    for (let n = 1; n <= 3; n++) {
-      const x = 195 + (n - 1) * 156, y = 800, who = n === 2 ? B : A;
-      s += box(x, y, 148, 106) + num(x + 14, y + 22, n) + head(who, x + 74, y + 36, 0.4);
-      s += R([[x + 12, y + 80], [x + 74, y + 80], [x + 136, y + 80]], [22, 22, 22], WT.part);
-      for (let i = 0; i < 3; i++) s += i < n ? mini(x + 44 + i * 32, y + 80, who) : dashed(x + 44 + i * 32, y + 80);
-    }
-    {
-      const x = 195, y = 916;
-      s += box(x, y, 460, 96);
-      // who must draw by the nose is scorched
-      s += head(A, x + 46, y + 56, 0.5) + pencil(x + 108, y + 24, x + 92, y + 56);
-      s += S(k.starPts(x + 100, y + 70, 20, 13, 10), WT.part, H) + mini(x + 98, y + 70, A);
-      s += S([[x + 186, y + 34], [x + 156, y + 36], [x + 132, y + 46], [x + 130, y + 58], [x + 150, y + 62], [x + 134, y + 68], [x + 138, y + 80], [x + 168, y + 82], [x + 196, y + 74], [x + 198, y + 50]], WT.bold) + k.dot(x + 170, y + 50, 4, INK) + L([[x + 160, y + 40], [x + 180, y + 44]], WT.part) + S([[x + 180, y + 36], [x + 206, y + 18], [x + 196, y + 46]], WT.part);
-      s += cross(x + 48, y + 22, 0.7);
-      s += L([[x + 250, y + 10], [x + 250, y + 86]], WT.fine, H);
-      s += crown(x + 340, y + 24, 1.1) + head(B, x + 340, y + 66, 0.5) + star(x + 290, y + 50, 13) + star(x + 392, y + 50, 13);
-    }
+    // ---------- how to play: one small dragon, four turns in order ----------
+    // 8 places: 7 scales and the flame. Mouse draws 2, cat 3, mouse 2, and the cat is left with the flame.
+    const card = (x, y, n, who, was, now) => {
+      let o = box(x, y, 226, 102) + num(x + 14, y + 22, n) + head(who, x + 52, y + 36, 0.4);
+      o += R([[x + 8, y + 80], [x + 113, y + 80], [x + 218, y + 80]], [17, 17, 17], WT.part);
+      for (let i = 0; i < 7; i++) {
+        const cx = x + 24 + i * 24, p = [[cx - 8, y + 68], [cx + 1, y + 70], [cx + 10, y + 80], [cx + 1, y + 90], [cx - 8, y + 92]];
+        if (i < was + now) o += S(p, i < was ? WT.small : WT.edge) + (i < 2 || i >= 5 ? k.dot(cx, y + 80, 2.8, INK) : L([[cx - 6, y + 80], [cx + 3, y + 80]], WT.part, H));
+        else o += L(p, WT.small, { dash: "3 4", c: PREV });
+      }
+      return o + S(k.starPts(x + 200, y + 80, 15, 9, 9), WT.part, H);
+    };
+    s += card(195, 800, 1, A, 0, 2) + pencil(330, 812, 262, 858, 5);
+    s += card(429, 800, 2, B, 2, 3) + pencil(590, 812, 544, 858, 5);
+    s += card(195, 910, 3, A, 5, 2) + pencil(384, 924, 344, 968, 5);
+    // 4: only the flame is left: the cat must draw it and loses, the mouse wins
+    s += card(429, 910, 4, B, 7, 0) + cross(429 + 98, 910 + 34, 0.7) + S(k.starPts(629, 990, 21, 13, 9), WT.bold, H) + pencil(652, 932, 633, 980, 5);
+    s += head(A, 429 + 160, 910 + 40, 0.4) + crown(429 + 160, 910 + 12, 0.6);
 
     return s;
   }

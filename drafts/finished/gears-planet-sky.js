@@ -14,8 +14,8 @@ module.exports = {
     const screw = (x, y, r = 6, a = 0.7) => C(x, y, r, WT.small) + L([[x - Math.cos(a) * r, y - Math.sin(a) * r], [x + Math.cos(a) * r, y + Math.sin(a) * r]], WT.fine, H);
     const P = (x, y, r, a) => [x + r * Math.cos(a * Math.PI / 180), y + r * Math.sin(a * Math.PI / 180)];
     // gear teeth: module m, n teeth, first tooth pointing at angle ph
-    const tooth = (x, y, n, m, ph, i, inward) => { const p = 360 / n, a = ph + i * p, rp = m * n / 2, ro = rp + (inward ? -0.9 : 0.9) * m, ri = rp + (inward ? 1.15 : -1.15) * m;
-      return [P(x, y, ri, a - p * 0.31), P(x, y, ro, a - p * 0.15), P(x, y, ro, a + p * 0.15), P(x, y, ri, a + p * 0.31)]; };
+    const tooth = (x, y, n, m, ph, i, inward) => { const p = 360 / n, a = ph + i * p, rp = m * n / 2, ro = rp + (inward ? -0.9 : 0.9) * m, ri = rp + (inward ? 1.5 : -1.15) * m;
+      return [P(x, y, ri, a - p * 0.28), P(x, y, ro, a - p * 0.125), P(x, y, ro, a + p * 0.125), P(x, y, ri, a + p * 0.28)]; };
     // the outline of a gear; teeth whose angle lies in gap = [from, to] are left off (a bare rim there)
     const teeth = (x, y, n, m, ph, gap) => { const o = []; for (let i = 0; i < n; i++) { const a = ((ph + i * 360 / n) % 360 + 360) % 360, out = gap && ((a - gap[0] + 360) % 360) <= ((gap[1] - gap[0] + 360) % 360), t = tooth(x, y, n, m, ph, i);
       if (out) o.push(t[0], P(x, y, m * n / 2 - 1.15 * m, ph + i * 360 / n), t[3]); else o.push(...t); } return o; };
@@ -61,7 +61,7 @@ module.exports = {
     s += C(CX, CY, 292, WT.edge) + C(CX, CY, 280, WT.fine);
     const inner = [];
     for (let i = 0; i < NR; i++) { const a = (((rph + i * 360 / NR) % 360) + 360) % 360;
-      if (a > 6 && a < 86) inner.push(P(CX, CY, RR + 1.15 * M, a - 2), P(CX, CY, RR + 1.15 * M, a + 2)); else inner.push(...tooth(CX, CY, NR, M, rph, i, true)); }
+      if (a > 6 && a < 86) inner.push(P(CX, CY, RR + 1.5 * M, a - 2), P(CX, CY, RR + 1.5 * M, a + 2)); else inner.push(...tooth(CX, CY, NR, M, rph, i, true)); }
     inner.sort((p, q) => ((Math.atan2(p[1] - CY, p[0] - CX) + 6.2832) % 6.2832) - ((Math.atan2(q[1] - CY, q[0] - CX) + 6.2832) % 6.2832));
     s += L(inner, WT.bold, { soft: false, close: true });
     s += k.dotted(k.earc(CX, CY, RR - 0.9 * M, RR - 0.9 * M, 8, 86), 9, 1.8);
@@ -106,8 +106,8 @@ module.exports = {
 
     // ---- the astronomer mouse with a spyglass ----
     s += S([[640, 990], [770, 990], [778, 1020], [632, 1020]], WT.part, H) + G([[650, 1004], [760, 1004]], WT.fine, H);
-    s += mouse(700, 990, -1, 668, 918);
-    s += S([[672, 926], [662, 912], [724, 862], [738, 880]], WT.bold, H) + S([[722, 860], [732, 850], [752, 874], [740, 884]], WT.part, H) + L([[680, 912], [692, 926]], WT.small, H) + C(668, 918, 7, WT.part);
+    s += mouse(680, 990, 1, 736, 890);
+    s += S([[708, 884], [758, 844], [772, 861], [722, 901]], WT.bold, H) + S([[754, 840], [764, 832], [784, 857], [774, 866]], WT.part, H) + C(712, 892, 8, WT.part) + C(736, 890, 7.5, WT.part);
     // an owl keeping watch on top
     s += S([[398, 312], [390, 270], [398, 238], [392, 208], [410, 222], [426, 218], [442, 222], [460, 208], [454, 238], [462, 272], [452, 312], [426, 318]], WT.bold);
     s += C(413, 244, 14, WT.part) + C(440, 244, 14, WT.part) + k.dot(415, 245, 6, INK) + k.dot(438, 245, 6, INK) + S([[421, 254], [433, 254], [427, 268]], WT.small, H);

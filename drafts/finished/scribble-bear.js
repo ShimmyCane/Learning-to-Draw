@@ -132,7 +132,7 @@ module.exports = {
     [-52, -18, 18, 52].forEach(a => { s += C(hx + a, 558 - Math.abs(a) / 6, 4); });
 
     // a gear snail who has stopped to watch
-    const sx = 130, sy = 986;
+    const sx = 130, sy = 978;
     s += S([[sx - 40, sy], [sx + 18, sy - 8], [sx + 30, sy - 20], [sx + 40, sy - 44], [sx + 54, sy - 46], [sx + 56, sy - 24], [sx + 46, sy]], WT.bold);
     s += L([[sx + 43, sy - 44], [sx + 38, sy - 64]], WT.part) + L([[sx + 52, sy - 45], [sx + 56, sy - 66]], WT.part) + k.dot(sx + 38, sy - 66, 4, k.INK) + k.dot(sx + 56, sy - 68, 4, k.INK) + L([[sx + 42, sy - 24], [sx + 48, sy - 20], [sx + 54, sy - 26]], WT.small);
     s += S(k.gearPts(sx - 8, sy - 34, 34, 12), WT.bold, H) + C(sx - 8, sy - 34, 20) + L(k.earc(sx - 8, sy - 34, 11, 11, 0, 290), WT.part);

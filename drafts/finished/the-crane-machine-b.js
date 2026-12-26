@@ -83,7 +83,7 @@ module.exports = {
     s += L([[366, 316], [386, 332], [416, 334]], WT.fine) + L([[370, 326], [386, 340]], WT.fine);
     s += S([[352, 278]].concat(k.earc(392, 278, 40, 42, 180, 360), [[432, 278]]), WT.edge) + S([[334, 278], [454, 278], [450, 287], [338, 287]], WT.bold, hard);
     s += L([[383, 238], [382, 277]], WT.part) + L([[402, 238], [403, 277]], WT.part) + L(k.gearPts(367, 262, 7, 8), WT.fine, Object.assign({ close: true }, hard));
-    s += L([[362, 287], [372, 322], [394, 345]], WT.part) + S([[390, 340], [401, 341], [400, 351], [391, 350]], WT.small, hard);
+    s += L([[362, 287], [372, 322], [394, 345]], WT.part);
 
     // ---------- ropes and pulleys ----------
     const rope = (a, b) => { let o = L([a, b], WT.bold, hard); const d = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / d, ty = (b[1] - a[1]) / d;

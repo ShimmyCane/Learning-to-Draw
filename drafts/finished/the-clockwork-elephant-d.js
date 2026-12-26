@@ -8,6 +8,8 @@ module.exports = {
     const L = (p, w = WT.part, o = {}) => k.line(p, Object.assign({ w }, o));
     const hard = { soft: false };
     const E = (x, y, rx, ry, w = WT.part) => S(k.earc(x, y, rx, ry, 0, 360), w, { close: true });
+    // the lead dots: small and light
+    const dots = p => k.sample(p, 6.5).map(q => k.dot(q[0], q[1], 1.05, PREV)).join("");
     const rivet = (x, y, r = 2.6) => L(k.circ(x, y, r, 14), WT.fine, { close: true, fill: "#fff" });
     const gear = (x, y, r, n, w = WT.part) => {
       let o = S(k.gearPts(x, y, r, n), w, hard) + L(k.circ(x, y, r * 0.66, 30), WT.fine, { close: true });
@@ -143,8 +145,8 @@ module.exports = {
       let o = saddle(x, y, 40);
       o += L([[x - 26, y + 2], [x - 30, y + 46]], WT.small) + L([[x - 39, y + 46], [x - 21, y + 46], [x - 24, y + 57], [x - 36, y + 57]], WT.part, Object.assign({ close: true }, hard));
       o += L([[x - 26, y - 6], [x - 30, y - 17], [x - 20, y - 16], [x - 18, y - 6]], WT.part) + L([[x + 20, y - 6], [x + 24, y - 22], [x + 34, y - 20], [x + 30, y - 4]], WT.part);
-      o += k.dotted(k.circ(x, y - 58, 18, 30).concat([[x + 18, y - 58]]), 8, 1.9);
-      o += k.dotted(k.smooth([[x - 17, y - 8], [x - 14, y - 32], [x, y - 39], [x + 14, y - 32], [x + 17, y - 8]]), 8, 1.9);
+      o += dots(k.circ(x, y - 58, 18, 30).concat([[x + 18, y - 58]]));
+      o += dots(k.smooth([[x - 17, y - 8], [x - 14, y - 32], [x, y - 39], [x + 14, y - 32], [x + 17, y - 8]]));
       o += k.dot(x - 10, y - 61, 2.6, INK);
       return o;
     };
@@ -181,7 +183,47 @@ module.exports = {
     const nut = (x, y) => { const o = []; for (let a = 0; a <= 360; a += 15) { const c = Math.cos(a / 57.3); o.push([x + 30 * c, y + 17 * Math.sin(a / 57.3) * (1 - 0.34 * Math.exp(-c * c / 0.09))]); } return o; };
     s += S(nut(682, 935), WT.bold);
     for (const [a, b] of [[662, 934], [674, 944], [676, 930], [700, 934], [704, 944], [693, 946]]) s += L([[a, b], [a + 5, b - 3]], WT.small);
-    s += k.dotted(k.smooth(nut(748, 935)), 7, 2) + k.dotted(k.smooth(nut(715, 900)), 7, 2);
+    s += dots(k.smooth(nut(748, 935))) + dots(k.smooth(nut(715, 900)));
+    // ---------- more to find: everyone has moved in ----------
+    const mouse = (x, y, q = 1) => {                      // a little mouse's head and shoulders, centre of the head at x,y
+      let o = S([[x - 11 * q, y + 24 * q], [x - 9 * q, y + 8 * q], [x, y + 5 * q], [x + 9 * q, y + 8 * q], [x + 11 * q, y + 24 * q]], WT.part);
+      o += E(x - 10 * q, y - 10 * q, 7 * q, 7 * q) + E(x + 10 * q, y - 10 * q, 7 * q, 7 * q) + E(x, y, 11 * q, 10 * q);
+      return o + k.dot(x - 4 * q, y - 2 * q, 1.8, INK) + k.dot(x + 4 * q, y - 2 * q, 1.8, INK) + E(x, y + 4 * q, 2.4 * q, 1.8 * q, WT.small);
+    };
+    const under = x => { let best = 0; for (let u = 0; u < total; u += 3) for (const v of [-1, 1]) { const q = at(u, v); if (Math.abs(q[0] - x) < 5 && q[1] < 470) best = Math.max(best, q[1]); } return best; };
+    // a swing under the top loop, and a second one still to draw
+    s += L([[518, under(518)], [518, 478]], WT.small, hard) + L([[566, under(566)], [566, 478]], WT.small, hard) + mouse(542, 450) + S([[510, 476], [574, 476], [574, 484], [510, 484]], WT.part, hard);
+    s += L([[524, 462], [530, 468]], WT.part) + L([[560, 462], [554, 468]], WT.part) + L([[534, 486], [526, 498], [518, 499]], WT.part) + L([[550, 486], [558, 498], [566, 499]], WT.part);
+    s += L([[602, under(602)], [602, 466]], WT.small, hard) + dots([[602, 466], [602, 476]]) + dots([[642, under(642)], [642, 476]]) + dots([[594, 476], [650, 476], [650, 484], [594, 484], [594, 476]]);
+    // bunting strung under the middle stretch: two flags decorated, the rest plain
+    const line0 = k.smooth([[398, 618], [442, 650], [496, 657], [546, 642], [592, 602]], 10);
+    s += L(line0, WT.small);
+    [6, 14, 22, 30].forEach((i, n) => {
+      const [x, y] = line0[i];
+      s += S([[x - 15, y], [x + 15, y], [x + 1, y + 38]], WT.part, hard);
+      if (n === 0) s += L(k.heartPts(x, y + 14, 7), WT.small, { close: true });
+      if (n === 1) s += L(k.starPts(x, y + 14, 8, 3.5), WT.small, { close: true, soft: false });
+    });
+    // windows in the tower: one neighbour looking out, one window waiting
+    const arch = (x, y) => [[x - 24, y + 30]].concat(k.earc(x, y - 6, 24, 26, 180, 360), [[x + 24, y + 30]]);
+    s += S(arch(215, 668), WT.bold) + mouse(215, 668) + S([[186, 692], [244, 692], [244, 700], [186, 700]], WT.part, hard);
+    s += S(arch(130, 868), WT.bold) + S([[101, 898], [159, 898], [159, 906], [101, 906]], WT.part, hard) + dots(k.circ(130, 874, 12, 24).concat([[142, 874]]));
+    // a flag on the tower
+    s += L([[276, 518], [276, 448]], WT.part, hard) + S([[276, 450], [296, 456], [310, 452], [306, 464], [312, 478], [296, 473], [276, 478]], WT.part);
+    // a balloon come up to look, and another only dotted
+    const balloon = (x, y) => [[x - 12, y + 44], [x - 36, y + 20], [x - 44, y - 10], [x - 32, y - 38], [x, y - 50], [x + 32, y - 38], [x + 44, y - 10], [x + 36, y + 20], [x + 12, y + 44]];
+    s += S(balloon(718, 672), WT.bold) + L([[708, 716], [696, 670], [714, 622]], WT.small) + L([[728, 716], [740, 670], [722, 622]], WT.small);
+    s += L([[708, 716], [704, 742]], WT.small, hard) + L([[728, 716], [732, 742]], WT.small, hard) + mouse(718, 732, 0.8) + S([[698, 746], [738, 746], [733, 772], [703, 772]], WT.bold, hard) + L([[700, 756], [736, 756]], WT.fine, hard);
+    s += dots(k.smooth(balloon(650, 830).concat([[638, 874]]))) + L([[642, 878], [645, 892]], WT.small, hard) + L([[658, 878], [655, 892]], WT.small, hard) + S([[636, 892], [664, 892], [660, 906], [640, 906]], WT.part, hard);
+    // a kite, and one more to draw
+    const kite = (x, y) => [[x, y - 30], [x + 22, y], [x, y + 40], [x - 22, y], [x, y - 30]];
+    s += S(kite(322, 232), WT.bold, hard) + L([[322, 202], [322, 272]], WT.small, hard) + L([[300, 232], [344, 232]], WT.small, hard) + L([[322, 272], [334, 290], [326, 304], [344, 316], [368, 316]], WT.small);
+    for (const [x, y] of [[334, 290], [327, 304], [345, 316]]) s += S([[x - 7, y - 4], [x, y], [x - 7, y + 5]], WT.small, hard) + S([[x + 7, y - 4], [x, y], [x + 7, y + 5]], WT.small, hard);
+    s += dots(kite(402, 246));
+    // a gear cart, a snail and flowers along the ground
+    s += S([[462, 952], [548, 952], [538, 974], [472, 974]], WT.bold, hard) + L([[548, 954], [568, 938]], WT.part, hard) + gear(481, 981, 11, 8) + gear(529, 981, 11, 8) + gear(490, 940, 10, 8, WT.small) + gear(514, 942, 8, 8, WT.small);
+    s += S([[578, 990], [590, 984], [610, 984], [620, 970], [626, 970], [626, 988], [618, 992], [580, 992]], WT.part) + E(598, 975, 13, 13) + L(k.circ(598, 975, 6), WT.fine) + L([[620, 970], [618, 960]], WT.small) + L([[625, 970], [630, 961]], WT.small);
+    for (const [x, y] of [[314, 966], [444, 972], [782, 972]]) { s += L([[x, 992], [x + 2, y + 6]], WT.small); for (let a = 0; a < 360; a += 72) s += E(x + 2 + 7 * Math.cos(a / 57.3), y + 7 * Math.sin(a / 57.3), 4.5, 4.5, WT.small); s += E(x + 2, y, 3.5, 3.5, WT.small); }
     return s;
   }
 };

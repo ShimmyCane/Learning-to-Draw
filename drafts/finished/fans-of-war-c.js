@@ -14,6 +14,8 @@ module.exports = {
     const pol = (cx, cy, r, a) => [cx + r * Math.cos(k.deg(a)), cy + r * Math.sin(k.deg(a))];
     const mir = p => p.map(q => [850 - q[0], q[1]]);
     const gear = (x, y, r, n, w = WT.part) => S(k.gearPts(x, y, r, n), w, hard) + circle(x, y, r * 0.64);
+    // the lead dots: small and light
+    const dots = p => k.sample(p, 7).map(q => k.dot(q[0], q[1], 1.1, PREV)).join("");
     // a cross of lacing
     const lace = (x, y) => F([[x - 4, y - 6], [x + 4, y + 6]], hard) + F([[x + 4, y - 6], [x - 4, y + 6]], hard);
 
@@ -27,7 +29,7 @@ module.exports = {
     for (const [x, d] of [[86, 1], [764, -1]]) {
       s += far([[x, 214], [x, 470]], hard) + L(k.circ(x, 208, 6, 20), WT.fine, { c: PREV }) + far([[x - 6 * d, 224], [x + 80 * d, 224]], hard);
       s += far([[x + 8 * d, 224], [x + 76 * d, 224], [x + 72 * d, 300], [x + 78 * d, 372], [x + 60 * d, 358], [x + 42 * d, 376], [x + 24 * d, 358], [x + 6 * d, 372], [x + 12 * d, 300], [x + 8 * d, 224]]);
-      s += L(k.circ(x + 42 * d, 282, 24, 36), WT.fine, { c: PREV }) + L(k.gearPts(x + 42 * d, 282, 12, 8), WT.fine, { c: PREV, soft: false });
+      s += L(k.circ(x + 42 * d, 282, 26, 36), WT.fine, { c: PREV }) + (d > 0 ? L(k.gearPts(x + 42 * d, 282, 12, 8), WT.fine, { c: PREV, soft: false }) + L(k.heartPts(x + 42 * d, 282, 6), WT.fine, { close: true }) : k.dot(x + 42 * d, 282, 2, PREV));
     }
 
     // ---------- two comrades peeking over the shoulder plates ----------
@@ -36,12 +38,12 @@ module.exports = {
       for (let i = 0; i < 3; i++) o += S(k.earc(x + 8 * d, y - 4 + i * 7.5, 8, 4.2, 0, 360), WT.small);
       return o + S([[x - 12 * d, y - 2], [x - 8 * d, y - 13], [x - 2 * d, y - 14], [x + 1 * d, y - 8], [x - 4 * d, y + 2]], WT.part);
     };
-    const little = (cx, cy, R = 58) => {                  // a tiny war fan held over nose and mouth
+    const little = (cx, cy, R = 58, plain = false) => {                  // a tiny war fan held over nose and mouth
       let o = "";
       const top = [];
       for (let i = 0; i <= 16; i++) top.push(pol(cx, cy, i % 2 ? R - 4 : R, 205 + 130 * i / 16));
       o += S([...top, ...k.earc(cx, cy, R * 0.45, R * 0.45, 335, 205, 14)], WT.bold, hard);
-      for (let i = 1; i < 8; i++) { const a = 205 + 130 * i / 8; o += F([pol(cx, cy, 6, a), pol(cx, cy, R - 3, a)], hard); }
+      for (let i = 1; i < (plain ? 1 : 8); i++) { const a = 205 + 130 * i / 8; o += F([pol(cx, cy, 6, a), pol(cx, cy, R - 3, a)], hard); }
       for (const a of [205, 335]) o += S([pol(cx, cy, 8, a - 80), pol(cx, cy, R + 2, a - 1.6), pol(cx, cy, R + 2, a + 1.6), pol(cx, cy, 8, a + 80)], WT.part, hard);
       return o + circle(cx, cy, 5, WT.part);
     };
@@ -61,11 +63,11 @@ module.exports = {
     s += S([[650, 660], [660, 590], [686, 562], [730, 562], [754, 590], [760, 660]], WT.edge);
     s += S([[707, 462], [740, 474], [756, 504], [752, 540], [732, 564], [707, 573], [682, 564], [662, 540], [658, 504], [674, 474]], WT.edge);
     s += S([[622, 482], [660, 462], [690, 432], [707, 420], [724, 432], [754, 462], [792, 482], [750, 476], [707, 472], [664, 476]], WT.edge);
-    for (const x of [650, 678, 707, 736, 764]) s += F([[707, 424], [x, 474]], hard);
+    for (const x of [650, 678, 707]) s += F([[707, 424], [x, 474]], hard);
     s += circle(707, 418, 6, WT.part) + F([[668, 462], [707, 456], [746, 462]]);
     s += eye(688, 512, 15, 0, 0, 3.5) + eye(727, 512, 15, 0, 0, 3.5);
     s += L([[674, 492], [686, 484], [700, 489]], WT.bold) + L([[714, 489], [728, 484], [742, 492]], WT.bold);
-    s += S(k.ribbon([[746, 640], [754, 606], [716, 592]], [15, 12, 9]), WT.bold) + little(707, 586, 66) + hand(707, 588, -1);
+    s += S(k.ribbon([[746, 640], [754, 606], [716, 592]], [15, 12, 9]), WT.bold) + little(707, 586, 66, true) + hand(707, 588, -1);
     for (const [a, b] of [[[765, 494], [782, 488]], [[767, 512], [787, 512]], [[764, 530], [780, 537]]]) s += F([a, b], hard);
 
     // ---------- the champion's body ----------
@@ -74,13 +76,13 @@ module.exports = {
     for (const y of [800, 830, 860]) { s += L([[282, y - 4], [425, y + 8], [568, y - 4]], WT.part); for (let x = 306; x <= 546; x += 24) s += lace(x, y + 14 - Math.abs(x - 425) * 0.08); }
 
     // the two great shoulder plates
-    for (const side of [p => p, mir]) {
+    for (const [n, side] of [p => p, mir].entries()) {
       s += S(side([[262, 640], [276, 664], [250, 800], [236, 826], [80, 806], [70, 780], [98, 628], [110, 612], [240, 618]]), WT.edge);
       s += S(side([[96, 610], [258, 622], [262, 646], [92, 634]]), WT.bold, hard);
       for (let i = 0; i < 4; i++) {
         const y = 672 + i * 38;
         s += L(side([[92 - i * 6, y - 6], [172 - i * 6, y + 6], [268 - i * 8, y + 4]]), WT.part);
-        for (let j = 0; j < 7; j++) { const p = side([[108 + j * 22 - i * 6, y + 14 + Math.min(j, 3)]])[0]; s += lace(p[0], p[1]); }
+        for (let j = 0; j < 7; j++) { const p = side([[108 + j * 22 - i * 6, y + 14 + Math.min(j, 3)]])[0]; if (!n || (i === 0) || (i === 1 && j < 2)) s += lace(p[0], p[1]); else if (i === 1 && j < 5) s += k.dot(p[0], p[1], 1.3, PREV); }
       }
       for (const x of [112, 150, 204, 244]) s += circle(...side([[x, x < 170 ? 623 : 630]])[0], 4);
     }
@@ -96,14 +98,14 @@ module.exports = {
       const w = 138 + i * 30, y = 408 + i * 42;
       s += S([[425 - w + 34, y], [425, y - 12], [425 + w - 34, y], [425 + w, y + 56], [425 + w - 20, y + 66], [425, y + 44], [425 - w + 20, y + 66], [425 - w, y + 56]], WT.edge);
       s += F([[425 - w + 12, y + 46], [425 - w / 2, y + 34], [425, y + 30], [425 + w / 2, y + 34], [425 + w - 12, y + 46]]);
-      for (let x = 425 - w + 30; x <= 425 + w - 26; x += 22) if (Math.abs(x - 425) > 104) s += lace(x, y + 45 - Math.abs(x - 425) * 0.02 + Math.pow((x - 425) / w, 4) * 8);
+      for (let x = 425 - w + 30; x <= 425 + w - 26; x += 22) if (x < 321) s += lace(x, y + 45 - Math.abs(x - 425) * 0.02 + Math.pow((x - 425) / w, 4) * 8);
     }
     // the face: left empty for the eyes
     s += S([[320, 420], [425, 408], [530, 420], [536, 500], [522, 600], [328, 600], [314, 500]], WT.bold);
     for (const side of [p => p, mir]) {                   // dotted eyes and brows to follow
-      s += k.dotted(k.smooth(side([[340, 492], [358, 476], [378, 473], [396, 481], [408, 494]]), 8), 9, 1.6);
-      s += k.dotted(k.smooth(side([[340, 492], [360, 503], [384, 505], [408, 494]]), 8), 9, 1.6);
-      s += k.dotted(k.smooth(side([[334, 456], [362, 450], [388, 456], [412, 472]]), 8), 9, 1.6);
+      s += dots(k.smooth(side([[340, 492], [358, 476], [378, 473], [396, 481], [408, 494]]), 8));
+      s += dots(k.smooth(side([[340, 492], [360, 503], [384, 505], [408, 494]]), 8));
+      s += dots(k.smooth(side([[334, 456], [362, 450], [388, 456], [412, 472]]), 8));
     }
     s += L([[419, 512], [414, 532], [425, 538], [436, 532]], WT.part);
 
@@ -116,34 +118,36 @@ module.exports = {
     }
     // bowl
     s += S([[300, 404], [303, 344], [330, 296], [376, 266], [425, 256], [474, 266], [520, 296], [547, 344], [550, 404]], WT.edge);
-    for (const x of [322, 352, 388, 425, 462, 498, 528]) {
+    for (const x of [322, 352, 388, 425]) {
       const q = (x - 425) / 125;
       s += L([[425 + q * 16, 258], [425 + q * 92, 300], [x, 396]], WT.small);
     }
-    for (const [x, y] of [[318, 368], [342, 322], [376, 292], [474, 292], [508, 322], [532, 368], [338, 378], [512, 378]]) s += circle(x, y, 4);
+    for (const [x, y] of [[318, 368], [342, 322], [376, 292], [338, 378]]) s += circle(x, y, 4);
     s += S([[403, 260], [408, 246], [425, 241], [442, 246], [447, 260], [425, 264]], WT.part);
     // the two horns
-    for (const side of [p => p, mir]) {
+    s += dots(k.smooth(mir([[398, 388], [352, 362], [308, 320], [280, 272], [268, 224], [272, 196]]), 8)) + dots(mir([[272, 196], [286, 214], [304, 198]])) + dots(k.smooth(mir([[304, 198], [306, 232], [318, 272], [346, 312], [384, 340], [414, 354]]), 8));
+    for (const side of [p => p]) {
       s += S(side([[398, 388], [352, 362], [308, 320], [280, 272], [268, 224], [272, 196], [286, 214], [304, 198], [306, 232], [318, 272], [346, 312], [384, 340], [414, 354]]), WT.edge);
       s += F(side([[402, 372], [356, 346], [316, 308], [294, 262], [286, 228]]));
     }
     // the brim
     s += S([[288, 398], [350, 384], [425, 378], [500, 384], [562, 398], [558, 432], [500, 420], [425, 414], [350, 420], [292, 432]], WT.edge);
     s += F([[294, 418], [350, 406], [425, 400], [500, 406], [556, 418]]);
-    for (const x of [312, 346, 504, 538]) s += circle(x, x < 320 || x > 530 ? 411 : 404, 4);
+    for (const x of [312, 346]) s += circle(x, x < 320 || x > 530 ? 411 : 404, 4);
     // the gear crest
     s += gear(425, 366, 34, 14, WT.bold) + S(k.heartPts(425, 366, 14), WT.part);
 
     // a dragonfly, who is not afraid of anyone
-    const dx = 626, dy = 236;
+    const dx = 632, dy = 352;
     for (const [a, b, w] of [[-34, -20, 9], [30, -22, 9], [-34, 6, 8], [30, 6, 8]]) s += S(k.ribbon([[dx, dy - 2], [dx + a * 0.55, dy + b * 0.7], [dx + a * 1.25, dy + b]], [2, w, 3]), WT.small) + F([[dx, dy - 2], [dx + a, dy + b * 0.88]]);
     s += S(k.ribbon([[dx + 2, dy + 4], [dx + 10, dy + 22], [dx + 14, dy + 38]], [4.5, 3.5, 2]), WT.part);
     for (const t of [14, 22, 30]) s += F([[dx + t * 0.4 - 2, dy + t + 2], [dx + t * 0.4 + 9, dy + t - 2]], hard);
     s += circle(dx, dy, 7, WT.part) + circle(dx - 6, dy - 7, 5, WT.part) + circle(dx + 4, dy - 9, 5, WT.part) + k.dot(dx - 6, dy - 7, 2, INK) + k.dot(dx + 4, dy - 9, 2, INK);
-    s += k.dotted([[656, 258], [670, 280], [672, 304], [662, 324]], 11, 1.3);
+    s += dots([[662, 372], [676, 392], [678, 414], [668, 434]]);
 
     // ---------- the moustache that will not hide ----------
-    for (const side of [p => p, mir]) {
+    s += dots(k.smooth(mir([[372, 592], [330, 566], [300, 560], [272, 548], [262, 526], [272, 512], [286, 516], [284, 528], [276, 526], [280, 538], [298, 540], [322, 538], [356, 548], [390, 574]]), 8));
+    for (const side of [p => p]) {
       s += S(side([[372, 592], [330, 566], [300, 560], [272, 548], [262, 526], [272, 512], [286, 516], [284, 528], [276, 526], [280, 538], [298, 540], [322, 538], [356, 548], [390, 574]]), WT.bold);
       s += F(side([[368, 578], [332, 554], [298, 550], [274, 536]])) + F(side([[360, 562], [330, 546], [306, 546]]));
     }
@@ -152,12 +156,12 @@ module.exports = {
     // crossed legs
     s += S([[322, 944], [250, 946], [176, 968], [160, 1000], [190, 1018], [320, 1020], [430, 1004], [400, 964]], WT.edge);
     s += S(mir([[322, 944], [250, 946], [176, 968], [160, 1000], [190, 1018], [320, 1020], [430, 1004], [400, 964]]), WT.edge);
-    for (const side of [p => p, mir]) s += F(side([[190, 994], [250, 976], [330, 984]])) + F(side([[216, 1008], [290, 998], [372, 1002]])) + F(side([[206, 968], [262, 958], [316, 962]]));
+    for (const side of [p => p]) s += F(side([[190, 994], [250, 976], [330, 984]])) + F(side([[216, 1008], [290, 998], [372, 1002]])) + F(side([[206, 968], [262, 958], [316, 962]]));
     // hanging plates round the waist
     for (const x of [300, 388, 476]) {
       const d = (x - 388) * 0.14;
       s += S([[x, 898], [x + 74, 898], [x + 78 + d, 974], [x - 4 + d, 974]], WT.edge, hard);
-      for (const y of [923, 949]) { s += L([[x - 2 + d * 0.5, y], [x + 76 + d * 0.5, y]], WT.small, hard); for (let i = 0; i < 4; i++) s += lace(x + 12 + i * 17 + d * 0.5, y + 10); }
+      for (const y of [923, 949]) { s += L([[x - 2 + d * 0.5, y], [x + 76 + d * 0.5, y]], WT.small, hard); if (x < 320) for (let i = 0; i < 4; i++) s += lace(x + 12 + i * 17 + d * 0.5, y + 10); }
     }
     s += S([[288, 878], [425, 890], [562, 878], [564, 900], [425, 912], [286, 900]], WT.bold);
     for (let x = 300; x < 556; x += 18) s += F([[x, 884 + (1 - Math.pow((x - 425) / 140, 2)) * 10], [x + 8, 896 + (1 - Math.pow((x - 425) / 140, 2)) * 10]], hard);
@@ -172,8 +176,14 @@ module.exports = {
     s += S([...top, ...k.earc(cx, cy, r0, r0, a1, a0, 40)], WT.edge, hard);
     for (let i = 1; i < N; i++) s += F([pol(cx, cy, r0 + 12, ang(i)), pol(cx, cy, R - 16, ang(i))], { c: GUIDE, soft: false });
     s += L(k.earc(cx, cy, r0 + 11, r0 + 11, a0 + 1.5, a1 - 1.5, 36), WT.small) + L(k.earc(cx, cy, R - 15, R - 15, a0 + 0.8, a1 - 0.8, 50), WT.small);
-    s += L(k.earc(425, 638, 42, 42, -90, 90, 24), WT.part) + k.dotted(k.earc(425, 638, 42, 42, 90, 270, 24), 11, 1.8);
-    for (const a of [-60, -25, 10, 45]) s += L([pol(425, 638, 52, a), pol(425, 638, 72, a)], WT.part, hard);
+    s += L(k.earc(425, 638, 42, 42, 90, 270, 24), WT.part) + dots(k.earc(425, 638, 42, 42, -90, 90, 24));
+    for (const a of [135, 170, 205, 240]) s += L([pol(425, 638, 52, a), pol(425, 638, 72, a)], WT.part, hard);
+    // waves and a bird on the left
+    const curl = (x, y) => k.smooth([[x - 26, y + 10], [x - 12, y - 10], [x + 8, y - 14], [x + 22, y - 2], [x + 16, y + 10], [x + 6, y + 6], [x + 8, y - 1]], 8);
+    for (const [x, y] of [[234, 700], [286, 668], [342, 716]]) s += L(curl(x, y), WT.part) + L(k.smooth([[x - 16, y + 14], [x - 4, y], [x + 8, y - 4]], 8), WT.small);
+    s += L(k.smooth([[268, 626], [284, 610], [302, 624]], 8), WT.part) + L(k.smooth([[302, 624], [316, 608], [336, 618]], 8), WT.part);
+    for (const [x, y] of [[616, 700], [564, 668]]) s += dots(curl(x, y));
+    s += dots(k.smooth([[514, 618], [534, 608], [548, 624]], 8)) + k.dot(508, 716, 2, PREV);
     for (const [a, d] of [[a0, 1], [a1, -1]]) {
       s += S([pol(cx, cy, 14, a + d * 75), pol(cx, cy, 80, a + d * 5), pol(cx, cy, R - 4, a + d * 2), pol(cx, cy, R + 8, a + d * 0.6), pol(cx, cy, R + 4, a - d * 1), pol(cx, cy, 80, a - d * 3), pol(cx, cy, 14, a - d * 75)], WT.edge, hard);
       for (const r of [120, 220, 300]) { const p = pol(cx, cy, r, a + d * 1); s += S(k.gearPts(p[0], p[1], r / 50 + 3, 8), WT.small, hard) + k.dot(p[0], p[1], 1.8, INK); }
