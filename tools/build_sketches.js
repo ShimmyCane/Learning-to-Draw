@@ -36,6 +36,7 @@ for (const [name, a] of Object.entries(first)) {
     .map(([letter, n]) => { const s = letter === "A" ? a : riffs[n]; return s && { code: "SKETCH-" + n, letter, title: s.title, src: s.src }; }).filter(Boolean);
   if (options.length > 1 || /^(heart|cont)-/.test(name)) groups.push({ name, title: a.title, options });
 }
+groups.sort((a, b) => (a.options.length === 1) - (b.options.length === 1)); // single new roughs last, so Next runs straight through them
 fs.writeFileSync(path.join(dir, "data/sketches.js"), "/* Rough sketches to choose from (sort.html). Made by tools/build_sketches.js. */\nwindow.LTD_SKETCHES = [\n" + groups.map(g => "  " + JSON.stringify(g)).join(",\n") + "\n];\n");
 const all = Object.values(first).map(s => ({ src: s.src, label: s.title })), four = [];
 for (let i = 0; i < all.length; i += 4) four.push(all.slice(i, i + 4));
