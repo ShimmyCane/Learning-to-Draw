@@ -34,7 +34,7 @@ const first = build("drafts/sketches"), riffs = build("drafts/riffs"), groups = 
 for (const [name, a] of Object.entries(first)) {
   const options = [["A", name], ["B", name + "-b"], ["C", name + "-c"], ["D", name + "-d"]]
     .map(([letter, n]) => { const s = letter === "A" ? a : riffs[n]; return s && { code: "SKETCH-" + n, letter, title: s.title, src: s.src }; }).filter(Boolean);
-  if (options.length > 1 || name.startsWith("heart-")) groups.push({ name, title: a.title, options });
+  if (options.length > 1 || /^(heart|cont)-/.test(name)) groups.push({ name, title: a.title, options });
 }
 fs.writeFileSync(path.join(dir, "data/sketches.js"), "/* Rough sketches to choose from (sort.html). Made by tools/build_sketches.js. */\nwindow.LTD_SKETCHES = [\n" + groups.map(g => "  " + JSON.stringify(g)).join(",\n") + "\n];\n");
 const all = Object.values(first).map(s => ({ src: s.src, label: s.title })), four = [];

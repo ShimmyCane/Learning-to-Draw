@@ -3,7 +3,7 @@
 // 20 boxes (4 4 4 4 2 2) and at least one crossed each turn, so it always ends, with a winner. The rows pair up,
 // so the second player has the winning line, not the first. The start is blank.
 module.exports = {
-  rc: { cat: "K", type: 97, level: 2, title: "Monster Maker", how: "Cross 1 or 2 boxes in one row. Draw them. Last box wins!", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 97, level: 2, title: "Monster Maker", how: "Cross 1 or 2 boxes in one row. Draw those parts.", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -40,14 +40,11 @@ module.exports = {
       return S(k.ribbon([p(-28, 14), p(-8, 20), p(10, 8), p(8, -10), p(18, -16)], [9, 8, 6, 5, 3].map(v => v * z)), w) + S([p(12, -12), p(26, -30), p(28, -10)], w, H);
     };
 
-    // ---------- the workshop: a lamp, a great cog for a turntable ----------
+    // ---------- the stage: a round stand with rivets ----------
     const CX = 305, CY = 545;
-    s += L([[CX, 192], [CX, 214]], WT.part, H) + S([[CX - 34, 240], [CX - 20, 216], [CX + 20, 216], [CX + 34, 240]], WT.bold) + L([[CX - 34, 240], [CX + 34, 240]], WT.bold, H) + E(CX, 246, 11, 7);
-    for (const a of [-2, -1, 1, 2]) s += L([[CX + a * 24, 252 + (3 - Math.abs(a)) * 3], [CX + a * 34, 266 + (3 - Math.abs(a)) * 5]], WT.small, H);
-    const teeth = [];
-    for (let i = 0; i < 30; i++) [[0, 0], [2, 1], [6, 1], [8, 0]].forEach(([da, up]) => { const t = rad(i * 12 + da); teeth.push([CX + (222 + up * 24) * Math.cos(t), 808 + (34 + up * 10) * Math.sin(t)]); });
-    s += S([[CX - 196, 808], [CX + 196, 808], [CX + 186, 862], [CX, 874], [CX - 186, 862]], WT.bold) + S(teeth, WT.edge, H) + L(k.earc(CX, 808, 196, 26, 0, 360, 48), WT.part);
-    for (let a = 30; a < 360; a += 60) s += E(CX + 208 * Math.cos(rad(a)), 808 + 30 * Math.sin(rad(a)), 5, 3, WT.small);
+    s += k.text(60, 192, "Whoever crosses the very last box wins!", { size: 27, font: "gear", weight: 700 });
+    s += S([[CX - 228, 808], [CX - 224, 840], [CX - 150, 862], [CX, 870], [CX + 150, 862], [CX + 224, 840], [CX + 228, 808]], WT.edge) + E(CX, 808, 228, 34, WT.bold) + L(k.earc(CX, 808, 205, 27, 0, 360, 48), WT.small);
+    for (const [u, v] of [[-190, 842], [-110, 854], [0, 857], [110, 854], [190, 842]]) s += C(CX + u, v, 4, WT.small);
 
     // ---------- the monster, waiting for everything ----------
     const body = [];
@@ -60,22 +57,22 @@ module.exports = {
     }
     s += S(body, WT.edge, H);
     for (const [x, y, d] of [[190, 470, -1], [420, 470, 1], [174, 590, -1], [436, 590, 1], [205, 705, -1], [405, 705, 1], [275, 380, -1], [335, 380, 1]]) s += L([[x, y], [x + d * 7, y + 12], [x + d * 3, y + 20]], WT.fine) + L([[x + d * 14, y - 2], [x + d * 20, y + 10]], WT.fine);
-    // a mouse on a stool holds the spare bolts
-    s += box(62, 772, 58, 10) + S([[68, 782], [77, 782], [69, 854], [60, 854]], WT.part, H) + S([[105, 782], [114, 782], [122, 854], [113, 854]], WT.part, H) + box(68, 818, 46, 7, WT.part);
-    s += L(k.smooth([[104, 766], [124, 764], [126, 742], [118, 734]]), WT.part) + E(91, 750, 17, 22, WT.bold) + C(76, 708, 11) + C(106, 708, 11) + S([[71, 718], [81, 708], [101, 708], [111, 718], [100, 731], [91, 737], [82, 731]], WT.bold) +
-      k.dot(84, 718, 2.6, INK) + k.dot(98, 718, 2.6, INK) + E(91, 733, 4, 3) + L([[80, 750], [68, 742]], WT.bold) + C(64, 738, 7) + k.dot(64, 738, 2, INK) + E(82, 771, 8, 4) + E(101, 771, 8, 4);
-    // bolts on the floor
-    for (const [x, y] of [[506, 862], [534, 852]]) s += C(x, y, 12, WT.part) + C(x, y, 5, WT.small);
+    // ---------- the two players, waiting at the top corners ----------
+    const pencil = (x, y, d) => S([[x, y], [x + d * 6, y - 16], [x + d * 42, y - 52], [x + d * 52, y - 42], [x + d * 16, y - 6]], WT.part, H) + L([[x + d * 6, y - 16], [x + d * 16, y - 6]], WT.small, H);
+    // the cat
+    s += [-1, 1].map(d => S([[105 + d * 16, 252], [105 + d * 44, 222], [105 + d * 46, 272]], WT.bold, H)).join("") + E(105, 280, 50, 40, WT.bold) + [-1, 1].map(d => k.dot(105 + d * 18, 273, 6, INK) + L([[105 + d * 16, 292], [105 + d * 52, 286]], WT.fine, H) + L([[105 + d * 16, 297], [105 + d * 54, 306]], WT.fine, H)).join("") + S([[99, 286], [111, 286], [105, 293]], WT.part, H) + L([[94, 300], [100, 304], [105, 295], [110, 304], [116, 300]], WT.part) + pencil(150, 340, 1);
+    // the owl
+    s += S([[455, 240], [480, 250], [505, 244], [530, 250], [555, 240], [552, 285], [534, 315], [505, 324], [476, 315], [458, 285]], WT.bold) + [-1, 1].map(d => C(505 + d * 20, 272, 18, WT.part) + k.dot(505 + d * 18, 273, 7, INK)).join("") + S([[497, 290], [513, 290], [505, 304]], WT.part, H) + pencil(462, 350, -1);
 
     // ---------- the menu: how many of each there are ----------
-    const MX = 562, MW = 236, RH = 111;
+    const MX = 562, MW = 236, RH = 107;
     const rows = [[eye, 4, 1.15], [horn, 4, 1.05], [arm, 4, 0.95], [leg, 4, 1], [mouth, 2, 0.95], [tail, 2, 1]];
     rows.forEach(([part, n, z], i) => {
-      const y = 196 + i * RH;
-      s += box(MX, y, MW, RH - 8);
-      s += part(MX + MW / 2, y + 35, z);
+      const y = 220 + i * RH;
+      s += box(MX, y, MW, RH - 7);
+      s += part(MX + MW / 2, y + 33, z);
       const bw = 34, x0 = MX + MW / 2 - (n * bw + (n - 1) * 9) / 2;
-      for (let j = 0; j < n; j++) s += box(x0 + j * (bw + 9), y + 64, bw, 31, WT.part);
+      for (let j = 0; j < n; j++) s += box(x0 + j * (bw + 9), y + 62, bw, 30, WT.part);
     });
 
     // ---------- picture cards ----------

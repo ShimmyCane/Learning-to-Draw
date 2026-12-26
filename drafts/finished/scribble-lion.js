@@ -11,8 +11,6 @@ module.exports = {
     // ---------- savanna ----------
     s += S(k.circ(744, 252, 40), WT.bold);
     for (let a = 0; a < 360; a += 30) { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180); s += L([[744 + c * 47, 252 + n * 47], [744 + c * 55, 252 + n * 55]], WT.part); }
-    // wind
-    s += L(k.smooth([[52, 270], [88, 268], [118, 258], [142, 242], [146, 228], [136, 216], [122, 218], [115, 228], [118, 240], [128, 241]], 8), WT.part) + L([[60, 312], [108, 310], [140, 300]], WT.part) + L([[52, 700], [80, 694], [96, 682]], WT.part);
     s += L([[50, 960], [160, 950], [300, 968], [500, 956], [660, 966], [800, 948]], WT.part);
 
     // ---------- the mane: one big head of hair in pointed tufts; wavy strands below, bare on top ----------
@@ -28,18 +26,15 @@ module.exports = {
       mane = mane.concat(k.smooth([v0, sw(mix(v0, tip, 0.55), -0.07), tip], 8), k.smooth([tip, sw(mix(tip, v1, 0.45), -0.09), v1], 8).slice(1, -1));
     });
     s += S(mane, WT.edge);
-    // a few long locks, combed: they show the stroke, the rest of the mane is the child's
-    const strand = (end, side, from = 0, to = 1) => {
-      const a = mix(O, end, 0.36), p = [];
-      const l = Math.hypot(end[0] - a[0], end[1] - a[1]), nx = -(end[1] - a[1]) / l, ny = (end[0] - a[0]) / l;
-      for (let i = 0; i <= 48; i++) { const u = from + (to - from) * i / 48, q = sw(mix(a, end, u), -0.09 * Math.sin(u * Math.PI)), w = Math.sin(u * l / 24 + side) * 8 * Math.min(1, u * 3); p.push([q[0] + nx * w, q[1] + ny * w]); }
-      return L(p, WT.part);
+    // three finished curls show the stroke; three are dotted to trace; all the other tufts are the child's
+    const curl = i => {
+      const t = mix(O, tips[i], 0.74), a = mix(O, tips[i], 0.47);
+      const l = Math.hypot(t[0] - a[0], t[1] - a[1]), ux = (t[0] - a[0]) / l, uy = (t[1] - a[1]) / l;
+      const P = (u, v) => [a[0] + ux * l * u - uy * v, a[1] + uy * l * u + ux * v];
+      return k.smooth([P(0, 0), P(0.25, 13), P(0.5, 0), P(0.74, -12), P(0.96, 0)], 12);
     };
-    const lock = (i, v) => strand(mix(O, mix(tips[i % n], valley(i + v), 0.5), 0.9), v ? 0.7 : 1.5, 0.05, 0.94);
-    [6, 7].forEach(i => { s += strand(mix(O, tips[i], 0.9), 0, 0, 0.96) + lock(i, 0); });
-    s += strand(mix(O, tips[9], 0.9), 1, 0, 0.94) + strand(mix(O, tips[5], 0.9), 2, 0, 0.96);
-    // three more only just begun, in small light dots
-    [4, 1, 2].forEach(i => { const end = mix(O, tips[i], 0.88), p = []; for (let j = 0; j <= 30; j++) { const u = 0.08 + 0.62 * j / 30, q = sw(mix(mix(O, end, 0.36), end, u), -0.09 * Math.sin(u * Math.PI)); p.push([q[0] + Math.sin(j / 3.2) * 7, q[1]]); } s += k.dotted(p, 9, 1.4); });
+    [4, 5, 6].forEach(i => { s += L(curl(i), WT.bold); });
+    [1, 2, 3].forEach(i => { s += k.dotted(curl(i), 10, 1.2); });
 
     // ---------- tail and body ----------
     s += S(k.ribbon([[200, 936], [130, 956], [84, 930], [78, 880]], [14, 12, 10, 9]), WT.edge);
@@ -70,9 +65,11 @@ module.exports = {
     s += R([[mx - 30, my + 30], [mx - 34, my - 4], [mx - 12, my - 24], [mx + 16, my - 18], [mx + 36, my + 10], [mx + 30, my + 34]], WT.bold);
     s += S(k.circ(mx - 2, my - 66, 17), WT.bold) + S(k.circ(mx - 58, my - 62, 17), WT.bold);
     s += R([[mx - 62, my - 24], [mx - 46, my - 54], [mx - 18, my - 56], [mx + 2, my - 36], [mx - 8, my - 12], [mx - 34, my - 10]], WT.bold) + k.dot(mx - 36, my - 36, 5, k.INK) + k.dot(mx - 61, my - 24, 4, k.INK) + L([[mx - 58, my - 22], [mx - 78, my - 12]], WT.fine) + L([[mx - 56, my - 18], [mx - 68, my - 2]], WT.fine);
-    s += S([[mx + 34, my - 92], [mx + 94, my - 92], [mx + 94, my - 76], [mx + 34, my - 76]], WT.part, { soft: false });
-    for (let x = mx + 40; x < mx + 94; x += 10) s += L([[x, my - 76], [x, my - 54]], WT.part);
-    s += S(k.gearPts(mx + 64, my - 100, 10, 8), WT.small, { soft: false }) + S(k.ribbon([[mx - 4, my - 4], [mx + 20, my - 34], [mx + 40, my - 80]], [8, 7, 6]), WT.part);
+    // the comb, held out by its spine, teeth down, a gear for a knob
+    s += S(k.ribbon([[mx + 14, my + 2], [mx + 34, my - 4], [mx + 46, my - 26]], [8, 7, 6]), WT.part);
+    for (let x = mx + 48; x <= mx + 108; x += 12) s += S([[x - 3, my - 28], [x + 3, my - 28], [x + 1, my + 2], [x - 1, my + 2]], WT.part, { soft: false });
+    s += R([[mx + 40, my - 40], [mx + 76, my - 43], [mx + 112, my - 40], [mx + 114, my - 29], [mx + 76, my - 28], [mx + 40, my - 29]], WT.bold);
+    s += S(k.gearPts(mx + 120, my - 35, 11, 8), WT.part, { soft: false }) + S(k.circ(mx + 120, my - 35, 4), WT.small) + S(k.circ(mx + 45, my - 30, 7), WT.part);
     return s;
   }
 };

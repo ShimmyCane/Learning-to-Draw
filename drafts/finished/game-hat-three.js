@@ -2,7 +2,7 @@
 // it goes on the bottom shelf or above a hat. Four of yours in a row (across, up or slanted) wins.
 // 6 wide and 5 high: with perfect play it is a tie, so going first is no gift. The start is blank.
 module.exports = {
-  rc: { cat: "K", type: 95, level: 2, title: "Hat Shop", how: "Stack hats from the bottom up. Four in a row wins!", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 95, level: 2, title: "Hat Shop", how: "Take turns. 4 of your hats in a line wins!", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -25,24 +25,20 @@ module.exports = {
         L([p(-9, -43), p(0, -40), p(9, -43)], WT.part) + C(x, y - 66 * z, 8 * z, WT.part);
     };
 
+    k.text && (s += k.text(60, 192, "No floating hats: draw on a shelf or on a hat.", { size: 25, font: "gear" }));
     // ---------- the cupboard ----------
     const X0 = 62, CW = 92, NC = 6, NR = 5, X1 = X0 + CW * NC, Y0 = 290, RH = 84;
-    s += S([[52, 290], [70, 262], [150, 250], [240, 214], [337, 200], [434, 214], [524, 250], [604, 262], [622, 290]], WT.edge);
-    s += L([[78, 280], [160, 268], [250, 232], [337, 218], [424, 232], [514, 268], [596, 280]], WT.small);
-    s += C(337, 251, 27, WT.part) + topHat(337, 268, 0.55, WT.part);
-    for (const d of [-1, 1]) s += L(k.smooth([[337 + d * 44, 262], [337 + d * 80, 246], [337 + d * 112, 262], [337 + d * 96, 272], [337 + d * 88, 262]]), WT.part);
+    s += S([[52, 290], [70, 268], [150, 258], [240, 231], [337, 220], [434, 231], [524, 258], [604, 268], [622, 290]], WT.edge);
+    s += L([[78, 282], [160, 273], [250, 245], [337, 233], [424, 245], [514, 273], [596, 282]], WT.small);
+    s += C(337, 260, 23, WT.part) + topHat(337, 275, 0.46, WT.part);
+    for (const d of [-1, 1]) for (const [u, v, r] of [[58, 262, 10], [92, 270, 8], [122, 275, 6]]) s += S(k.starPts(337 + d * u, v, r, r * 0.45), WT.part, H);
     s += box(X0 - 8, Y0, CW * NC + 16, RH * NR + 36, WT.edge) + box(X0, Y0 + 8, CW * NC, RH * NR, WT.part);
     for (let r = 1; r <= NR; r++) {                       // shelves with a scalloped edge
       const y = Y0 + 8 + r * RH;
       s += box(X0, y - 12, CW * NC, 12, WT.bold);
       for (let i = 0; i < 25; i++) s += L(k.earc(X0 + (i + 0.5) * CW * NC / 25, y, CW * NC / 50, 6, 0, 180, 8), WT.fine);
     }
-    for (let c = 1; c < NC; c++) for (let y = Y0 + 16; y < Y0 + RH * NR - 8; y += 16) s += L([[X0 + c * CW, y], [X0 + c * CW, y + 4]], WT.fine, H);
-    const spot = (c, r) => [X0 + c * CW + CW / 2, Y0 + 8 + (NR - r) * RH - 12];   // r 0 = bottom shelf
-    for (let c = 0; c < NC; c++) for (let r = 0; r < NR; r++) {   // a little peg waiting for a hat
-      const [x, y] = spot(c, r);
-      s += S([[x - 12, y], [x - 5, y - 6], [x - 4, y - 17], [x + 4, y - 17], [x + 5, y - 6], [x + 12, y]], WT.small, H) + C(x, y - 22, 7, WT.small);
-    }
+    for (let c = 1; c < NC; c++) s += L([[X0 + c * CW, Y0 + 8], [X0 + c * CW, Y0 + 8 + RH * NR]], WT.fine, H);
     for (const x of [X0 + 8, X1 - 40]) s += S([[x, Y0 + RH * NR + 36], [x + 32, Y0 + RH * NR + 36], [x + 22, Y0 + RH * NR + 52], [x + 10, Y0 + RH * NR + 52]], WT.bold, H);
 
     // ---------- the hatters ----------
@@ -58,16 +54,17 @@ module.exports = {
     const duck = () => {
       let o = "";
       for (const d of [-1, 1]) o += L([[138 + d * 20, 975], [138 + d * 24, 1000]], WT.bold) + S([[138 + d * 24 - 8, 996], [138 + d * 24 + 8, 996], [138 + d * 24 + 24, 1012], [138 + d * 24 + 6, 1007], [138 + d * 24, 1012], [138 + d * 24 - 7, 1007], [138 + d * 24 - 22, 1012]], WT.bold, H);
-      o += S([[112, 878], [96, 910], [86, 945], [64, 935], [80, 970], [110, 988], [140, 992], [175, 982], [194, 950], [188, 910], [164, 878]], WT.edge);
-      for (const y of [940, 955, 970]) o += L(k.earc(138, y - 12, 22, 14, 40, 140, 8), WT.fine);
+      o += S([[114, 878], [96, 908], [84, 940], [62, 938], [76, 964], [104, 988], [140, 994], [176, 982], [192, 952], [188, 910], [162, 878]], WT.edge);
+      for (const [u, v] of [[126, 946], [150, 946], [138, 966]]) o += L([[u - 9, v], [u, v + 6], [u + 9, v]], WT.fine);
+      // the far wing folded at the side
+      o += S([[108, 896], [94, 918], [94, 946], [88, 966], [106, 958], [108, 970], [120, 950], [124, 920]], WT.bold) + L([[108, 912], [104, 932], [105, 950]], WT.fine);
+      // the near wing raising a pencil
+      o += S([[168, 900], [194, 910], [216, 900], [232, 878], [250, 884], [252, 898], [244, 906], [248, 916], [234, 920], [232, 932], [208, 946], [184, 942], [170, 930]], WT.bold) + L([[186, 924], [208, 926], [226, 912]], WT.fine);
+      o += pencil(236, 910, 262, 832) + S(k.earc(240, 896, 12, 9, 0, 360, 20), WT.part);
       o += S([[138, 800], [167, 807], [182, 830], [180, 860], [165, 882], [138, 890], [111, 882], [96, 860], [94, 830], [109, 807]], WT.edge);
       for (const d of [-1, 1]) o += C(138 + d * 18, 832, 10, WT.part) + k.dot(138 + d * 16, 834, 4.5, INK);
       o += S([[112, 854], [138, 846], [164, 854], [158, 868], [138, 874], [118, 868]], WT.bold) + L([[115, 857], [138, 861], [161, 857]], WT.part) + k.dot(131, 853, 2, INK) + k.dot(145, 853, 2, INK);
-      o += cone(138, 807, 0.95);
-      o += S([[108, 893], [138, 906], [168, 893], [166, 908], [138, 919], [110, 908]], WT.part);
-      o += S([[178, 905], [205, 920], [228, 902], [238, 884], [250, 894], [236, 930], [208, 948], [180, 940]], WT.bold) + pencil(238, 912, 262, 838) + C(240, 896, 10, WT.bold);
-      o += S([[98, 910], [76, 920], [68, 900], [80, 906], [78, 890], [90, 902], [106, 895]], WT.bold);
-      return o;
+      return o + cone(138, 807, 0.95);
     };
     // walrus (top hats)
     const walrus = () => {
@@ -115,7 +112,7 @@ module.exports = {
     s += card(3, duckI, [[0, 0, 0], [1, 0, 1], [0, 1, 0]], [1, 0]);
     s += card(4, duckI, [[0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 3, 0], [1, 0, 1], [1, 1, 1], [1, 2, 1]], null);
     const wy = 200 + 3 * 206;
-    s += L([[CXL + 9, wy + 158], [CXL + 149, wy + 158]], WT.edge, H) + S([[CXL + 66, wy + 62], [CXL + 62, wy + 34], [CXL + 74, wy + 46], [CXL + 82, wy + 24], [CXL + 90, wy + 46], [CXL + 102, wy + 34], [CXL + 98, wy + 62]], WT.bold, H);
+    s += L([[CXL + 14, wy + 136], [CXL + 144, wy + 136], [CXL + 150, wy + 154], [CXL + 144, wy + 183], [CXL + 14, wy + 183], [CXL + 9, wy + 160], [CXL + 14, wy + 136]], WT.bold) + S([[CXL + 66, wy + 62], [CXL + 62, wy + 34], [CXL + 74, wy + 46], [CXL + 82, wy + 24], [CXL + 90, wy + 46], [CXL + 102, wy + 34], [CXL + 98, wy + 62]], WT.bold, H);
     return s;
   }
 };

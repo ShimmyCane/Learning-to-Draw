@@ -43,15 +43,14 @@ module.exports = {
     // little tail on the rump
     s += S(round([[778, 728], [789, 729], [796, 736], [800, 748], [797, 760], [789, 768], [777, 768], [771, 750]]), WT.bold) + tuft(782, 748, 5, 9);
     // fur along the ridge and down the rump
-    [[322, 605, 118], [358, 552, 130], [398, 512, 142], [650, 512, 40], [705, 566, 52], [745, 640, 65], [765, 720, 80], [765, 800, 95]].forEach(([x, y, a]) => { s += tuft(x, y, a, 15); });
+    [[358, 552, 130], [705, 566, 52], [765, 760, 85]].forEach(([x, y, a]) => { s += tuft(x, y, a, 15); });
 
     // hind leg: the round thigh and the paw lying forward
     s += L(smooth([[762, 752], [722, 712], [662, 698], [600, 718], [564, 762], [556, 802], [566, 828], [592, 845]], 8), WT.edge) + L([[724, 846], [736, 812], [730, 780]], WT.part);
-    [[650, 725, 130], [603, 756, 115], [584, 805, 100], [720, 738, 40]].forEach(([x, y, a]) => { s += tuft(x, y, a, 13); });
-    s += S(round([[704, 854], [668, 842], [630, 838], [590, 839], [552, 843], [522, 850], [500, 862], [492, 877], [498, 890], [518, 896], [560, 898], [620, 898], [672, 896], [704, 891], [718, 880], [718, 866]]), WT.edge);
-    s += L([[540, 857], [515, 862], [503, 861]], WT.part) + L([[545, 877], [518, 878], [492, 877]], WT.part);
-    [[505, 859], [494, 876], [506, 891]].forEach(([x, y]) => { s += S(runs([[[x + 6, y - 6], [x - 4, y - 5], [x - 10, y - 1], [x - 13, y + 6]], [[x - 13, y + 6], [x - 5, y + 3], [x + 6, y + 5]], [[x + 6, y + 5], [x + 9, y], [x + 6, y - 6]]]), WT.part); });
-    s += L([[560, 866], [590, 858], [628, 864]], WT.small);
+    [[625, 738, 122]].forEach(([x, y, a]) => { s += tuft(x, y, a, 13); });
+    s += S(round([[712, 858], [690, 842], [650, 836], [600, 838], [556, 842], [524, 850], [506, 864], [504, 882], [520, 895], [560, 898], [620, 898], [672, 896], [704, 888], [716, 874]]), WT.edge);
+    s += L(smooth([[508, 866], [524, 862], [544, 863]], 8), WT.part) + L(smooth([[506, 882], [524, 880], [544, 882]], 8), WT.part);
+    s += L(smooth([[576, 862], [606, 856], [640, 860]], 8), WT.small);
 
     // ---------- castle on the shoulder ----------
     const merlons = (x, y, w, n) => { const u = w / (2 * n - 1); const p = [[x, y + 14]]; for (let i = 0; i < n; i++) p.push([x + 2 * i * u, y], [x + (2 * i + 1) * u, y], [x + (2 * i + 1) * u, y + 10], [x + Math.min(w, (2 * i + 2) * u), y + 10]); p[p.length - 1] = [x + w, y]; p.pop(); p.push([x + w, y + 14]); return p; };
@@ -84,18 +83,13 @@ module.exports = {
     const rail = d => { const p = []; for (let y = 488; y <= 846; y += 18) p.push([lx(y) + d, y]); return p; };
     s += L(rail(-11), WT.small) + L(rail(11), WT.small);
     for (let y = 504; y < 846; y += 18) s += L([[lx(y) - 11, y], [lx(y) + 11, y]], WT.small, H);
-    const cx = lx(622), rope = y => lx(y);
-    // legs: one foot on a rung, the other stepping up
-    s += S(ribbon([[cx - 9, 648], [cx - 25, 660], [rope(682) - 9, 680]], [8, 7, 6]), WT.part) + S(ribbon([[cx + 9, 648], [cx + 19, 674], [rope(700) + 9, 699]], [8, 7, 6]), WT.part);
-    s += S([[rope(684) - 20, 678], [rope(684) - 3, 677], [rope(684) - 1, 686], [rope(684) - 19, 688]], WT.part) + S([[rope(702) + 2, 697], [rope(702) + 19, 697], [rope(702) + 20, 706], [rope(702) + 3, 707]], WT.part);
-    // arms reaching up
-    [-1, 1].forEach(d => { s += S(ribbon([[cx + d * 11, 614], [cx + d * 28, 588], [rope(548) + d * 20, 552]], [7, 6, 4.5]), WT.part) + S(circ(rope(545) + d * 17, 545, 8), WT.part) + L([[rope(545) + d * 12, 543], [rope(545) + d * 21, 544]], WT.fine); });
-    // tunic, belt, satchel strap
-    s += S([[cx - 14, 606], [cx + 14, 606], [cx + 18, 636], [cx + 21, 656], [cx + 7, 651], [cx, 657], [cx - 7, 651], [cx - 21, 656], [cx - 18, 636]], WT.bold) + L([[cx - 17, 640], [cx, 643], [cx + 17, 640]], WT.part) + L([[cx - 12, 610], [cx + 14, 638]], WT.small, H);
-    s += S([[cx + 9, 634], [cx + 27, 636], [cx + 26, 652], [cx + 10, 650]], WT.part) + L([[cx + 10, 640], [cx + 26, 642]], WT.fine);
-    // head, looking down over one shoulder at the sleeper
-    s += S(circ(cx, 591, 17), WT.bold) + S([[cx - 17, 594], [cx - 18, 580], [cx - 6, 571], [cx + 10, 573], [cx + 27, 562], [cx + 19, 581], [cx + 17, 592], [cx + 9, 586], [cx + 1, 588], [cx - 6, 583]], WT.part);
-    s += dot(cx - 11, 594, 2.2, INK) + dot(cx - 1, 595, 2.2, INK) + L([[cx - 10, 601], [cx - 6, 599], [cx - 2, 601]], WT.small);
+    const cx = lx(622);
+    [[-1, 684], [1, 700]].forEach(([d, y]) => { s += S(ribbon([[cx + d * 9, 648], [cx + d * 17, (650 + y) / 2], [lx(y) + d * 11, y - 3]], [8, 7, 6]), WT.part) + S(round([[lx(y) + d * 4, y - 6], [lx(y) + d * 15, y - 6], [lx(y) + d * 20, y], [lx(y) + d * 14, y + 5], [lx(y) + d * 4, y + 4]]), WT.part); });
+    [-1, 1].forEach(d => { s += S(ribbon([[cx + d * 11, 614], [cx + d * 24, 592], [lx(562) + d * 17, 566]], [7, 6, 5]), WT.part) + S(circ(lx(560) + d * 14, 560, 7), WT.part); });
+    s += S(round([[cx - 13, 606], [cx, 603], [cx + 13, 606], [cx + 16, 632], [cx + 19, 652], [cx, 656], [cx - 19, 652], [cx - 16, 632]]), WT.bold) + L([[cx - 15, 636], [cx, 640], [cx + 15, 636]], WT.part);
+    // head from behind, ears, and a soft pointed cap
+    s += S(circ(cx - 14, 593, 4), WT.part) + S(circ(cx + 14, 593, 4), WT.part) + S(circ(cx, 591, 14), WT.bold);
+    s += S(round([[cx - 15, 589], [cx - 10, 577], [cx + 2, 573], [cx + 16, 567], [cx + 27, 569], [cx + 18, 578], [cx + 15, 589], [cx, 594]]), WT.part) + S(circ(cx + 28, 569, 3.5), WT.part);
 
     // ---------- forest: three finished trees, the rest only begun ----------
     const pine = (x, y, f, o) => {
@@ -117,15 +111,14 @@ module.exports = {
 
     // ---------- the near front leg, reaching back to the shoulder ----------
     s += L([[350, 668], [392, 702], [416, 752], [428, 808], [420, 848], [402, 864]], WT.edge);
-    s += tuft(394, 730, 58) + tuft(416, 800, 78);
 
     // ---------- the head, asleep on its paws ----------
     const ear = (x, y, d) => S(circ(x, y, 46), WT.edge) + L(earc(x + d * 3, y + 4, 27, 27, d < 0 ? 100 : 180, d < 0 ? 360 : 440), WT.part) + tuft(x + d * 6, y + 14, -90 - d * 25, 12);
     s += ear(124, 660, -1) + ear(340, 660, 1);
-    const half = [[[232, 624], [272, 627], [308, 640], [338, 664], [356, 694], [365, 728], [370, 752], [382, 778]], [[382, 778], [374, 781], [366, 780]], [[366, 780], [371, 795], [380, 806]], [[380, 806], [366, 808], [353, 803]], [[353, 803], [353, 817], [357, 828]], [[357, 828], [334, 836], [308, 848], [272, 864], [232, 868]]];
+    const half = [[[232, 624], [272, 627], [308, 640], [338, 664], [356, 694], [366, 732], [370, 766], [378, 792]], [[378, 792], [366, 794], [357, 790]], [[357, 790], [352, 814], [334, 836], [308, 850], [272, 864], [232, 868]]];
     s += S(runs(half.concat(half.slice().reverse().map(r => r.slice().reverse().map(([x, y]) => [464 - x, y])))), WT.edge);
     // fur on brow and cheeks
-    s += tuft(232, 648, -90, 16) + tuft(207, 654, -112, 12) + tuft(257, 654, -68, 12) + tuft(118, 750, 120) + tuft(346, 750, 60) + tuft(130, 690, -135) + tuft(336, 690, -45);
+    s += tuft(232, 648, -90, 16) + tuft(118, 750, 120) + tuft(346, 750, 60);
     // closed eyes with lids, lashes and brows
     [[170, -1], [294, 1]].forEach(([x, d]) => {
       s += L(earc(x, 716, 28, 17, 15, 165), WT.bold);
@@ -147,7 +140,7 @@ module.exports = {
       let o = S(round([[x - 63, y + 18], [x - 62, y + 2], [x - 53, y - 13], [x - 38, y - 23], [x - 18, y - 29], [x, y - 30], [x + 20, y - 29], [x + 40, y - 22], [x + 54, y - 12], [x + 62, y + 2], [x + 63, y + 18], [x + 54, y + 28], [x + 30, y + 33], [x, y + 34], [x - 30, y + 33], [x - 54, y + 28]]), WT.edge);
       [-31, 0, 31].forEach(d => { o += L([[x + d * 0.9, y + 4], [x + d, y + 18], [x + d, y + 31]], WT.part); });
       [-46, -15, 16, 47].forEach(d => { o += S(runs([[[x + d - 1, y + 40], [x + d - 6, y + 33], [x + d - 6, y + 27], [x + d, y + 24], [x + d + 6, y + 27], [x + d + 5, y + 33], [x + d - 1, y + 40]]]), WT.part); });
-      return o + tuft(x - 30, y - 8, -100, 11) + tuft(x + 25, y - 10, -75, 11);
+      return o;
     };
     s += paw(132, 858) + paw(348, 858);
 

@@ -1,7 +1,7 @@
 // Dragon Scales: take turns drawing 1, 2 or 3 scales, tail to nose. Whoever must draw the flame by the nose loses.
-// 29 places to draw (28 dashed scales and the flame), so the second player has the winning line, not the first.
+// 29 places to draw (28 dashed scales and the flame), blank at the start, so the second player has the winning line, not the first.
 module.exports = {
-  rc: { cat: "K", type: 96, level: 2, title: "Dragon Scales", how: "Draw 1, 2 or 3 scales a turn. Draw the flame and you lose!", inspired: "Felix Gear Wars" },
+  rc: { cat: "K", type: 96, level: 2, title: "Dragon Scales", how: "Take turns: draw 1, 2 or 3 scales, tail first.", inspired: "Felix Gear Wars" },
   draw(k) {
     const { WT, INK, PREV } = k;
     let s = "";
@@ -93,78 +93,73 @@ module.exports = {
       return o;
     };
     const A = "mouse", B = "cat";
-    const keys = [[758, 700], [725, 748], [640, 752], [520, 718], [400, 735], [270, 752], [160, 722], [105, 640], [140, 550], [230, 515], [350, 535], [470, 548], [590, 515], [690, 480], [745, 405], [710, 318], [610, 290], [500, 315], [390, 328], [300, 300], [215, 280]];
+    s += k.text(60, 192, "Whoever has to draw the flame loses!", { size: 27, font: "gear", weight: 700 });
+    const Q = y => 262 + (y - 230) * 0.83;
+    const keys = [[758, 700], [725, 748], [640, 752], [520, 718], [400, 735], [270, 752], [160, 722], [105, 640], [140, 550], [230, 515], [350, 535], [470, 548], [590, 515], [690, 480], [745, 405], [710, 318], [610, 290], [500, 315], [390, 328], [300, 300], [215, 280]].map(([x, y]) => [x, Q(y)]);
     const spine = k.smooth(keys);
     const len = [0]; for (let i = 1; i < spine.length; i++) len.push(len[i - 1] + Math.hypot(spine[i][0] - spine[i - 1][0], spine[i][1] - spine[i - 1][1]));
     const T = len[len.length - 1];
     const at = d => { let i = 1; while (i < spine.length - 1 && len[i] < d) i++; const a = spine[i - 1], b = spine[i], t = (d - len[i - 1]) / (len[i] - len[i - 1] || 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; };
     const half = d => Math.min(44, 7 + d * 0.14);
     const off = (d, v) => { const { p, u } = at(d); return [p[0] - u[1] * v, p[1] + u[0] * v]; };
-    // sky
-    const cloud = (x, y) => [[-24, 0, 17], [2, -8, 22], [27, 1, 15]].map(([u, v, r]) => L(k.earc(x + u, y + v, r, r, 180, 360, 20), WT.part)).join("") + L([[x - 41, y], [x + 42, y + 1]], WT.part, H);
-    s += cloud(560, 222) + cloud(100, 440) + cloud(300, 640);
+    // a flame: three licking tongues, (x, y) its middle
+    const flame = (x, y, a = 1, w = WT.bold) => {
+      const m = p => p.map(([u, v]) => [x + u * a, y + v * a]);
+      return S(m([[0, 30], [-17, 24], [-23, 8], [-18, -8], [-20, -20], [-10, -10], [-7, -24], [3, -38], [4, -22], [11, -12], [19, -24], [19, -8], [24, 8], [17, 24], [0, 30]]), w) + L(m([[0, 24], [-10, 14], [-6, 2], [2, -10], [3, 3], [11, 12], [8, 21], [0, 24]]), WT.part);
+    };
     // clawed legs, hanging under the body
     const leg = d => { const [x, y] = off(d, at(d).u[0] > 0 ? half(d) - 8 : -(half(d) - 8));
-      let o = R([[x, y - 6], [x - 14, y + 26], [x - 4, y + 48]], [20, 13, 9]);
-      o += S([[x - 14, y + 44], [x + 6, y + 42], [x + 12, y + 56], [x + 3, y + 53], [x - 1, y + 62], [x - 8, y + 53], [x - 16, y + 62], [x - 18, y + 52], [x - 30, y + 58], [x - 25, y + 47]], WT.bold);
-      return o + L([[x - 16, y + 6], [x - 4, y + 12]], WT.fine) + L([[x - 20, y + 16], [x - 8, y + 22]], WT.fine); };
+      let o = R([[x, y - 6], [x - 12, y + 18], [x - 4, y + 34]], [19, 13, 9]);
+      o += S([[x - 14, y + 30], [x + 6, y + 28], [x + 12, y + 42], [x + 3, y + 39], [x - 1, y + 48], [x - 8, y + 39], [x - 16, y + 48], [x - 18, y + 38], [x - 30, y + 44], [x - 25, y + 33]], WT.bold);
+      return o; };
     for (const f of [0.17, 0.3, 0.75, 0.93]) s += leg(T * f);
-    // wing
-    s += S([[520, 280], [505, 232], [530, 196], [600, 195], [690, 232], [662, 240], [668, 268], [634, 258], [628, 288], [600, 270], [580, 300]], WT.bold);
-    for (const q of [[690, 232], [668, 268], [628, 288]]) s += L([[532, 284], [534, 220], q], WT.part);
+    // wing: a bat wing with scalloped skin
+    s += S([[520, 298], [512, 260], [540, 234], [598, 224], [668, 242], [646, 252], [650, 276], [622, 266], [612, 292], [590, 278], [576, 306]], WT.bold);
+    for (const q of [[668, 242], [650, 276], [612, 292]]) s += L([[530, 302], [544, 252], q], WT.part);
     // tail tip, body
-    s += S([[752, 706], [735, 672], [762, 652], [770, 618], [790, 660], [794, 690], [770, 712]], WT.bold);
+    s += S([[752, Q(706)], [738, Q(668)], [764, Q(650)], [772, Q(614)], [788, Q(652)], [794, Q(690)], [770, Q(714)]], WT.bold);
     const side = sg => { const o = []; for (let d = 0; d <= T; d += 12) o.push(off(d, sg * half(d))); o.push(off(T, sg * half(T))); return o; };
     s += S(side(1).concat(side(-1).reverse()), WT.edge);
-    // belly bands
-    for (let d = 60; d < T - 10; d += 17) { const q = at(d).u[0] > 0 ? 1 : -1, sg = d > T * 0.3 && d < T * 0.66 ? 1 : -1; const h = half(d); s += L([off(d, sg * h * 0.96), off(d + 3, sg * h * 0.66)], WT.fine); }
+    for (let d = 60; d < T - 10; d += 17) { const sg = d > T * 0.3 && d < T * 0.66 ? 1 : -1; const h = half(d); s += L([off(d, sg * h * 0.96), off(d + 3, sg * h * 0.66)], WT.fine); }
     for (const sg of [-1, 1]) s += L(side(sg * 0.66).filter((_, i) => i > 4), WT.small);
-    // ---------- 31 places for scales, tail to nose ----------
-    const N = 31, d0 = 130, d1 = T - 30, step = (d1 - d0) / (N - 1);
-    const scale = (d, o) => { const h = 17, pts = [[-9, -h * 0.9], [3, -h * 0.75], [13, 0], [3, h * 0.75], [-9, h * 0.9]].map(([f, v]) => off(d + f, v)); return L(pts, o.w, o); };
-    for (let i = 0; i < N - 1; i++) {
-      const d = d0 + i * step;
-      if (i < 2) s += scale(d, { w: WT.edge }) + (i === 0 ? k.dot(...off(d, 0), 4, INK) : L([off(d - 7, 0), off(d + 3, 0)], WT.bold));
-      else s += scale(d, { w: WT.part, dash: "3 5", c: PREV }) + k.dot(...off(d - 4, 0), 2.4, PREV);
-    }
+    // ---------- 28 places for scales, tail to neck, then the flame ----------
+    const N = 28, d0 = 120, d1 = T - 140, step = (d1 - d0) / (N - 1);
+    const scale = d => L([[-9, -15], [3, -13], [13, 0], [3, 13], [-9, 15]].map(([f, v]) => off(d + f, v)), WT.part, { dash: "3 5", c: PREV });
+    for (let i = 0; i < N; i++) s += scale(d0 + i * step);
+    s += flame(...off(T - 80, 0), 0.95);
     // ---------- the head ----------
-    for (const [x, y, q, w] of [[196, 248, 232, 222], [172, 244, 190, 204]]) s += S([[x - 12, y + 6], [q - 6, w + 6], [q + 22, w - 8], [x + 16, y - 4], [x + 8, y + 14]], WT.bold);
-    s += S([[240, 250], [202, 238], [168, 236], [145, 250], [112, 258], [84, 254], [66, 268], [62, 290], [78, 300], [118, 300], [140, 306], [96, 314], [72, 318], [86, 336], [130, 342], [180, 336], [216, 326], [240, 322], [228, 288]], WT.edge);
-    for (const x of [88, 100, 112, 124]) s += S([[x - 5, 300], [x, 310], [x + 5, 301]], WT.small, H);
-    for (const x of [96, 112]) s += S([[x - 5, 317], [x, 308], [x + 5, 318]], WT.small, H);
-    s += C(164, 262, 13, WT.bold) + k.dot(160, 264, 6, INK) + L([[146, 245], [164, 244], [182, 254]], WT.bold) + E(80, 270, 5, 4, WT.part) + L([[190, 290], [206, 296], [214, 312]], WT.small);
-    for (const [x, y] of [[196, 312], [178, 318], [204, 276]]) s += L(k.earc(x, y, 6, 5, 0, 180), WT.fine);
-    s += L([[72, 252], [62, 240], [70, 232], [60, 222]], WT.part) + L([[86, 244], [82, 232], [90, 224], [86, 212]], WT.part);
-    // the last scale, by the nose: a flame around it
-    const q = [134, 278];
-    s += S(k.starPts(q[0], q[1], 27, 17, 10), WT.bold, H) + L([[126, 268], [138, 270], [145, 278], [138, 286], [126, 288]], WT.part, { dash: "3 5" });
-    // ---------- the two squires ----------
-    const tailA = (x, g) => L(k.smooth([[x + 14, g - 48], [x + 46, g - 36], [x + 42, g - 14], [x + 56, g - 4]]), WT.bold);
-    const tailB = (x, g) => R([[x - 14, g - 48], [x - 46, g - 36], [x - 46, g - 8], [x - 54, g - 2]], [8, 8, 6, 3], WT.bold);
-    const markA = (x, y) => C(x, y, 8, WT.bold) + k.dot(x, y, 3, INK);
-    const markB = (x, y) => L([[x - 10, y], [x + 10, y]], WT.edge, H) + L([[x - 8, y - 7], [x + 8, y - 7]], WT.part, H) + L([[x - 8, y + 7], [x + 8, y + 7]], WT.part, H);
-    const pen = d => (x, y) => pencil(x, y + 12, x + d * 4, y - 78, 6);
-    s += player(A, 108, 1010, 1, markA, pen(1), tailA);
-    s += player(B, 742, 1010, -1, markB, pen(-1), tailB);
-    s += L([[50, 1018], [800, 1018]], WT.fine, H);
+    const hy = Q(280) - 280, sh = p => p.map(([u, v]) => [u, v + hy]);
+    for (const [x, y, q, w] of [[196, 248, 232, 222], [172, 244, 190, 204]]) s += S(sh([[x - 12, y + 6], [q - 6, w + 6], [q + 22, w - 8], [x + 16, y - 4], [x + 8, y + 14]]), WT.bold);
+    s += S(sh([[240, 250], [202, 238], [168, 236], [145, 250], [112, 258], [84, 254], [66, 268], [62, 290], [78, 300], [118, 300], [140, 306], [96, 314], [72, 318], [86, 336], [130, 342], [180, 336], [216, 326], [240, 322], [228, 288]]), WT.edge);
+    for (const x of [88, 100, 112, 124]) s += S(sh([[x - 5, 300], [x, 310], [x + 5, 301]]), WT.small, H);
+    for (const x of [96, 112]) s += S(sh([[x - 5, 317], [x, 308], [x + 5, 318]]), WT.small, H);
+    s += C(164, 262 + hy, 13, WT.bold) + k.dot(160, 264 + hy, 6, INK) + L(sh([[146, 245], [164, 244], [182, 254]]), WT.bold) + E(80, 270 + hy, 5, 4, WT.part) + L(sh([[190, 290], [206, 296], [214, 312]]), WT.small);
+    for (const [x, y] of [[196, 312], [178, 318], [204, 276]]) s += L(k.earc(x, y + hy, 6, 5, 0, 180), WT.fine);
+    s += L(sh([[72, 252], [62, 240], [70, 232], [60, 222]]), WT.part) + L(sh([[86, 244], [82, 232], [90, 224], [86, 212]]), WT.part);
+    // start here: an arrow along the tail
+    { const y = Q(752) + 62; s += L([[730, y], [620, y]], WT.edge, H) + L([[640, y - 12], [620, y], [640, y + 12]], WT.edge, H) + L(k.circ(750, y, 8), WT.bold); }
+    // ---------- the two players ----------
+    s += head(A, 120, 420, 0.7) + pencil(166, 442, 206, 394, 6);
+    s += head(B, 290, 772, 0.6) + pencil(332, 790, 370, 752, 6);
     // ---------- how to play: one small dragon, four turns in order ----------
     // 8 places: 7 scales and the flame. Mouse draws 2, cat 3, mouse 2, and the cat is left with the flame.
     const card = (x, y, n, who, was, now) => {
-      let o = box(x, y, 226, 102) + num(x + 14, y + 22, n) + head(who, x + 52, y + 36, 0.4);
-      o += R([[x + 8, y + 80], [x + 113, y + 80], [x + 218, y + 80]], [17, 17, 17], WT.part);
+      let o = box(x, y, 368, 100) + num(x + 14, y + 23, n) + head(who, x + 62, y + 55, 0.55);
       for (let i = 0; i < 7; i++) {
-        const cx = x + 24 + i * 24, p = [[cx - 8, y + 68], [cx + 1, y + 70], [cx + 10, y + 80], [cx + 1, y + 90], [cx - 8, y + 92]];
-        if (i < was + now) o += S(p, i < was ? WT.small : WT.edge) + (i < 2 || i >= 5 ? k.dot(cx, y + 80, 2.8, INK) : L([[cx - 6, y + 80], [cx + 3, y + 80]], WT.part, H));
+        const cx = x + 122 + i * 31, p = [[cx - 10, y + 49], [cx + 2, y + 51], [cx + 13, y + 64], [cx + 2, y + 77], [cx - 10, y + 79]];
+        if (i < was) o += S(p, WT.small);
+        else if (i < was + now) o += S(p, WT.edge) + L([[cx - 5, y + 58], [cx + 2, y + 64], [cx - 5, y + 70]], WT.part);
         else o += L(p, WT.small, { dash: "3 4", c: PREV });
       }
-      return o + S(k.starPts(x + 200, y + 80, 15, 9, 9), WT.part, H);
+      o += flame(x + 344, y + 62, 0.6, WT.part);
+      if (now) { const cx = x + 122 + (was + now - 1) * 31; o += pencil(cx + 34, y + 12, cx + 6, y + 46, 5); }
+      return o;
     };
-    s += card(195, 800, 1, A, 0, 2) + pencil(330, 812, 262, 858, 5);
-    s += card(429, 800, 2, B, 2, 3) + pencil(590, 812, 544, 858, 5);
-    s += card(195, 910, 3, A, 5, 2) + pencil(384, 924, 344, 968, 5);
-    // 4: only the flame is left: the cat must draw it and loses, the mouse wins
-    s += card(429, 910, 4, B, 7, 0) + cross(429 + 98, 910 + 34, 0.7) + S(k.starPts(629, 990, 21, 13, 9), WT.bold, H) + pencil(652, 932, 633, 980, 5);
-    s += head(A, 429 + 160, 910 + 40, 0.4) + crown(429 + 160, 910 + 12, 0.6);
+    const Y1 = 808, Y2 = 916;
+    s += card(52, Y1, 1, A, 0, 2) + card(430, Y1, 2, B, 2, 3) + card(52, Y2, 3, A, 5, 2);
+    // 4: only the flame is left: the cat has to draw it and loses, the mouse wins
+    s += card(430, Y2, 4, B, 7, 0) + flame(774, Y2 + 62, 0.85) + cross(430 + 104, Y2 + 28, 0.55);
+    s += head(A, 430 + 250, Y2 + 30, 0.4) + crown(430 + 205, Y2 + 26, 0.8);
 
     return s;
   }

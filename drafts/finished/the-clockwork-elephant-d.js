@@ -9,7 +9,7 @@ module.exports = {
     const hard = { soft: false };
     const E = (x, y, rx, ry, w = WT.part) => S(k.earc(x, y, rx, ry, 0, 360), w, { close: true });
     // the lead dots: small and light
-    const dots = p => k.sample(p, 6.5).map(q => k.dot(q[0], q[1], 1.05, PREV)).join("");
+    const dots = p => k.sample(p, 6.5).map(q => k.dot(q[0], q[1], 0.85, "#999")).join("");
     const rivet = (x, y, r = 2.6) => L(k.circ(x, y, r, 14), WT.fine, { close: true, fill: "#fff" });
     const gear = (x, y, r, n, w = WT.part) => {
       let o = S(k.gearPts(x, y, r, n), w, hard) + L(k.circ(x, y, r * 0.66, 30), WT.fine, { close: true });
@@ -88,10 +88,8 @@ module.exports = {
     for (let r = 0; r < 3; r++) for (const v of (r % 2 ? [-0.5, 0, 0.5] : [-0.75, -0.25, 0.25, 0.75])) s += L([at(u2 + 6 + r * 11, v - 0.24), at(u2 + 17 + r * 11, v), at(u2 + 6 + r * 11, v + 0.24)], WT.fine);
     // the tip: a metal cuff and two soft fingers reaching
     s += L(across(total - 24, 5), WT.part) + L(across(total - 16, 5), WT.part);
-    s += S([[591, 898], [586, 916], [590, 930], [602, 934], [622, 930], [636, 918], [636, 906], [628, 896]], WT.edge);
-    s += S([[592, 923], [602, 915], [620, 909], [634, 909], [631, 919], [620, 928], [604, 931]], WT.part) + E(605, 923, 4.5, 3.5, WT.small) + E(621, 917, 4.5, 3.5, WT.small);
-    for (const [a, b] of [[[646, 938], [660, 950]], [[634, 945], [641, 960]], [[618, 948], [619, 963]]]) s += L([a, b], WT.small);
-
+    s += S([[590, 896], [584, 918], [584, 936], [590, 950], [601, 951], [603, 938], [604, 928], [612, 922], [620, 927], [627, 937], [638, 940], [645, 931], [640, 912], [629, 895]], WT.edge);
+    s += L([[596, 916], [610, 910], [626, 912]], WT.small) + L([[589, 938], [600, 940]], WT.small) + L([[628, 927], [640, 924]], WT.small);
     // ---------- collar, face, ear ----------
     s += S([[268, 296], [296, 304], [310, 355], [300, 406], [272, 412], [282, 356]], WT.bold);
     for (const [x, y] of [[286, 312], [296, 354], [287, 397]]) s += rivet(x, y, 3.5);
@@ -145,9 +143,11 @@ module.exports = {
       let o = saddle(x, y, 40);
       o += L([[x - 26, y + 2], [x - 30, y + 46]], WT.small) + L([[x - 39, y + 46], [x - 21, y + 46], [x - 24, y + 57], [x - 36, y + 57]], WT.part, Object.assign({ close: true }, hard));
       o += L([[x - 26, y - 6], [x - 30, y - 17], [x - 20, y - 16], [x - 18, y - 6]], WT.part) + L([[x + 20, y - 6], [x + 24, y - 22], [x + 34, y - 20], [x + 30, y - 4]], WT.part);
-      o += dots(k.circ(x, y - 58, 18, 30).concat([[x + 18, y - 58]]));
-      o += dots(k.smooth([[x - 17, y - 8], [x - 14, y - 32], [x, y - 39], [x + 14, y - 32], [x + 17, y - 8]]));
-      o += k.dot(x - 10, y - 61, 2.6, INK);
+      // a mouse rider waiting to be drawn: one outline, facing the elephant
+      const P = p => p.map(([u, v]) => [x - u * 1.15, y - 4 + v * 1.15]);
+      o += dots(k.smooth(P([[-10, -40], [-3, -49], [8, -49], [18, -42], [29, -35], [18, -29], [3, -27], [-7, -31], [-10, -40]]), 8)) + dots(P(k.circ(-10, -53, 9))) + dots(P(k.circ(7, -57, 8)));
+      o += dots(k.smooth(P([[-6, -30], [-15, -18], [-12, 0]]), 8)) + dots(k.smooth(P([[6, -29], [13, -16], [12, 0]]), 8)) + dots(k.smooth(P([[6, -21], [17, -15], [29, -23]]), 8));
+      o += k.dot(x - 10, y - 51, 2.2, "#aaa");
       return o;
     };
     s += waiting(430, 539) + waiting(352, 759);
@@ -224,6 +224,22 @@ module.exports = {
     s += S([[462, 952], [548, 952], [538, 974], [472, 974]], WT.bold, hard) + L([[548, 954], [568, 938]], WT.part, hard) + gear(481, 981, 11, 8) + gear(529, 981, 11, 8) + gear(490, 940, 10, 8, WT.small) + gear(514, 942, 8, 8, WT.small);
     s += S([[578, 990], [590, 984], [610, 984], [620, 970], [626, 970], [626, 988], [618, 992], [580, 992]], WT.part) + E(598, 975, 13, 13) + L(k.circ(598, 975, 6), WT.fine) + L([[620, 970], [618, 960]], WT.small) + L([[625, 970], [630, 961]], WT.small);
     for (const [x, y] of [[314, 966], [444, 972], [782, 972]]) { s += L([[x, 992], [x + 2, y + 6]], WT.small); for (let a = 0; a < 360; a += 72) s += E(x + 2 + 7 * Math.cos(a / 57.3), y + 7 * Math.sin(a / 57.3), 4.5, 4.5, WT.small); s += E(x + 2, y, 3.5, 3.5, WT.small); }
+    // a ladder up to the lowest loop, someone climbing it, and washing hung out from the tower
+    s += L([[436, 992], [448, 814]], WT.part, hard) + L([[470, 992], [474, 814]], WT.part, hard);
+    for (let y = 836; y < 990; y += 22) { const t = (992 - y) / 178; s += L([[436 + 12 * t, y], [470 + 4 * t, y]], WT.small, hard); }
+    s += mouse(458, 872) + E(446, 862, 5, 5) + E(472, 884, 5, 5);
+    const wash = k.smooth([[277, 832], [320, 849], [380, 852], [445, 836]], 12);
+    s += L(wash, WT.small);
+    const peg = (x, y) => S([[x - 2.5, y - 6], [x + 2.5, y - 6], [x + 2.5, y + 5], [x - 2.5, y + 5]], WT.small, hard);
+    const yAt = x => wash.reduce((b, p) => Math.abs(p[0] - x) < Math.abs(b[0] - x) ? p : b)[1];
+    const sock = x => { const y = yAt(x); return S([[x - 8, y], [x + 8, y], [x + 8, y + 24], [x + 20, y + 30], [x + 18, y + 40], [x + 2, y + 40], [x - 8, y + 30]], WT.part) + L([[x - 8, y + 7], [x + 8, y + 7]], WT.fine) + peg(x, y); };
+    s += sock(312);
+    { const x = 364, y = yAt(364); s += S([[x - 12, y], [x + 12, y], [x + 26, y + 12], [x + 18, y + 20], [x + 12, y + 14], [x + 12, y + 40], [x - 12, y + 40], [x - 12, y + 14], [x - 18, y + 20], [x - 26, y + 12]], WT.part, hard) + L(k.heartPts(x, y + 22, 6), WT.small, { close: true }) + peg(x - 9, y) + peg(x + 9, y); }
+    { const x = 415, y = yAt(415); s += dots([[x - 8, y], [x + 8, y], [x + 8, y + 24], [x + 20, y + 30], [x + 18, y + 40], [x + 2, y + 40], [x - 8, y + 30], [x - 8, y]]) + peg(x, y); }
+    // a butterfly, and another to draw
+    const fly = (x, y) => [[x, y], [x - 8, y - 16], [x - 22, y - 16], [x - 20, y - 2], [x - 6, y + 2], [x - 16, y + 8], [x - 12, y + 18], [x, y + 6], [x + 12, y + 18], [x + 16, y + 8], [x + 6, y + 2], [x + 20, y - 2], [x + 22, y - 16], [x + 8, y - 16], [x, y]];
+    s += S(k.smooth(fly(770, 596), 6), WT.part) + L(k.circ(757, 586, 4), WT.small) + L(k.circ(783, 586, 4), WT.small) + L([[770, 594], [770, 612]], WT.bold) + L([[770, 594], [763, 580]], WT.small) + L([[770, 594], [777, 580]], WT.small);
+    s += dots(k.smooth(fly(620, 690), 6));
     return s;
   }
 };
