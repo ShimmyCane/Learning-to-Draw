@@ -83,3 +83,7 @@ Jimmy: "I feel like you've understood the assignment."
 - When he says he has reviewed things, read `ltd_reviews` and do all the liked ones; do not ask which group first.
 - A cloud made of smoothed spikes reads as a splash: build the scallops as separate arcs and draw them unsmoothed.
 - New rules on game sheets (round 3) are not play-tested yet.
+
+## 2026-12-28 (developing 54 picks)
+- Developing many picks: one agent a batch of up to about 18, each writing its own blurbs file, then one build and a fresh agent on the weak ones.
+- Verdicts read through the connector are added to `drafts/reviews.json` by hand, with the judged versions copied to `drafts/history/` first, while `save_reviews.js` gets 401.

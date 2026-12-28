@@ -33,6 +33,10 @@ Printed test, 2026-12-25: even the lightest weights are good enough; no very bol
 - Not now: machines whose purpose is not obvious; a story whose picture gives the child nothing to imagine.
 - Ideas hearted: the lion dance, bounce, the same helmet three ways, stairs that can't be, the bow and its shadow, the forge, lace collar.
 
+## Round 6 (2026-12-28): curves and shapes
+- "Still too rigid / polyline like": build creatures, people and cloth from curves (8 or more points, smoothed); straight segments only for things that are straight.
+- A good idea with weak shapes is not finished: get each silhouette right before any detail.
+
 ## Room for the child
 - Generous space, with **starts in several places** (dots, a half-drawn one) to set the imagination going.
 - Lead a little where the page is open. Small **vignettes** (feathers, claws, eyes) give ideas without instructions.
