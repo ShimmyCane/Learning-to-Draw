@@ -4,5 +4,6 @@ Written by `node tools/bump_version.js`; do not edit by hand.
 
 | Version | Date | Tint | What changed |
 |---|---|---|---|
+| 1.1 | 2026-12-28 | #fef5e1 | New drawing tools: marker, watercolour, oil paint, and a Magic panel with stamps, mirror, sparkle and rainbow. The colours follow the time of day, from your own colour picks. |
 | 1.0 | 2026-12-28 | #fdf7e4 | Home page shows three approved pictures per collection, with dots, and each collection folds away. Each picture has Print, Flag and Test digitally, with Save and Share on the drawing page. Settings now holds pages, log in, notes and this log. |
 | 0.9 | 2026-12-28 | #fff6e6 | Collections on the home page, a page for each set, and a serial for every drawing. |
