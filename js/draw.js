@@ -8,13 +8,14 @@
     ["magenta", "#c81e8c"], ["grey", "#808080"], ["orange", "#e8741c"], ["purple", "#6a3bb5"]];
   const WEIGHTS = [2, 5, 12, 28];
   const $ = id => document.getElementById(id);
-  const rc = BANK.find(APP.param("code"));
+  const rc = BANK.find(APP.param("code")) || window.LTD_SHEET;   // LTD_SHEET: an outing sheet, drawn ahead of time
   if (!rc) { location.replace("index.html"); return; }
   APP.init();
   const KEY = "ltd.ink." + rc.code;
   document.title = rc.title;
-  $("back").href = "sheet.html?code=" + rc.code;
-  $("sheet").innerHTML = LTD.svg(rc);
+  $("back").href = rc.back || "sheet.html?code=" + rc.code;
+  const sheetSvg = () => rc.svg || LTD.svg(rc);
+  $("sheet").innerHTML = sheetSvg();
 
   const canvas = $("ink"), g = canvas.getContext("2d");
   g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = "round"; g.lineJoin = "round";
@@ -156,7 +157,7 @@
       });
     };
     img.onerror = () => say("Could not make the picture.");
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LTD.svg(rc).replace('width="8.5in" height="11in"', 'width="1700" height="2200"'));
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sheetSvg().replace('width="8.5in" height="11in"', 'width="1700" height="2200"'));
   }
   $("save").addEventListener("click", savePicture);
   $("saveDone").addEventListener("click", savePicture);
