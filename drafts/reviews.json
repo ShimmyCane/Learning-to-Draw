@@ -125,5 +125,8 @@
   {"name":"the-shadow","v":2,"date":"2026-12-26","verdict":"keep","note":""},
   {"name":"the-shadow-b","v":1,"date":"2026-12-25","verdict":"drop","note":""},
   {"name":"the-shadow-c","v":1,"date":"2026-12-25","verdict":"needs work","note":"Sometimes I see shadows and have to rebuild the figure. Make it more fun and dynamic. Be flexible with the composition."},
-  {"name":"the-shadow-c","v":2,"date":"2026-12-26","verdict":"keep","note":""}
+  {"name":"the-shadow-c","v":2,"date":"2026-12-26","verdict":"keep","note":""},
+  {"name": "before-it-happened-b", "v": 1, "date": "2026-12-28", "verdict": "needs work", "note": "need more curved lines. It's still too rigid/ polyline like"},
+  {"name": "before-it-happened-c", "v": 1, "date": "2026-12-28", "verdict": "keep", "note": ""},
+  {"name": "before-it-happened-d", "v": 1, "date": "2026-12-28", "verdict": "needs work", "note": "Ah, the concept was good, but the shapes were not. Please review and refine."}
 ]
