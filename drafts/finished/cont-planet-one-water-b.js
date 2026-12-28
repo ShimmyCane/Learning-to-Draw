@@ -61,9 +61,20 @@ module.exports = {
       o += C(T([[122,6],[140,14],[168,6],[186,11],[222,0],[262,2]]), "small");
       o += B(T([[112,18],[126,40],[140,62],[163,90,1],[158,66],[152,40],[146,20]]), "bold");
       return o; };
-    const cx = 425, cy = 610, R = 344, rad = Math.PI / 180;
-    s += E(cx, cy, R + 10, R + 10, "bold") + E(cx, cy, R, R, "fine");
-    s += LAND.map(r => k.solid(r, o_("bold"))).join("");
+    const cx = 425, cy = 610, R = 354, HOR = 315;   // HOR: the horizon the coastlines were projected and clipped to
+    // The globe is one rim, and the land runs right up to it: the outlines are scaled from HOR to R,
+    // and the clipped edges (both ends on the horizon) are left out, so the rim itself closes those shores.
+    const Q = R / HOR, grow = p => { const d = Math.hypot(p[0] - cx, p[1] - cy), m = d > HOR - 3.5 ? R / d : Q; return [cx + (p[0] - cx) * m, cy + (p[1] - cy) * m]; };   // shore ends meet the rim
+    const onRim = p => Math.hypot(p[0] - cx, p[1] - cy) > HOR - 3.5;
+    LAND.forEach(ring => { const n = ring.length, cut = i => onRim(ring[i % n]) && onRim(ring[(i + 1) % n]);
+      let first = 0; while (first < n && !cut(first)) first++;
+      if (first === n) { s += k.line(ring.map(grow).concat([grow(ring[0])]), o_("bold")); return; }
+      let run = [];
+      for (let j = 1; j <= n; j++) { const i = (first + j) % n;
+        if (!cut(i)) { if (!run.length) run.push(grow(ring[i])); run.push(grow(ring[(i + 1) % n])); }
+        else if (run.length) { s += k.line(run, o_("bold")); run = []; } }
+      if (run.length) s += k.line(run, o_("bold")); });
+    s += k.line(k.earc(cx, cy, R, R, 0, 360, 180), o_("edge"));
     // who lives here, out in the open sea
     s += whale(228, 768, 0.62) + C([[284, 738], [280, 722], [268, 712]], "small") + C([[284, 738], [290, 720], [303, 713]], "small");
     s += turtle(592, 606, 0.52, -1);

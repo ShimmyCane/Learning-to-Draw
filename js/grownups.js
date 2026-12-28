@@ -17,7 +17,7 @@
       (trial ? `<div class="row"><div><b>Testing</b><small>${trial} kept: print, try, then heart to approve</small></div><a class="big go" href="testing.html">Try</a></div>` : "");
     $("who").innerHTML = BANK.WHO.map(([k, t]) => `<label><input type="radio" name="who" value="${k}"${k === APP.who() ? " checked" : ""}> ${t}</label>`).join("");
     const l = loved();
-    $("loved").innerHTML = l.map(({ i, n }) => `<div class="row"><div><b>${esc(i.title)}</b><small>${esc(i.text)}</small><small>${esc(i.kind)} · ${esc(i.teaches)}</small></div><span style="flex:none">${"❤️".repeat(n)}</span></div>`).join("") || '<p class="small">No hearts yet. Tap them on the home page.</p>';
+    $("loved").innerHTML = l.map(({ i, n }) => `<div class="row"><div><b>${esc(i.title)}</b><small>${esc(i.text)}</small><small>${esc(i.kind)} · ${esc(i.teaches)}</small></div><span style="flex:none">${"❤️".repeat(n)}</span></div>`).join("") || '<p class="small">No hearts yet.</p>';
     $("notes").innerHTML = APP.openFlags().map(f => `<div class="row"><div>${f.code === APP.NOTE ? "" : `<b>${esc(f.code)}</b> `}${esc(f.note || f.reason)}</div><button class="big quiet" data-done="${esc(f.code)}|${esc(f.created_at)}" type="button">✅ Done</button></div>`).join("");
     const went = BANK.all().map(r => [r, BANK.WHO.map(([k, t]) => [t, APP.latest(r.code, "like", k)]).filter(x => x[1])]).filter(x => x[1].length);
     $("facesBox").hidden = !went.length;

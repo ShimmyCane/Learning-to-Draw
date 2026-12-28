@@ -85,3 +85,6 @@ const missing = list.filter(x => x.stage !== "dropped" && !blurbs[x.name]).map(x
 if (missing.length) console.log(missing.length + " without a blurb (drafts/blurbs.json)");
 console.log(list.length + " developed");
 console.log(all.length + " first roughs, " + Object.keys(riffs).length + " riffs, " + groups.length + " sets" + (failed.length ? "\n❌ " + failed.join("\n❌ ") : ""));
+
+// every image with its serial (data/library.js)
+require("./build_library.js");

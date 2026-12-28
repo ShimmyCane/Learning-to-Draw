@@ -181,5 +181,17 @@
   {"name":"sky-night-star-atlas-c","v":1,"date":"2026-12-28","verdict":"keep","note":""},
   {"name":"sky-night-star-atlas-d","v":1,"date":"2026-12-28","verdict":"keep","note":""},
   {"name":"sky-night-star-claim-b","v":1,"date":"2026-12-28","verdict":"keep","note":""},
-  {"name":"sky-night-star-claim-c","v":1,"date":"2026-12-28","verdict":"keep","note":""}
+  {"name":"sky-night-star-claim-c","v":1,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-land-oasis-b","v":2,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-planet-one-water-d","v":2,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-planet-peel-b","v":2,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-planet-peel-c","v":2,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-planet-under-ice-c","v":1,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-shaky-shell-b","v":1,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-weather-tree-b","v":2,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-weather-wind-d","v":2,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"sky-night-sky-goes-round-b","v":1,"date":"2026-12-28","verdict":"keep","note":""},
+  {"name":"cont-land-under-sand-b","v":2,"date":"2026-12-28","verdict":"needs work","note":"I liked the desert foxes burrow. Do they share with ants?"},
+  {"name":"cont-planet-one-water-b","v":2,"date":"2026-12-28","verdict":"needs work","note":"I think the globe is showing a margin around the continents confirm and fix"},
+  {"name":"heart-the-lion-dance-c","v":2,"date":"2026-12-28","verdict":"needs work","note":"Use more light lines or dashed lines to show how the face looks like. Right now it just feels uncanny. Alt. Show smaller lion faces. These are also dancing lions, not real ones."}
 ]
