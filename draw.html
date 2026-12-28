@@ -6,7 +6,7 @@
 <title>Draw on a sheet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/draw.css?v=1.2">
+<link rel="stylesheet" href="css/draw.css?v=1.3">
 </head>
 <body>
 <main id="desk"><div id="stage"><div id="sheet"></div><canvas id="ink" width="1700" height="2200" aria-label="Draw here"></canvas><div id="mirrorLine" hidden></div></div></main>
@@ -37,14 +37,15 @@
 </div>
 <div class="pop sheetPop" id="colors" role="dialog" aria-label="Your colours" hidden></div>
 <div class="pop sheetPop" id="magic" role="dialog" aria-label="Magic tools" hidden>
-  <h2>Magic tools</h2>
-  <div class="cards">
-    <button class="pick" type="button" data-t="stamp" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Stamps</b><span>Tap to drop one, drag for a row</span></button>
-    <button class="pick" type="button" id="mirror" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Mirror</b><span>Draw one side, the other follows</span></button>
-    <button class="pick" type="button" data-t="sparkle" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Sparkle</b><span>A trail of little stars</span></button>
-    <button class="pick" type="button" data-t="rainbow" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Rainbow</b><span>Your colours in one stroke</span></button>
+  <div class="turn">
+    <button class="tool" id="prev" type="button" aria-label="Tool before">‹</button>
+    <h2 id="magicName"></h2>
+    <button class="tool" id="next" type="button" aria-label="Next tool">›</button>
   </div>
-  <div class="stamps" id="stamps" role="group" aria-label="Stamp shape"></div>
+  <button id="pick" type="button" aria-pressed="false"><canvas id="sample" width="600" height="220"></canvas></button>
+  <p id="magicTip"></p>
+  <div class="stamps" id="stamps" role="group" aria-label="Kinds"></div>
+  <div id="dots" role="group" aria-label="All the magic tools"></div>
 </div>
 <div class="pop" id="weights" role="group" aria-label="Sizes" hidden></div>
 <div class="pop words" id="more" role="group" aria-label="More tools" hidden>
@@ -60,19 +61,20 @@
   <div class="after"><button class="tool" id="saveDone" type="button">💾 Save a picture</button><button class="tool" id="keepDrawing" type="button">✏️ Keep drawing</button><a class="tool" href="index.html">Home</a></div>
 </div></div>
 <p id="msg" role="status"></p>
-<script src="js/sheets.js?v=1.2"></script>
-<script src="data/catalog.js?v=1.2"></script>
-<script src="js/config.js?v=1.2"></script>
-<script src="js/app.js?v=1.2"></script>
-<script src="js/bank.js?v=1.2"></script>
-<script src="js/version.js?v=1.2"></script>
-<script src="data/library.js?v=1.2"></script>
+<script src="js/sheets.js?v=1.3"></script>
+<script src="data/catalog.js?v=1.3"></script>
+<script src="js/config.js?v=1.3"></script>
+<script src="js/app.js?v=1.3"></script>
+<script src="js/bank.js?v=1.3"></script>
+<script src="js/version.js?v=1.3"></script>
+<script src="data/library.js?v=1.3"></script>
 <script>
   // an outing sheet (LD-KT1 …) is kept as its own small file, made by tools/build_coast.js
   { const m = /^LD-KT(\d+)$/i.exec(new URLSearchParams(location.search).get("code") || ""); if (m) document.write('<script src="drafts/coast/sheet/t' + +m[1] + '.js?v=' + LTD_VERSION.version + '"><\/script>'); }
 </script>
-<script src="data/palettes.js?v=1.2"></script>
-<script src="js/brushes.js?v=1.2"></script>
-<script src="js/draw.js?v=1.2"></script>
+<script src="data/palettes.js?v=1.3"></script>
+<script src="js/brushes.js?v=1.3"></script>
+<script src="js/magic.js?v=1.3"></script>
+<script src="js/draw.js?v=1.3"></script>
 </body>
 </html>
