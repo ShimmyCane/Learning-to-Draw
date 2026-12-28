@@ -69,3 +69,8 @@ Jimmy: "I feel like you've understood the assignment."
 - Two-player games need their rule in words at the top. Picture cards alone did not carry it. Simulating play found unfair openings (gear train) before a child did.
 - When no new verdicts show, check the database before anything else: the device had not signed in.
 - A hearted idea goes to a single rough first (stage 2); `sort.html` shows it alone.
+
+## 2026-12-28 (tide pool set)
+- A set asked for after an outing goes straight to finished pages; one shared kit of parts (shells, rocks, anemones) in one file made 14 consistent sheets. `drafts/coast/sheets.js`, `node tools/build_coast.js`.
+- Check that each track ends at the animal that makes it: the first pass led paw prints to a bird, and the margin check cannot see that.
+- Public repo: keep the outing's place and date out of the sheets and notes.
