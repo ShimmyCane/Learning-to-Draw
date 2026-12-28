@@ -12,6 +12,7 @@ Purpose: easy follow-along drawing worksheets to print (Letter, one- or two-side
 How to run: open `index.html` (works from the file or GitHub Pages; no server). One sheet: `sheet.html?code=LD-A1`. The site: `index.html` is a wall of pictures plus the ideas with hearts, `grownups.html` everything else (map in `schematic.md`). All sheets are archived until Jimmy approves new ones; finish no new sheet until asked. Rough sketches to choose from: `drafts/sketches/` (A) and `drafts/riffs/` (B, C, D); developed picks in `drafts/finished/` (`finished.html`) (`node tools/build_sketches.js`, `sort.html`).
 Other sources: brief and ideas in `planning/continents/`, `planning/sky/`, `planning/dice/`; roughs `drafts/sketches/{cont,sky,dice}-*`, each a tab on `sort.html` (`BATCHES` in `tools/build_sketches.js`).
 Making a sheet: `planning/worksheet-generator.md` (a rough sketch and a yes first). Ideas: edit `planning/gear-wars/worksheets.md`, then `node tools/build_ideas.js` (`--check` to verify).
+Outing set: `drafts/coast/` (`kit.js`, `parts/`, one file per sheet in `pages/`), built by `node tools/build_coast.js` into `drafts/coast/index.html` (print page).
 Check the bank: `node tools/check_sheets.js` (every sheet draws, stays inside the margins, has its code and footer, and matches `tools/fingerprints.json`; `--update` only when a change to a published sheet is intended).
 
 Rules:
