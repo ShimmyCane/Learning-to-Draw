@@ -12,7 +12,7 @@
   function logError(msg) {
     console.warn(msg);
     try { localStorage.setItem(ERR, JSON.stringify(errors().concat(new Date().toLocaleString() + "  " + msg).slice(-20))); } catch (e) { /* nowhere to keep it */ }
-    if (api.onSync) api.onSync();
+    emit("onSync");
   }
   const clearErrors = () => { try { localStorage.removeItem(ERR); } catch (e) { /* nothing to clear */ } };
   root.addEventListener("error", e => logError(e.message + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "")));
@@ -42,13 +42,19 @@
     const row = { code, kind, reason, who, score, note, status: kind === "flag" ? "open" : "done", resolution: "", created_at: old ? old.created_at : now, updated_at: now, resolved_at: null, synced: false };
     if (old) list = list.filter(r => r !== old);
     list.push(row); store.set(KEY, list); syncSoon();
-    if (api.onReviews) api.onReviews();
+    emit("onReviews");
     return row;
   }
   function resolveFlag(row, status = "fixed", resolution = "") {
     const now = new Date().toISOString();
     store.set(KEY, reviews().map(r => (keyOf(r) === keyOf(row) ? Object.assign({}, r, { status, resolution, resolved_at: now, updated_at: now, synced: false }) : r)));
-    syncSoon(); if (api.onReviews) api.onReviews();
+    syncSoon(); emit("onReviews");
+  }
+  // change the words of a note already saved (the row keeps its created_at, so the database updates it)
+  function editFlag(row, note) {
+    const now = new Date().toISOString();
+    store.set(KEY, reviews().map(r => (keyOf(r) === keyOf(row) ? Object.assign({}, r, { note, updated_at: now, synced: false }) : r)));
+    syncSoon(); emit("onReviews");
   }
   const latest = (code, reason, who) => reviews().filter(r => r.code === code && r.kind === "rating" && (r.reason || "") === reason && r.who === who).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0] || null;
   const who = () => store.get("ltd.who", "");                    // who is drawing on this device: "", "younger" or "older"
@@ -68,7 +74,7 @@
     sync.sb = root.supabase.createClient(C.url, C.key);
     return sync.sb;
   }
-  function setState(state, message) { sync.state = state; sync.message = message; if (api.onSync) api.onSync(); }
+  function setState(state, message) { sync.state = state; sync.message = message; emit("onSync"); }
   let timer = 0;
   function syncSoon() { clearTimeout(timer); timer = setTimeout(() => { if (sync.session) syncNow().catch(e => logError("Sync: " + e.message)); }, 600); }
 
@@ -97,7 +103,7 @@
     }
     store.set(KEY, [...merged.values()]);
     setState("ok", "Synced " + new Date().toLocaleTimeString() + ".");
-    if (api.onReviews) api.onReviews();
+    emit("onReviews");
   }
   async function connect() {
     if (!ok()) return;
@@ -154,6 +160,10 @@
     img._go = go; io.observe(img);
   }
 
-  const api = { NOTE, store, param, esc, logError, errors, clearErrors, reviews, addReview, resolveFlag, openFlags, latest, who, hearts, sync, init, connect, syncNow, signIn, signOut, printPages, toJpeg, lazyThumb, onReviews: null, onSync: null };
+  // a page sets onReviews / onSync; shared parts (the settings drawer) add themselves with listen()
+  const listeners = [];
+  const emit = name => { if (api[name]) api[name](); listeners.forEach(f => f(name)); };
+
+  const api = { listen: f => listeners.push(f), editFlag, NOTE, store, param, esc, logError, errors, clearErrors, reviews, addReview, resolveFlag, openFlags, latest, who, hearts, sync, init, connect, syncNow, signIn, signOut, printPages, toJpeg, lazyThumb, onReviews: null, onSync: null };
   root.APP = api;
 })(window);

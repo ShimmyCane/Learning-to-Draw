@@ -1,5 +1,5 @@
 /* The site: a wall of pictures. White paper on warm yellow, large targets, almost no chrome. */
-:root { --bg: #fff7e3; --ink: #3b2f45; --sun: #ffe08a; --mint: #bfe9d8; --shade: 0 3px 12px #3b2f4526;
+:root { --bg: #fdf7e4; --ink: #3b2f45; --sun: #ffe08a; --mint: #bfe9d8; --shade: 0 3px 12px #3b2f4526;
   --ui: "Quicksand", system-ui, sans-serif; --hand: "Patrick Hand", "Chalkboard SE", cursive; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -127,3 +127,42 @@ button.pic small { display: block; padding: 4px 10px 8px; font-size: 14px; overf
 .weight { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 16px; min-height: 44px; }
 .weight input { width: min(60%, 320px); height: 44px; }
 .four > .choice:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 560px); }
+
+/* index.html: folding sets, three at a time with dots */
+main.home { max-width: 900px; }
+.set { margin-top: 26px; }
+.set > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; list-style: none; }
+.set > summary::-webkit-details-marker { display: none; }
+.set > summary::before { content: "▸"; font-size: 22px; width: 18px; flex: none; }
+.set[open] > summary::before { content: "▾"; }
+.set > summary h2 { margin: 0; }
+.set > summary small { font-family: var(--ui); }
+.track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 8px; }
+.track::-webkit-scrollbar { display: none; }
+.three { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 18px); align-content: start; padding: 4px 4px 12px; }
+.three .pic, .few .pic { border-radius: 10px; }
+.dots { display: flex; flex-wrap: wrap; justify-content: center; }
+.dots button { width: 26px; height: 32px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #d8ceb8; }
+.dots button[aria-current]::before { background: var(--ink); width: 11px; height: 11px; }
+.set .all { min-height: 48px; font-size: 17px; margin-top: 8px; }
+#draftsBox .drafts { margin-top: 8px; }
+
+/* set.html: the flag box */
+#flagBox { display: flex; flex-direction: column; gap: 8px; }
+#said { display: grid; gap: 8px; }
+
+/* the settings drawer (js/settings.js), on every page with a gear */
+.drawer { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(86px + env(safe-area-inset-bottom)); width: min(380px, calc(100vw - 24px)); max-height: min(70vh, calc(100dvh - 104px)); overflow-y: auto; z-index: 20; background: #fffdf7; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 6px 0 var(--ink); padding: 12px 14px; }
+.drawer .head h2 { margin: 0; }
+.drawer p { margin: 6px 0; }
+.drawer details { border-top: 2px dashed #d8ceb8; padding: 4px 0; }
+.drawer summary { display: flex; align-items: center; min-height: 48px; }
+.drawer .links a, .drawer .opt { display: flex; align-items: center; min-height: 48px; padding: 6px 14px; margin: 6px 0; border: 2px solid #d8ceb8; border-radius: 14px; background: #fff; text-decoration: none; font-weight: 700; gap: 10px; width: 100%; }
+.drawer .links a[aria-current="page"] { background: var(--mint); border-color: var(--ink); }
+.drawer .big { width: 100%; min-height: 48px; font-size: 17px; margin: 4px 0; }
+.drawer .field { margin: 4px 0; font-size: 16px; }
+.drawer ul { list-style: none; padding: 0; margin: 4px 0; }
+.drawer li { padding: 6px 0; border-bottom: 1px solid #eee4cc; overflow-wrap: anywhere; font-size: 16px; }
+.drawer li button { border: 0; background: #efeadd; border-radius: 10px; min-height: 40px; padding: 4px 12px; margin-left: 6px; }
+.errorsPanel { position: fixed; left: 16px; right: 100px; bottom: 16px; max-height: 30vh; overflow: auto; z-index: 15; background: #fff0ee; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; font: 14px monospace; white-space: pre-wrap; }

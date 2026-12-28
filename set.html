@@ -6,7 +6,7 @@
 <title>Learning to Draw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=1.0">
 </head>
 <body>
 <main>
@@ -18,17 +18,23 @@
     <div class="head"><div><h2 id="title"></h2><small id="serial"></small></div><button class="round" id="shut" type="button" aria-label="Close">✕</button></div>
     <div class="paper" id="page"></div>
     <div class="middle" id="do"></div>
+    <form id="flagBox" hidden>
+      <div id="said"></div>
+      <textarea class="field" id="flagText" aria-label="What is wrong, or an idea" placeholder="What is wrong, or an idea?"></textarea>
+      <button class="big go" type="submit">Save note</button>
+    </form>
     <div id="family"></div>
   </div>
 </div>
-<script src="js/sheets.js"></script>
-<script src="data/catalog.js"></script>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/bank.js"></script>
-<script src="data/finished.js"></script>
-<script src="data/library.js"></script>
-<script src="js/library-view.js"></script>
+<script src="js/sheets.js?v=1.0"></script>
+<script src="data/catalog.js?v=1.0"></script>
+<script src="js/config.js?v=1.0"></script>
+<script src="js/app.js?v=1.0"></script>
+<script src="js/version.js?v=1.0"></script>
+<script src="js/settings.js?v=1.0"></script>
+<script src="js/bank.js?v=1.0"></script>
+<script src="data/library.js?v=1.0"></script>
+<script src="js/library-view.js?v=1.0"></script>
 <script>
 /* Everything in one collection, rejected ones at the very back and folded away.
    Tapping a picture opens it large, with what it grew from and what grew from it. */
@@ -76,12 +82,13 @@
   function look(serial) {
     const it = LIB.bySerial.get(serial); if (!it) return shut();
     open = it;
-    const rc = LIB.recipe(it), done = (window.LTD_FINISHED || []).find(s => s.code === it.code && (s.stage === "test" || s.stage === "posted"));
+    const rc = LIB.recipe(it);
     $("title").textContent = it.title; $("serial").textContent = it.serial + " · " + LIB.WORD[LIB.stage(it)];
-    $("page").innerHTML = it.src ? `<img src="${esc(it.src)}" alt="${esc(it.title)}">` : rc ? LTD.svg(rc) : "";
-    $("do").innerHTML = `<button class="big go" id="print" type="button">🖨️ Print</button>` +
-      (done ? `<a class="big" href="testing.html?name=${encodeURIComponent(done.name)}">Test it</a>` : "") +
-      (rc ? `<a class="big" href="sheet.html?code=${esc(rc.code)}">Open sheet</a>` : "");
+    $("page").innerHTML = it.src ? `<img src="${esc(LIB.src(it))}" alt="${esc(it.title)}">` : rc ? LTD.svg(rc) : "";
+    $("do").innerHTML = `<button class="big" id="print" type="button">🖨️ Print</button>` +
+      `<button class="big" id="flag" type="button" aria-expanded="false" aria-controls="flagBox">🚩 Flag</button>` +
+      `<a class="big go" href="draw.html?${rc ? "code=" + encodeURIComponent(rc.code) : "s=" + encodeURIComponent(it.serial)}">✏️ Test digitally</a>`;
+    $("flagBox").hidden = true; $("flagText").value = ""; editing = null; said();
     $("family").innerHTML = row("Grew from", ancestors(it)) + row("Grew into", descendants(it));
     LIB.draw($("family"));
     const was = $("view").hidden;
@@ -89,6 +96,24 @@
     if (was) $("shut").focus();
     history.replaceState(null, "", `?set=${encodeURIComponent(col.id)}&s=${encodeURIComponent(it.serial)}`);
   }
+  // ---------- flag: a note on this picture, which can be changed later ----------
+  let editing = null;
+  const flagCode = () => open.code || open.serial;
+  const notes = () => APP.openFlags().filter(f => f.code === flagCode()).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  function said() {
+    $("said").innerHTML = notes().map(f => `<div class="row"><div>${esc(f.note)}</div><button class="big quiet" type="button" data-edit="${esc(f.created_at)}">Edit</button></div>`).join("");
+    const b = $("flag"); if (b) b.textContent = notes().length ? "🚩 Flag · " + notes().length : "🚩 Flag";
+  }
+  $("flagBox").addEventListener("submit", e => {
+    e.preventDefault(); const text = $("flagText").value.trim(); if (!text || !open) return;
+    if (editing) APP.editFlag(editing, text); else APP.addReview({ code: flagCode(), kind: "flag", reason: "other", note: text });
+    editing = null; $("flagText").value = ""; said();
+  });
+  $("said").addEventListener("click", e => {
+    const b = e.target.closest("[data-edit]"); if (!b) return;
+    editing = notes().find(f => f.created_at === b.dataset.edit) || null;
+    if (editing) { $("flagText").value = editing.note; $("flagText").focus(); }
+  });
   function shut() {
     $("view").hidden = true; document.body.style.overflow = ""; open = null;
     history.replaceState(null, "", "?set=" + encodeURIComponent(col.id));
@@ -97,16 +122,17 @@
     const rc = LIB.recipe(open);
     if (rc) { APP.addReview({ code: rc.code, kind: "printed" }); APP.printPages([LTD.svg(rc)]); return; }
     // the picture is printed as an image, so it also works from a file; wait until it is ready
-    const src = open.src, img = new Image(), go = () => APP.printPages([`<img src="${esc(src)}" alt="">`]);
+    const src = LIB.src(open), img = new Image(), go = () => APP.printPages([`<img src="${esc(src)}" alt="">`]);
     img.src = src; img.decode().then(go, () => APP.logError("Print: the picture could not be opened"));
   }
   $("groups").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) look(b.dataset.s); });
   $("view").addEventListener("click", e => {
     const b = e.target.closest("[data-s]");
     if (b) look(b.dataset.s); else if (e.target === $("view") || e.target.closest("#shut")) shut(); else if (e.target.closest("#print")) print();
+    else if (e.target.closest("#flag")) { const box = $("flagBox"); box.hidden = !box.hidden; e.target.closest("#flag").setAttribute("aria-expanded", String(!box.hidden)); if (!box.hidden) $("flagText").focus(); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && open) shut(); });
-  APP.onReviews = () => { render(); if (open) $("serial").textContent = open.serial + " · " + LIB.WORD[LIB.stage(open)]; };
+  APP.onReviews = () => { render(); if (open) $("serial").textContent = open.serial + " · " + LIB.WORD[LIB.stage(open)]; if (open) said(); };
   render(); if (APP.param("s")) look(APP.param("s")); APP.init();
 })();
 </script>

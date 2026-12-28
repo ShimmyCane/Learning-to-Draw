@@ -24,8 +24,10 @@ window.LIB = (function () {
   const WORD = { posted: "approved", kept: "kept", review: "in review", working: "being reworked", waiting: "rough idea", picked: "liked", notpicked: "not picked", superseded: "earlier drawing", dropped: "dropped", archived: "archived" };
 
   const recipe = it => !it.src && window.BANK ? BANK.find(it.code) : null;
+  // the version on the picture's address, so a device does not show an old drawing (web only)
+  const src = it => it.src && /^http/.test(location.protocol) && window.LTD_VERSION ? it.src + "?v=" + LTD_VERSION.version : it.src;
   const tag = (it, alt = it.title) => it.src
-    ? `<img src="${esc(it.src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`
+    ? `<img src="${esc(src(it))}" alt="${esc(alt)}" loading="lazy" decoding="async">`
     : `<img data-draw="${esc(it.serial)}" alt="${esc(alt)}">`;
   // draw the First Sheets inside an element as they scroll into view
   function draw(box) {
@@ -35,5 +37,5 @@ window.LIB = (function () {
     });
   }
   const link = it => `set.html?set=${encodeURIComponent(it.col)}&s=${encodeURIComponent(it.serial)}`;
-  return { collections, items, bySerial, stage, rejected, current, recipe, tag, draw, link, WORD, loaded: !!window.LTD_LIBRARY };
+  return { collections, items, bySerial, stage, rejected, current, recipe, src, tag, draw, link, WORD, loaded: !!window.LTD_LIBRARY };
 })();

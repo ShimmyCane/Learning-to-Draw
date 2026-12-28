@@ -6,53 +6,75 @@
 <title>Learning to Draw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=1.0">
 </head>
 <body>
-<main>
+<main class="home">
   <h1>Learning to Draw</h1>
   <p id="none" hidden>The pictures did not load.</p>
   <div id="sets"></div>
-  <h2 id="draftsHead">Drafts</h2>
-  <div class="drafts" id="drafts"></div>
+  <details class="set" data-set="drafts" id="draftsBox"><summary><h2>Drafts</h2></summary><div class="drafts" id="drafts"></div></details>
 </main>
-<a class="round gear" href="grownups.html" aria-label="Grown-ups">⚙️</a>
-<script src="js/sheets.js"></script>
-<script src="data/catalog.js"></script>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/bank.js"></script>
-<script src="data/library.js"></script>
-<script src="js/library-view.js"></script>
+<script src="js/sheets.js?v=1.0"></script>
+<script src="data/catalog.js?v=1.0"></script>
+<script src="js/config.js?v=1.0"></script>
+<script src="js/app.js?v=1.0"></script>
+<script src="js/version.js?v=1.0"></script>
+<script src="js/settings.js?v=1.0"></script>
+<script src="js/bank.js?v=1.0"></script>
+<script src="data/library.js?v=1.0"></script>
+<script src="js/library-view.js?v=1.0"></script>
 <script>
-/* Collections, up to ten pictures each (approved, then kept, then in review), and the drafts by stage.
-   Rejected pictures are never here; they sit at the back of their set (set.html). */
+/* Each collection: its approved pictures (approved, then kept), three at a time, with dots to move through them.
+   Then the drafts by stage. Every part folds away, and stays folded on this device. */
 (function () {
-  const { esc } = APP, $ = id => document.getElementById(id), FRONT = ["posted", "kept", "review"];
+  const { esc, store } = APP, $ = id => document.getElementById(id), APPROVED = ["posted", "kept"], PER = 3;
   const DRAFTS = [["waiting", "Rough ideas", "sort.html", "Choose"], ["review", "To review", "finished.html", "Review"],
     ["working", "Being reworked", "", ""], ["kept", "Print and test", "testing.html", "Try"]];
-  const pic = it => `<a class="pic" href="${LIB.link(it)}">${LIB.tag(it)}</a>`;
+  const pic = it => `<a class="pic" href="${LIB.link(it)}" aria-label="${esc(it.title)}">${LIB.tag(it)}</a>`;
+  const closed = new Set(store.get("ltd.closed", []));
+  const at = {};                                              // which page of three each set is on
   let drawn = "";
+
+  const pager = (id, list) => {
+    const pages = []; for (let i = 0; i < list.length; i += PER) pages.push(list.slice(i, i + PER));
+    return `<div class="track" data-track="${id}">${pages.map(p => `<div class="three">${p.map(pic).join("")}</div>`).join("")}</div>` +
+      (pages.length > 1 ? `<div class="dots">${pages.map((p, n) => `<button type="button" data-page="${n}" aria-label="Page ${n + 1} of ${pages.length}"${n ? "" : ' aria-current="true"'}></button>`).join("")}</div>` : "");
+  };
+  const mark = (track, n) => { const dots = track.nextElementSibling; if (dots) [...dots.children].forEach((d, i) => d.toggleAttribute("aria-current", i === n)); };
+
   function render() {
-    const live = LIB.items.filter(i => LIB.current(i) && !LIB.rejected(i)), stages = live.map(i => LIB.stage(i));
-    const key = live.map((i, n) => i.serial + stages[n]).join();
+    const live = LIB.items.filter(i => LIB.current(i) && !LIB.rejected(i));
+    const key = live.map(i => i.serial + LIB.stage(i)).join();
     if (key === drawn) return; drawn = key;
     $("sets").innerHTML = LIB.collections.map(c => {
-      const mine = live.filter(i => i.col === c.id), total = LIB.items.filter(i => i.col === c.id).length;
-      if (!total) return "";
-      let show = FRONT.flatMap(s => mine.filter(i => LIB.stage(i) === s));
-      if (!show.length) show = mine;                       // nothing that far yet: its roughs, so the set is not blank
-      return `<section><div class="head"><h2>${esc(c.name)}</h2><a class="big quiet" href="set.html?set=${encodeURIComponent(c.id)}">See all ${total}</a></div>` +
-        `<div class="wall">${show.slice(0, 10).map(pic).join("")}</div></section>`;
+      const total = LIB.items.filter(i => i.col === c.id).length; if (!total) return "";
+      const list = APPROVED.flatMap(s => live.filter(i => i.col === c.id && LIB.stage(i) === s));
+      return `<details class="set" data-set="${esc(c.id)}"${closed.has(c.id) ? "" : " open"}><summary><h2>${esc(c.name)} <small>${list.length} approved</small></h2></summary>` +
+        (list.length ? pager(esc(c.id), list) : `<p class="small">Nothing approved yet.</p>`) +
+        `<a class="big quiet all" href="set.html?set=${encodeURIComponent(c.id)}">See all ${total}</a></details>`;
     }).join("");
     $("drafts").innerHTML = DRAFTS.map(([s, name, href, go]) => {
       const list = live.filter(i => LIB.stage(i) === s);
       return `<div class="draft" data-stage="${s}"><div class="head"><h3>${name} <b>${list.length}</b></h3>${href && list.length ? `<a class="big go" href="${href}">${go}</a>` : ""}</div>` +
-        `<div class="few">${list.slice(0, 4).map(pic).join("")}</div></div>`;
+        `<div class="few">${list.slice(0, PER).map(pic).join("")}</div></div>`;
     }).join("");
+    $("draftsBox").open = !closed.has("drafts");
+    document.querySelectorAll("[data-track]").forEach(t => {
+      t.addEventListener("scroll", () => { const n = Math.round(t.scrollLeft / (t.clientWidth || 1)); at[t.dataset.track] = n; mark(t, n); }, { passive: true });
+      const n = at[t.dataset.track]; if (n) { t.scrollLeft = n * t.clientWidth; mark(t, n); }
+    });
     LIB.draw(document.querySelector("main"));
   }
-  $("none").hidden = LIB.loaded; $("draftsHead").hidden = !LIB.loaded;
+  document.querySelector("main").addEventListener("click", e => {
+    const d = e.target.closest("[data-page]"); if (!d) return;
+    const t = d.parentElement.previousElementSibling; t.scrollTo({ left: +d.dataset.page * t.clientWidth, behavior: "smooth" });
+  });
+  document.querySelector("main").addEventListener("toggle", e => {
+    const id = e.target.dataset.set; if (!id) return;
+    e.target.open ? closed.delete(id) : closed.add(id); store.set("ltd.closed", [...closed]);
+  }, true);
+  $("none").hidden = LIB.loaded; $("draftsBox").hidden = !LIB.loaded;
   APP.onReviews = render; if (LIB.loaded) render(); APP.init();
 })();
 </script>

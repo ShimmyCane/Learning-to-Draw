@@ -32,5 +32,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 #faces .tool { font-size: 52px; min-width: 84px; min-height: 84px; }
 .after { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .after .tool { background: #fff; padding: 0 16px; font-size: 17px; }
-#msg { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #3b2f45; color: #fff; padding: 6px 14px; border-radius: 10px; font-size: 16px; z-index: 6; }
+#msg { position: fixed; top: 76px; width: max-content; max-width: calc(100vw - 32px); left: 50%; transform: translateX(-50%); background: #3b2f45; color: #fff; padding: 6px 14px; border-radius: 10px; font-size: 16px; z-index: 6; }
 #msg:empty { display: none; }
+
+/* save and share, top right */
+#keepBar { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 8px; z-index: 2; }
+#keepBar .tool { background: #fffdf8; box-shadow: 0 3px 14px #3b2f4540; padding: 0 14px; font-size: 17px; display: inline-flex; align-items: center; gap: 6px; }
+#sheet img { display: block; width: 850px; height: 1100px; pointer-events: none; }

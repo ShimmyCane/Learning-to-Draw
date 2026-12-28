@@ -16,6 +16,8 @@ Outing set: `drafts/coast/` (`kit.js`, `parts/`, one file per sheet in `pages/`)
 Check the bank: `node tools/check_sheets.js` (every sheet draws, stays inside the margins, has its code and footer, and matches `tools/fingerprints.json`; `--update` only when a change to a published sheet is intended).
 
 Rules:
+- **Every merge bumps the version:** `node tools/bump_version.js "what changed, in plain words"`, then `node tools/bump_version.js --check`, in the same PR (any change to pages, styles, scripts, data or drawings; docs-only changes do not bump). It sets `?v=` on every link, tints the background and writes `version log.md`.
+- The ⚙️ on every site page is `js/settings.js` (Index `04 AI/Skills/settings_gear.md`): pages, family log in, notes, version log, errors.
 - Letter portrait, black and white. Every sheet has "Learning to Draw #code" at the top and the "inspired by" footer.
 - A sheet is a recipe in `data/catalog.js`; `js/sheets.js` draws it. Engine changes can change published sheets; the check must pass before committing.
 - Joy first: white space, a finished example, then less help each row (look → trace → dots → on your own).
