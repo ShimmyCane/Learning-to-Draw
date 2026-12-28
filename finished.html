@@ -25,13 +25,19 @@
 <script src="data/finished.js"></script>
 <script src="js/made.js"></script>
 <script>
-/* One sheet waiting for a verdict. Keep or Drop moves on; Needs work stays, so a note can be typed. */
+/* One sheet waiting for a verdict. Keep or Drop moves on; Needs work stays, so a note can be typed.
+   A sheet that already has a verdict is not shown again. */
 (function () {
-  const $ = id => document.getElementById(id), list = LTD_FINISHED.filter(s => s.stage === "review"), marks = [...document.querySelectorAll("[data-v]")];
-  if (!list.length) { $("count").textContent = "Nothing to review"; [$("prev"), $("next"), $("say"), ...marks].forEach(x => { x.hidden = true; }); return; }
-  const answer = s => MADE.answerOf(s.code, "final");
-  let at = Math.max(0, list.findIndex(s => !answer(s))), step = -1;          // -1 = the sheet as it is now
+  const $ = id => document.getElementById(id), waiting = LTD_FINISHED.filter(s => s.stage === "review"), marks = [...document.querySelectorAll("[data-v]")];
+  const answer = s => MADE.answerOf(s.code, "final"), mine = new Set();
+  let list = [], at = 0, step = -1, moved = false;                           // step -1 = the sheet as it is now
+  const load = () => { list = waiting.filter(s => mine.has(s.code) || !answer(s)); at = 0; };
   function show() {
+    if (!list.length) {
+      $("count").textContent = "Nothing to review";
+      [$("prev"), $("next"), $("say"), $("lineBox"), ...marks].forEach(x => { x.hidden = true; });
+      ["page", "tree", "said", "notes"].forEach(i => { $(i).innerHTML = ""; }); return;
+    }
     const s = list[at], a = answer(s);
     MADE.show(s, step < 0 ? s.grown.length - 1 : step);
     $("count").textContent = `${at + 1} of ${list.length} · ${list.filter(x => !answer(x)).length} to go`;
@@ -39,13 +45,14 @@
     $("notes").innerHTML = APP.openFlags().filter(f => f.code === s.code).map(f => `<p>📝 ${APP.esc(f.note)}</p>`).join("");
     $("prev").disabled = !at; $("next").disabled = at === list.length - 1;
   }
-  const go = d => { keepNote(); at = Math.max(0, Math.min(list.length - 1, at + d)); step = -1; show(); scrollTo(0, 0); };
+  const go = d => { keepNote(); moved = true; at = Math.max(0, Math.min(list.length - 1, at + d)); step = -1; show(); scrollTo(0, 0); };
   function keepNote() { const t = $("note").value.trim(); if (!t) return; $("note").value = ""; APP.addReview({ code: list[at].code, kind: "flag", reason: "other", note: t }); }
   $("say").addEventListener("submit", e => { e.preventDefault(); keepNote(); });
   $("tree").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) { step = +b.dataset.step; show(); } });
   $("prev").addEventListener("click", () => go(-1)); $("next").addEventListener("click", () => go(1));
-  marks.forEach(b => b.addEventListener("click", () => { APP.addReview({ code: list[at].code, kind: "rating", reason: "final", score: +b.dataset.v }); if (b.dataset.v === "1") $("note").focus(); else go(1); }));
-  MADE.slider(show); APP.onReviews = show; show(); APP.init();
+  marks.forEach(b => b.addEventListener("click", () => { moved = true; mine.add(list[at].code); APP.addReview({ code: list[at].code, kind: "rating", reason: "final", score: +b.dataset.v }); if (b.dataset.v === "1") $("note").focus(); else go(1); }));
+  // once the saved verdicts arrive, drop the sheets that have one, unless a tap has already moved on
+  MADE.slider(show); APP.onReviews = () => { if (!moved) load(); show(); }; load(); show(); APP.init();
 })();
 </script>
 </body>

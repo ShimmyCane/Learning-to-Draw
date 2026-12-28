@@ -77,3 +77,9 @@ Jimmy: "I feel like you've understood the assignment."
 - Jimmy wants sheet code in small files (one per sheet, shared parts apart), not one large file. Split first and compare the built page byte for byte before adding sheets.
 - `tools/save_reviews.js` reads with the publishable key and gets 401: verdicts are read through the Supabase connector until that is settled.
 - "Draw on Device": outing sheets reuse `draw.html` through one small script a sheet (`drafts/coast/sheet/`), so it works from a file.
+
+## 2026-12-28 (round 3 riffs, Choose page)
+- What Jimmy has reviewed is not shown to him again (sort.html, finished.html). The newest series goes first.
+- When he says he has reviewed things, read `ltd_reviews` and do all the liked ones; do not ask which group first.
+- A cloud made of smoothed spikes reads as a splash: build the scallops as separate arcs and draw them unsmoothed.
+- New rules on game sheets (round 3) are not play-tested yet.
