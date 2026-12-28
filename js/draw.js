@@ -8,14 +8,18 @@
     ["magenta", "#c81e8c"], ["grey", "#808080"], ["orange", "#e8741c"], ["purple", "#6a3bb5"]];
   const WEIGHTS = [2, 5, 12, 28];
   const $ = id => document.getElementById(id);
-  const rc = BANK.find(APP.param("code")) || window.LTD_SHEET;   // LTD_SHEET: an outing sheet, drawn ahead of time
+  // ?s=serial: any drawing in the library, shown from its picture file
+  const item = APP.param("s") && window.LTD_LIBRARY ? LTD_LIBRARY.items.find(i => i.serial === APP.param("s")) : null;
+  const rc = item && item.src ? { code: item.code || item.serial, key: item.serial, title: item.title, src: item.src, name: item.serial, back: `set.html?set=${encodeURIComponent(item.col)}&s=${encodeURIComponent(item.serial)}` }
+    : BANK.find(APP.param("code")) || window.LTD_SHEET;   // LTD_SHEET: an outing sheet, drawn ahead of time
   if (!rc) { location.replace("index.html"); return; }
   APP.init();
-  const KEY = "ltd.ink." + rc.code;
+  const KEY = "ltd.ink." + (rc.key || rc.code);
   document.title = rc.title;
   $("back").href = rc.back || "sheet.html?code=" + rc.code;
   const sheetSvg = () => rc.svg || LTD.svg(rc);
-  $("sheet").innerHTML = sheetSvg();
+  if (rc.src) $("sheet").innerHTML = `<img src="${APP.esc(rc.src)}${/^http/.test(location.protocol) ? "?v=" + LTD_VERSION.version : ""}" alt="${APP.esc(rc.title)}">`;
+  else $("sheet").innerHTML = sheetSvg();
 
   const canvas = $("ink"), g = canvas.getContext("2d");
   g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = "round"; g.lineJoin = "round";
@@ -143,24 +147,43 @@
   $("zoomOut").addEventListener("click", () => centre(1 / 1.4));
   $("fit").addEventListener("click", () => { closePops(); fit(); });
 
-  // a picture of the sheet with the drawing on it: share sheet on an iPad, a download elsewhere
-  function savePicture() {
-    closePops();
-    const img = new Image();
-    img.onload = () => {
+  // a picture of the sheet with the drawing on it: kept as a file, or handed to the iPad's share sheet
+  function picture() {
+    const draw = img => new Promise((res, rej) => {
       const c = document.createElement("canvas"); c.width = 1700; c.height = 2200;
-      const x = c.getContext("2d"); x.drawImage(img, 0, 0, 1700, 2200); x.globalCompositeOperation = "multiply"; x.drawImage(canvas, 0, 0);
-      c.toBlob(blob => {
-        const name = rc.code + ".png", file = new File([blob], name, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(e => { if (e.name !== "AbortError") APP.logError("share: " + e.message); }); return; }
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      });
-    };
-    img.onerror = () => say("Could not make the picture.");
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1700, 2200);
+      x.drawImage(img, 0, 0, 1700, 2200); x.globalCompositeOperation = "multiply"; x.drawImage(canvas, 0, 0);
+      c.toBlob(b => (b ? res(b) : rej(new Error("no picture"))), "image/png");
+    });
+    if (rc.src) { const img = $("sheet").firstChild; return img.decode().then(() => draw(img)); }
+    const img = new Image();
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sheetSvg().replace('width="8.5in" height="11in"', 'width="1700" height="2200"'));
+    return img.decode().then(() => draw(img));
   }
-  $("save").addEventListener("click", savePicture);
+  const fileName = () => (rc.name || rc.code) + ".png";
+  function download(blob) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  const failed = e => { APP.logError("picture: " + e.message); say("Could not make the picture." + (location.protocol === "file:" ? " Open the web page to save." : "")); };
+  // made ahead of the tap where possible: iPad only opens the share sheet straight after a tap
+  let ready = null;
+  const prepare = () => { ready = null; picture().then(b => { ready = b; }, () => { ready = null; }); };
+  function savePicture() { closePops(); picture().then(b => { download(b); say("Saved."); }, failed); }
+  function sharePicture() {
+    closePops();
+    const send = blob => {
+      const file = new File([blob], fileName(), { type: "image/png" });
+      if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { download(blob); say("Sharing is not available here, so it was saved."); return; }
+      navigator.share({ files: [file] }).catch(e => { if (e.name !== "AbortError") { download(blob); say("Could not share, so it was saved."); APP.logError("share: " + e.message); } });
+    };
+    if (ready) send(ready); else picture().then(send, failed);
+  }
+  $("saveTop").addEventListener("click", savePicture);
   $("saveDone").addEventListener("click", savePicture);
+  $("shareTop").addEventListener("click", sharePicture);
+  $("desk").addEventListener("pointerup", () => setTimeout(prepare, 0));
+  ["undo", "redo", "clear"].forEach(id => $(id).addEventListener("click", prepare));
 
   // ---------- done: one question, and nobody has to answer it ----------
   $("faces").innerHTML = BANK.FACES.map(([n, f, t]) => `<button class="tool" type="button" data-face="${n}" aria-label="${t}" aria-pressed="false">${f}</button>`).join("");
@@ -174,5 +197,5 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") { $("ask").hidden = true; closePops(); } });
 
   window.addEventListener("resize", fit);
-  marks(); repaint(); fit();
+  marks(); repaint(); fit(); prepare();
 })();
