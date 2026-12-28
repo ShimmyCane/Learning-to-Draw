@@ -75,3 +75,5 @@ Jimmy: "I feel like you've understood the assignment."
 - Check that each track ends at the animal that makes it: the first pass led paw prints to a bird, and the margin check cannot see that.
 - Public repo: keep the outing's place and date out of the sheets and notes.
 - Jimmy wants sheet code in small files (one per sheet, shared parts apart), not one large file. Split first and compare the built page byte for byte before adding sheets.
+- `tools/save_reviews.js` reads with the publishable key and gets 401: verdicts are read through the Supabase connector until that is settled.
+- "Draw on Device": outing sheets reuse `draw.html` through one small script a sheet (`drafts/coast/sheet/`), so it works from a file.
