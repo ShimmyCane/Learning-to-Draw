@@ -87,3 +87,11 @@ Jimmy: "I feel like you've understood the assignment."
 ## 2026-12-28 (developing 54 picks)
 - Developing many picks: one agent a batch of up to about 18, each writing its own blurbs file, then one build and a fresh agent on the weak ones.
 - Verdicts read through the connector are added to `drafts/reviews.json` by hand, with the judged versions copied to `drafts/history/` first, while `save_reviews.js` gets 401.
+
+## 2026-12-28 (site v1.0 and v1.1: pages, drawing tools)
+- Show mock-ups made with rough working code, not drawings of the idea: they were approved as shown, and the code carried over.
+- A stroke is plain data with a seed, so undo and reload repaint it identically. Test that by comparing canvas pictures.
+- A marker that never darkens: one light opaque tint composited with `darken`. Test by reading pixels before and after a second pass.
+- Time-of-day taste data is uneven (some times have one day of blues only). Say so on screen (borrowed colours shown faded).
+- Notes can arrive minutes after a merge: read `ltd_reviews` again before saying nothing is outstanding.
+

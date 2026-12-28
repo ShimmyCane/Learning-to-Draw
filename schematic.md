@@ -15,10 +15,10 @@ In one line: **see the sets, tap a picture, print or draw.** Reviewing and setti
 
 | Page | What it does |
 |---|---|
-| `index.html` | One section per collection, up to ten pictures each (approved, then kept, then in review; latest versions only; Tide Pools first; a set with none of those shows its roughs), and **See all N**. Under them, **Drafts**: rough ideas to choose, sheets to review, being reworked, print and test, each with a count and a few pictures. No rejected pictures |
-| `set.html?set=tide` | A whole collection: approved, kept, in review, being reworked, roughs and earlier drawings, then rejected, folded away at the back. A tap opens the picture large (`&s=` serial): title, serial, what it grew from and into, Print |
+| `index.html` | One folding section per collection: approved and kept pictures, three at a time with dots (latest versions only; Tide Pools first), and **See all N**. Under them, **Drafts**: rough ideas to choose, sheets to review, being reworked, print and test, each with a count and a few pictures. No rejected pictures |
+| `set.html?set=tide` | A whole collection: approved, kept, in review, being reworked, roughs and earlier drawings, then rejected, folded away at the back. A tap opens the picture large (`&s=` serial): title, serial, what it grew from and into, Print, Flag (a note you can edit), Test digitally |
 | `sheet.html?code=LD-K1` | One sheet: ✏️ Draw, 🖨️ Print; arrows or a swipe for the next. Archived sheets still open. An old step-by-step sheet (`guide: true`) shows its steps and a drawing pad (`js/steps.js`) |
-| `draw.html?code=LD-K1` | The paper fills the screen. Along the bottom: colour, pen size, eraser, undo, "…" (redo, zoom, save, start again), Done. Done asks one question, 😍 🙂 😕, which can be ignored. A pen beats a palm; two fingers zoom; the drawing stays on the device |
+| `draw.html?code=LD-K1`, `?s=serial` | The paper fills the screen. Colours for the time of day above the tools: Pen, Marker, Water, Oil, Magic (stamps, mirror, sparkle, rainbow), Colour, Size, Rubber, Undo, More (redo, zoom, start again), Done. Save and Share at the top. A pen beats a palm; two fingers zoom; the drawing stays on the device |
 | `grownups.html` | Rough sketches waiting for 👍 or 👎 (`data/sketches.js`), who is drawing, loved ideas, print several, notes, how it went, copy for Claude, family account, problems on this device |
 | `sort.html` | One idea at a time: rough A and its riffs B, C, D. Tap any to pick, 🔍 to look closer, Next. Picks show on the grown-ups page |
 | `finished.html` | Stage 5: one developed sheet at a time, how it grew underneath: 👍 Keep, ✏️ Needs work, 👎 Drop, notes, a line-weight slider |

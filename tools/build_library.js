@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* Every image made so far, with a serial that shows where it came from (planning/serials.md).
-   Writes data/library.js (read by index.html and set.html) and drafts/serials.json (the permanent numbers).
+   Writes data/library.js (read by index.html and set.html) and drafts/serials.json (the permanent numbers),
+   and prints each drawing's serial on its own page (tools/serial_stamp.js).
    Usage: node tools/build_library.js. tools/build_sketches.js runs it at its end.
    Reads drafts/, data/catalog.js, data/finished.js, drafts/reviews.json, drafts/family.json and drafts/picks.json
    (Jimmy's yes or no on each rough, saved from ltd_reviews). */
 const fs = require("fs"), path = require("path"), vm = require("vm"), dir = path.join(__dirname, "..");
+const { stamp, rewrite, stampCoast } = require("./serial_stamp.js");
 const at = f => path.join(dir, f), exists = f => fs.existsSync(at(f)), text = f => fs.readFileSync(at(f), "utf8");
 const json = (f, d) => (exists(f) ? JSON.parse(text(f)) : d);
 const jsIn = sub => (exists(sub) ? fs.readdirSync(at(sub)).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3)).sort() : []);
@@ -120,6 +122,13 @@ for (const o of order) {
 }
 const taken = new Map();
 for (const [key, s] of Object.entries(book.serials)) { if (taken.has(s)) problems.push(`serial ${s} is on both ${taken.get(s)} and ${key}`); taken.set(s, key); }
+
+/* ---- each drawing carries its serial on its own page; First Sheets are published and keep only their LD- code ---- */
+const stampFile = (file, s) => { if (s) rewrite(at(file), svg => stamp(svg, s)); };
+for (const o of images) if (o.src) stampFile(o.src, o.serial);
+// the history copy of the version now is not listed on its own, but it is the same drawing
+for (const f of finished) stampFile(`drafts/history/${f.name}.v${f.v}.svg`, book.serials[`sheet/${f.name}/${f.v}`]);
+stampCoast(dir, n => book.serials[`sheet/tide-t${n}/1`] || "");
 
 /* ---- the parent: the image this one grew from ---- */
 const serial = (kind, name, v) => book.serials[`${kind}/${name}/${v}`] || "";
