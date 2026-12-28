@@ -38,13 +38,22 @@ for (const [name, a] of Object.entries(first)) {
     .map(([letter, n]) => { const s = letter === "A" ? a : riffs[n]; return s && { code: "SKETCH-" + n, letter, title: s.title, src: s.src }; }).filter(Boolean);
   if (options.length > 1 || /^(heart|cont|sky|dice)-/.test(name)) groups.push({ name, title: a.title, batch: BATCHES[name.split("-")[0]] || "Gear Wars", options });
 }
-const order = ["Gear Wars", ...Object.values(BATCHES)];
+// the newest series goes first: the tide pool sheets (tools/build_coast.js), four to a set
+const coast = path.join(dir, "drafts/coast"), TIDE = "Tide Pools";
+fs.mkdirSync(path.join(coast, "svg"), { recursive: true });
+const tide = fs.readdirSync(path.join(coast, "sheet")).filter(f => /^t\d+\.js$/.test(f)).sort((a, b) => a.slice(1, -3) - b.slice(1, -3)).map(f => {
+  const s = JSON.parse(fs.readFileSync(path.join(coast, "sheet", f), "utf8").replace(/^window\.LTD_SHEET = |;\s*$/g, "")), src = "drafts/coast/svg/" + f.replace(".js", ".svg");
+  fs.writeFileSync(path.join(dir, src), s.svg + "\n");
+  return { code: "SKETCH-tide-" + f.slice(0, -3), title: s.title, src };
+});
+for (let i = 0; i < tide.length; i += 4) groups.push({ name: "tide-" + (i / 4 + 1), title: `Tide pools, ${i + 1} to ${Math.min(i + 4, tide.length)}`, batch: TIDE, options: tide.slice(i, i + 4).map((o, j) => Object.assign({ letter: "ABCD"[j] }, o)) });
+const order = [TIDE, "Gear Wars", ...Object.values(BATCHES)];
 groups.sort((a, b) => order.indexOf(a.batch) - order.indexOf(b.batch) || (a.options.length === 1) - (b.options.length === 1)); // single new roughs last, so Next runs straight through them
 fs.writeFileSync(path.join(dir, "data/sketches.js"), "/* Rough sketches to choose from (sort.html). Made by tools/build_sketches.js. */\nwindow.LTD_SKETCHES = [\n" + groups.map(g => "  " + JSON.stringify(g)).join(",\n") + "\n];\n");
 const all = Object.values(first).map(s => ({ src: s.src, label: s.title })), four = [];
 for (let i = 0; i < all.length; i += 4) four.push(all.slice(i, i + 4));
 gallery("drafts/sketches", `# Rough sketches, round 1\n\n${all.length} roughs. Picks: \`round1.md\`.`, four);
-gallery("drafts/riffs", `# Riffs, round 2\n\nA is the liked rough; B, C and D riff on it. Choose on the site's \`sort.html\`.`, groups.map(g => g.options.map(o => ({ src: o.src, label: o.letter + ". " + o.title }))));
+gallery("drafts/riffs", `# Riffs, round 2\n\nA is the liked rough; B, C and D riff on it. Choose on the site's \`sort.html\`.`, groups.filter(g => g.batch !== TIDE).map(g => g.options.map(o => ({ src: o.src, label: o.letter + ". " + o.title }))));
 // developed from the picks: drafts/finished/<name>.js, with how each one grew (finished.html, testing.html)
 const done = fs.existsSync(path.join(dir, "drafts/finished")) ? build("drafts/finished", true) : {};
 const exists = f => fs.existsSync(path.join(dir, f)), text = f => fs.readFileSync(path.join(dir, f), "utf8");
