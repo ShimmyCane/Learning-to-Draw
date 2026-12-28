@@ -4,6 +4,7 @@ Written by `node tools/bump_version.js`; do not edit by hand.
 
 | Version | Date | Tint | What changed |
 |---|---|---|---|
+| 1.3 | 2026-12-28 | #fff4e4 | Oil now has real brushstrokes that blend, and watercolour is a soft wash. Twenty magic tools, a new one each visit. Colour rows: rainbow, this time of day, blues, opposites and blends. |
 | 1.2 | 2026-12-28 | #fbf8e8 | Every drawing now carries its serial. Five new lion dance sheets to review. One Big Water now shows Antarctica at its true size. A new research page shows what makes a good worksheet, with future ideas as pictures. |
 | 1.1 | 2026-12-28 | #fef5e1 | New drawing tools: marker, watercolour, oil paint, and a Magic panel with stamps, mirror, sparkle and rainbow. The colours follow the time of day, from your own colour picks. |
 | 1.0 | 2026-12-28 | #fdf7e4 | Home page shows three approved pictures per collection, with dots, and each collection folds away. Each picture has Print, Flag and Test digitally, with Save and Share on the drawing page. Settings now holds pages, log in, notes and this log. |

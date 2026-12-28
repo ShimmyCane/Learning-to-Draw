@@ -43,15 +43,22 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 .pal .n { width: 130px; }
 .pal .n small { display: block; font-weight: 500; font-size: 13px; }
 .pal i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 2px #0002; }
-.pal i.lent { border-radius: 10px; opacity: .55; }
 .any { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; margin-top: 6px; }
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-.pick { background: #fff; border: 3px solid transparent; border-radius: 16px; padding: 8px; text-align: left; color: inherit; font-family: inherit; cursor: pointer; }
-.pick[aria-pressed="true"] { border-color: #3b2f45; background: #eefaf5; }
-.pick canvas { display: block; width: 100%; height: auto; }
-.pick b { display: block; font-size: 17px; } .pick span { font-size: 13px; }
-.stamps { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
-.stamps .tool { background: #fff; min-width: 60px; }
+.turn { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.turn h2 { text-align: center; }
+.turn .tool { background: #fff; font-size: 32px; min-width: 56px; min-height: 56px; }
+#pick { display: block; width: 100%; margin-top: 8px; padding: 0; background: #fff; border: 3px solid transparent; border-radius: 16px; cursor: pointer; touch-action: pan-y; }
+#pick[aria-pressed="true"] { border-color: #3b2f45; background: #eefaf5; }
+#pick canvas { display: block; width: 100%; height: auto; }
+#magicTip { text-align: center; font-size: 15px; }
+.stamps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 64px; }
+.stamps .tool { background: #fff; min-width: 76px; min-height: 60px; font-size: 12px; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; }
+.stamps .tool b { font-weight: 400; font-size: 26px; line-height: 30px; }
+.stamps .tool[aria-pressed="true"] { background: #bfe9d8; }
+#dots { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+#dots button { width: 26px; height: 32px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+#dots button::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #3b2f4540; }
+#dots button[aria-pressed="true"]::after { background: #3b2f45; transform: scale(1.4); }
 #mirrorLine { position: absolute; left: 424px; top: 0; height: 1100px; border-left: 2px dashed #8a7fa8; pointer-events: none; }
 .custom { position: relative; overflow: hidden; }
 .custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }

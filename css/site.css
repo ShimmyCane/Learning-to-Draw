@@ -1,5 +1,5 @@
 /* The site: a wall of pictures. White paper on warm yellow, large targets, almost no chrome. */
-:root { --bg: #fbf8e8; --ink: #3b2f45; --sun: #ffe08a; --mint: #bfe9d8; --shade: 0 3px 12px #3b2f4526;
+:root { --bg: #fff4e4; --ink: #3b2f45; --sun: #ffe08a; --mint: #bfe9d8; --shade: 0 3px 12px #3b2f4526;
   --ui: "Quicksand", system-ui, sans-serif; --hand: "Patrick Hand", "Chalkboard SE", cursive; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

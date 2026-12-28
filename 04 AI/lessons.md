@@ -95,3 +95,9 @@ Jimmy: "I feel like you've understood the assignment."
 - Time-of-day taste data is uneven (some times have one day of blues only). Say so on screen (borrowed colours shown faded).
 - Notes can arrive minutes after a merge: read `ltd_reviews` again before saying nothing is outstanding.
 
+
+## 2026-12-28, drawing tools after a real test (v1.3)
+- The owner's notes: oil looked like tyre tracks (needs brushstrokes that blend into each other); watercolour looked like an air sprayer. Stamped dots and parallel stripes do not read as paint; per-hair paint that picks up colour, and one whole-stroke wash with a pooled rim, do.
+- Show only real picks in a palette; no faded stand-ins.
+- Offer many playful tools one card at a time, a new one each visit, not a long menu.
+- aibrush is AGPL-3.0: take ideas only, never copy its code here.

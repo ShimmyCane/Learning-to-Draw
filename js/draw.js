@@ -6,9 +6,9 @@
   "use strict";
   const PAL = window.LTD_PALETTES, BLACK = "#111111";
   // width for each tool, small to large, in page units
-  const SIZES = { pen: [2, 5, 12, 28], marker: [16, 28, 44, 66], water: [30, 52, 80, 120], oil: [14, 26, 40, 60],
-    sparkle: [20, 34, 52, 76], rainbow: [24, 42, 64, 96], stamp: [16, 26, 40, 60], rubber: [24, 36, 56, 90] };
+  const SIZES = { pen: [2, 5, 12, 28], marker: [16, 28, 44, 66], water: [30, 52, 80, 120], oil: [14, 26, 40, 60], rubber: [24, 36, 56, 90] };
   const WHEN = { morning: ["☀️ Morning", "6 to 12"], afternoon: ["🌤️ Afternoon", "12 to 5"], evening: ["🌇 Evening", "5 to 9"], night: ["🌙 Night", "9 to 6"] };
+  const MAGIC = window.MAGIC, magicOf = t => MAGIC.find(m => m.id === t);
   const bandNow = () => { const h = new Date().getHours(); return Object.keys(PAL.bands).find(k => { const [a, b] = PAL.bands[k]; return a < b ? h >= a && h < b : h >= a || h < b; }) || "morning"; };
   const $ = id => document.getElementById(id);
   // ?s=serial: any drawing in the library, shown from its picture file
@@ -24,9 +24,13 @@
   if (rc.src) $("sheet").innerHTML = `<img src="${APP.esc(rc.src)}${/^http/.test(location.protocol) ? "?v=" + LTD_VERSION.version : ""}" alt="${APP.esc(rc.title)}">`;
   else $("sheet").innerHTML = sheetSvg();
 
-  const canvas = $("ink"), g = canvas.getContext("2d");
+  const canvas = $("ink"), g = canvas.getContext("2d", { willReadFrequently: true });   // oil and water read the paint back
   g.setTransform(2, 0, 0, 2, 0, 0); g.lineCap = "round"; g.lineJoin = "round";
-  let strokes = APP.store.get(KEY, []), undone = [], color = BLACK, size = 1, tool = "pen", erasing = false, mirror = false, stamp = "star", band = bandNow();
+  let strokes = APP.store.get(KEY, []), undone = [], color = BLACK, size = 1, tool = "pen", erasing = false, mirror = false, row = "rainbow", band = bandNow();
+  // each visit starts the Magic panel on the next card, round and round
+  let card = APP.store.get("ltd.magic.next", 0) % MAGIC.length;
+  APP.store.set("ltd.magic.next", (card + 1) % MAGIC.length);
+  const chosen = {};                                    // the kind picked on each card
   let changed = false, live = null, penSeen = false, gesture = null;
   const touches = new Map();
   const view = { x: 0, y: 0, z: 1 };
@@ -71,10 +75,14 @@
     } else if (e.pointerType === "mouse" && e.button !== 0) return;
     if (live || e.target !== canvas) return;
     const kind = erasing ? "rubber" : tool;
-    const s = { t: kind, c: color, w: SIZES[kind][size], e: erasing ? 1 : 0, p: [onPage(e)], s: 1 + Math.floor(Math.random() * 1e6) };
+    const m = magicOf(kind);
+    const s = { t: kind, c: color, w: (m ? m.w : SIZES[kind])[size], e: erasing ? 1 : 0, p: [onPage(e)], s: 1 + Math.floor(Math.random() * 1e6) };
     if (mirror) s.m = 1;
-    if (kind === "stamp") s.k = stamp;
-    if (kind === "sparkle" || kind === "rainbow") s.cols = PAL.palettes[band].colours.filter((c, i) => PAL.order[i] !== "dark").slice(0, kind === "rainbow" ? 6 : 8);
+    if (m) {
+      if (m.kinds) s.v = chosen[kind] || m.kinds[0][0];
+      if (kind === "stamp") s.k = s.v;
+      s.cols = rowNow().colours.slice(0, kind === "rainbow" ? 7 : 9);
+    }
     strokes.push(s); undone = []; live = { s, id: e.pointerId, pen: e.pointerType === "pen" };
     BRUSHES.piece(g, s, 0);
   });
@@ -117,24 +125,58 @@
   function openPop(b, p) { const open = $(p).hidden; closePops(); $(p).hidden = !open; $(b).setAttribute("aria-expanded", String(open)); }
   POPS.forEach(([b, p]) => $(b).addEventListener("click", () => openPop(b, p)));
 
-  const colours = () => PAL.palettes[band].colours.concat(BLACK);
-  const names = () => PAL.order.concat("black");
+  // the rows of colours: a rainbow, the picks for this time of day, and three rows of favourites
+  const rows = () => [["rainbow", PAL.rows.rainbow], ["now", { name: WHEN[band][0], note: "Your colours for this time of day", colours: PAL.palettes[band].colours }],
+    ["blues", PAL.rows.blues], ["opposites", PAL.rows.opposites], ["blends", PAL.rows.blends]];
+  const rowNow = () => rows().find(r => r[0] === row)[1];
+  const colours = () => rowNow().colours.concat(BLACK);
   function strip() {
-    $("strip").innerHTML = `<button class="when" type="button" id="when" aria-label="Choose the colours">${WHEN[band][0]}\ncolours</button>` +
-      colours().map((c, i) => `<button class="tool" type="button" data-c="${c}" aria-label="${names()[i]}"><i style="background:${c}"></i></button>`).join("");
+    $("strip").innerHTML = `<button class="when" type="button" id="when" aria-label="Choose the colours">${rowNow().name.replace(" ", "\n")}</button>` +
+      colours().map((c, i) => `<button class="tool" type="button" data-c="${c}" aria-label="colour ${i + 1}"><i style="background:${c}"></i></button>`).join("");
   }
   function palettes() {
-    $("colors").innerHTML = `<h2>Your colours</h2><p>Picks itself by the clock. Tap a row to use another. Faded squares are borrowed from another time.</p>` +
-      Object.entries(PAL.palettes).map(([k, v]) => `<button class="pal" type="button" data-band="${k}" aria-pressed="${k === band}"><span class="n">${WHEN[k][0]}<small>${WHEN[k][1]}</small></span>${v.colours.map((c, i) => `<i class="${v.own.includes(PAL.order[i]) ? "" : "lent"}" style="background:${c}"></i>`).join("")}</button>`).join("") +
+    $("colors").innerHTML = `<h2>Colours</h2>` + rows().map(([k, v]) => `<button class="pal" type="button" data-row="${k}" aria-pressed="${k === row}"><span class="n">${v.name}<small>${v.note}</small></span>${v.colours.map(c => `<i style="background:${c}"></i>`).join("")}</button>`).join("") +
       `<label class="any">Any other colour <input type="color" id="any" value="#8a5a2e"></label>`;
   }
+
+  // ---------- the magic cards, one at a time ----------
+  const wave = (y, amp) => Array.from({ length: 41 }, (_, i) => [50 + i * 500 / 40, y - Math.sin(i / 40 * Math.PI * 2) * amp]);
+  const bright = () => PAL.rows.rainbow.colours;
+  function preview(m) {
+    const x = $("sample").getContext("2d"), kind = chosen[m.id] || (m.kinds && m.kinds[0][0]);
+    x.clearRect(0, 0, 600, 220);
+    if (m.id === "mirror") {
+      const half = [[295, 50], [200, 20], [110, 60], [130, 130], [210, 170], [295, 200]];
+      x.strokeStyle = bright()[5]; x.lineWidth = 12; x.lineCap = x.lineJoin = "round";
+      [half, half.map(p => [600 - p[0], p[1]])].forEach(h => { x.beginPath(); h.forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.stroke(); });
+      return;
+    }
+    const s = { t: m.id, v: kind, w: m.w[1], c: bright()[{ knife: 0, chalk: 4, garden: 3, road: 2, weather: 4 }[m.id] ?? 5], s: 7, p: wave(120, m.id === "fireworks" ? 20 : 45), cols: bright() };
+    if (m.id === "stamp") s.k = kind;
+    BRUSHES.paint(x, s);
+  }
+  function magic() {
+    const m = MAGIC[card], kind = chosen[m.id] || (m.kinds && m.kinds[0][0]);
+    $("magicName").textContent = m.name; $("magicTip").textContent = m.tip;
+    $("stamps").innerHTML = (m.kinds || []).map(([k, icon, label]) => `<button class="tool" type="button" data-k="${k}" aria-label="${label}" aria-pressed="${k === kind}"><b>${icon}</b>${label}</button>`).join("");
+    $("dots").innerHTML = MAGIC.map((d, i) => `<button type="button" data-card="${i}" aria-label="${d.name}" aria-pressed="${i === card}"></button>`).join("");
+    preview(m);
+  }
+  // picking up the card on show
+  function take(kind) {
+    const m = MAGIC[card];
+    if (m.id === "mirror") { mirror = !mirror; marks(); return; }
+    if (kind) chosen[m.id] = kind;
+    tool = m.id; erasing = false; magic(); marks();
+  }
+  const turn = by => { card = (card + by + MAGIC.length) % MAGIC.length; magic(); };
+
   function marks() {
     document.querySelectorAll("#strip [data-c]").forEach(b => b.setAttribute("aria-pressed", String(!erasing && b.dataset.c === color)));
     document.querySelectorAll("[data-w]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.w === size)));
     document.querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-pressed", String(!erasing && b.dataset.t === tool)));
-    document.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === stamp)));
-    $("magicBtn").setAttribute("aria-pressed", String(mirror || (!erasing && ["stamp", "sparkle", "rainbow"].includes(tool))));
-    $("mirror").setAttribute("aria-pressed", String(mirror)); $("mirrorLine").hidden = !mirror;
+    $("magicBtn").setAttribute("aria-pressed", String(mirror || (!erasing && !!magicOf(tool))));
+    $("pick").setAttribute("aria-pressed", String(MAGIC[card].id === "mirror" ? mirror : !erasing && tool === MAGIC[card].id)); $("mirrorLine").hidden = !mirror;
     $("eraser").setAttribute("aria-pressed", String(erasing));
     $("colorNow").style.background = color; $("widthNow").style.width = $("widthNow").style.height = 6 + size * 6 + "px";
   }
@@ -144,24 +186,28 @@
     const b = e.target.closest("[data-c]"); if (b) { closePops(); pickColour(b.dataset.c); }
   });
   $("colors").addEventListener("click", e => {
-    const b = e.target.closest("[data-band]"); if (!b) return;
-    const slot = colours().indexOf(color);                       // keep the same colour family at the new time
-    band = b.dataset.band; strip(); palettes(); pickColour(slot < 0 ? color : colours()[slot]); closePops();
+    const b = e.target.closest("[data-row]"); if (!b) return;
+    row = b.dataset.row; strip(); palettes(); pickColour(colours()[0]); closePops();
   });
   $("colors").addEventListener("input", e => { if (e.target.id === "any") pickColour(e.target.value); });
   $("kinds").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) { tool = b.dataset.t; erasing = false; closePops(); marks(); } });
   $("magic").addEventListener("click", e => {
-    const t = e.target.closest("[data-t]"), k = e.target.closest("[data-k]");
-    if (e.target.closest("#mirror")) { mirror = !mirror; marks(); closePops(); }
-    else if (k) { stamp = k.dataset.k; tool = "stamp"; erasing = false; marks(); closePops(); }
-    else if (t) { tool = t.dataset.t; erasing = false; marks(); if (tool !== "stamp") closePops(); }
+    const d = e.target.closest("[data-card]"), k = e.target.closest("[data-k]");
+    if (e.target.closest("#prev")) turn(-1);
+    else if (e.target.closest("#next")) turn(1);
+    else if (d) { card = +d.dataset.card; magic(); }
+    else if (k) { take(k.dataset.k); closePops(); }
+    else if (e.target.closest("#pick")) { take(); closePops(); }
   });
+  let swipe = null;                                     // a finger across the card turns it too
+  $("pick").addEventListener("pointerdown", e => { swipe = e.clientX; });
+  $("pick").addEventListener("pointerup", e => { if (swipe !== null && Math.abs(e.clientX - swipe) > 40) { turn(e.clientX < swipe ? 1 : -1); e.stopPropagation(); $("pick").dataset.swiped = 1; } swipe = null; });
+  $("pick").addEventListener("click", e => { if ($("pick").dataset.swiped) { delete $("pick").dataset.swiped; e.stopPropagation(); } });
   $("weights").innerHTML = [0, 1, 2, 3].map(i => `<button class="tool" type="button" data-w="${i}" aria-label="size ${i + 1}"><i style="background:#111;width:${6 + i * 8}px;height:${6 + i * 8}px"></i></button>`).join("");
   $("weights").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (b) { size = +b.dataset.w; marks(); closePops(); } });
   $("eraser").addEventListener("click", () => { erasing = !erasing; closePops(); marks(); });
-  $("stamps").innerHTML = BRUSHES.STAMPS.map(([k, icon]) => `<button class="tool" type="button" data-k="${k}" aria-label="${k} stamp">${icon}</button>`).join("");
-  BRUSHES.examples([...document.querySelectorAll(".pick canvas")], colours());
-  strip(); palettes();
+  strip(); palettes(); magic();
+  color = colours()[0];
   if (window.ResizeObserver) new ResizeObserver(() => { document.documentElement.style.setProperty("--dock", $("dock").offsetHeight + "px"); }).observe($("dock"));
   $("undo").addEventListener("click", () => { if (!strokes.length) return; undone.push(strokes.pop()); repaint(); keep(); });
   $("redo").addEventListener("click", () => { if (!undone.length) return; strokes.push(undone.pop()); repaint(); keep(); });
