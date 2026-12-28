@@ -1,14 +1,19 @@
 #!/usr/bin/env node
-/* Draw the tide pool set (drafts/coast/sheets.js): a printable page (drafts/coast/index.html),
+/* Draw the tide pool set (drafts/coast/): a printable page (drafts/coast/index.html),
    a PDF and an overview picture. Usage: node tools/build_coast.js [--pdf out.pdf] [--png outdir] */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), dir = path.join(root, "drafts/coast");
 const ctx = { console }; ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "js/sheets.js"), "utf8"), ctx);
-const make = require(path.join(dir, "sheets.js"));
 const { x0, y0, x1, y1 } = ctx.LTD.BOX;
 let kit; ctx.LTD.draft({ cat: "K", type: "T0", level: 1, title: "" }, k => { kit = k; return ""; });
-const list = make(kit);
+// drafts/coast: kit.js (helpers), parts/ (things to draw with), pages/tNN-name.js (one sheet each; NN is its code)
+const c = require(path.join(dir, "kit.js"))(kit);
+for (const p of ["shells", "anemone", "animals", "plants", "sea", "beach"]) Object.assign(c, require(path.join(dir, "parts", p + ".js"))(c));
+const list = fs.readdirSync(path.join(dir, "pages")).filter(f => /^t\d+-.*\.js$/.test(f)).sort().map(f => {
+  const n = +f.match(/\d+/)[0], page = require(path.join(dir, "pages", f))(c);
+  return { rc: { cat: "K", type: "T" + n, ...page.rc }, draw: () => { c.reseed(529); return page.draw(); } };
+});
 let bad = 0;
 const svgs = list.map(({ rc, draw }) => {
   const { svg, pts } = ctx.LTD.draft(rc, draw);
