@@ -37,6 +37,11 @@ Printed test, 2026-12-25: even the lightest weights are good enough; no very bol
 - "Still too rigid / polyline like": build creatures, people and cloth from curves (8 or more points, smoothed); straight segments only for things that are straight.
 - A good idea with weak shapes is not finished: get each silhouette right before any detail.
 
+## Realism (2026-12-28)
+- "Realism will be key": maps use real coastlines (Natural Earth, public domain), and animals have true proportions and features so they are recognised as that species.
+- A die or globe cut-out keeps its glue tabs.
+- Leave part of the picture for the child, however rich the rest is.
+
 ## Room for the child
 - Generous space, with **starts in several places** (dots, a half-drawn one) to set the imagination going.
 - Lead a little where the page is open. Small **vignettes** (feathers, claws, eyes) give ideas without instructions.
