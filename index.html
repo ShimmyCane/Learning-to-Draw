@@ -11,10 +11,10 @@
 <body>
 <main>
   <h1>Learning to Draw</h1>
-  <div class="wall" id="wall" hidden></div>
-  <h2>What should we draw next?</h2>
-  <div class="ideas" id="ideas"></div>
-  <div class="middle"><button class="big quiet" id="more" type="button">More ideas</button></div>
+  <p id="none" hidden>The pictures did not load.</p>
+  <div id="sets"></div>
+  <h2 id="draftsHead">Drafts</h2>
+  <div class="drafts" id="drafts"></div>
 </main>
 <a class="round gear" href="grownups.html" aria-label="Grown-ups">⚙️</a>
 <script src="js/sheets.js"></script>
@@ -22,48 +22,38 @@
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bank.js"></script>
-<script src="data/ideas.js"></script>
-<script src="data/finished.js"></script>
+<script src="data/library.js"></script>
+<script src="js/library-view.js"></script>
 <script>
+/* Collections, up to ten pictures each (approved, then kept, then in review), and the drafts by stage.
+   Rejected pictures are never here; they sit at the back of their set (set.html). */
 (function () {
-  const { esc } = APP, $ = id => document.getElementById(id);
-  APP.init();
-  // the wall: pictures only, newest first
-  const wall = BANK.wall();
-  // posted: approved developed sheets (saved in the project, or hearted on this device)
-  const posted = () => LTD_FINISHED.filter(s => s.stage === "posted" || (s.stage === "test" && ["", "younger", "older"].some(w => { const r = APP.latest(s.code, "heart", w); return r && r.score === 1; })));
+  const { esc } = APP, $ = id => document.getElementById(id), FRONT = ["posted", "kept", "review"];
+  const DRAFTS = [["waiting", "Rough ideas", "sort.html", "Choose"], ["review", "To review", "finished.html", "Review"],
+    ["working", "Being reworked", "", ""], ["kept", "Print and test", "testing.html", "Try"]];
+  const pic = it => `<a class="pic" href="${LIB.link(it)}">${LIB.tag(it)}</a>`;
   let drawn = "";
-  function post() {
-    const list = posted(), key = list.map(s => s.code).join();
-    if (key !== drawn) { drawn = key; document.querySelectorAll(".pic.made").forEach(a => a.remove());
-      $("wall").insertAdjacentHTML("afterbegin", list.map(s => `<a class="pic made" href="testing.html?name=${s.name}"><img src="${esc(s.src)}" alt="${esc(s.title)}" loading="lazy"></a>`).join("")); }
-    $("wall").hidden = !wall.length && !list.length;
+  function render() {
+    const live = LIB.items.filter(i => LIB.current(i) && !LIB.rejected(i)), stages = live.map(i => LIB.stage(i));
+    const key = live.map((i, n) => i.serial + stages[n]).join();
+    if (key === drawn) return; drawn = key;
+    $("sets").innerHTML = LIB.collections.map(c => {
+      const mine = live.filter(i => i.col === c.id), total = LIB.items.filter(i => i.col === c.id).length;
+      if (!total) return "";
+      let show = FRONT.flatMap(s => mine.filter(i => LIB.stage(i) === s));
+      if (!show.length) show = mine;                       // nothing that far yet: its roughs, so the set is not blank
+      return `<section><div class="head"><h2>${esc(c.name)}</h2><a class="big quiet" href="set.html?set=${encodeURIComponent(c.id)}">See all ${total}</a></div>` +
+        `<div class="wall">${show.slice(0, 10).map(pic).join("")}</div></section>`;
+    }).join("");
+    $("drafts").innerHTML = DRAFTS.map(([s, name, href, go]) => {
+      const list = live.filter(i => LIB.stage(i) === s);
+      return `<div class="draft" data-stage="${s}"><div class="head"><h3>${name} <b>${list.length}</b></h3>${href && list.length ? `<a class="big go" href="${href}">${go}</a>` : ""}</div>` +
+        `<div class="few">${list.slice(0, 4).map(pic).join("")}</div></div>`;
+    }).join("");
+    LIB.draw(document.querySelector("main"));
   }
-  post();
-  wall.forEach(r => {
-    const a = document.createElement("a"); a.className = "pic"; a.href = "sheet.html?code=" + r.code;
-    a.innerHTML = `<img alt="${esc(r.title)}">`;
-    $("wall").append(a); APP.lazyThumb(a.firstChild, r.code, () => LTD.svg(r), 340);
-  });
-  // the ideas: twelve at a time, in a new order every day
-  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-  const mix = s => { let h = 2166136261 ^ day; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0; };
-  const ideas = LTD_IDEAS.slice().sort((a, b) => mix(a.code) - mix(b.code));
-  let shown = 0;
-  const loved = c => { const r = APP.latest(c, "heart", APP.who()); return !!r && r.score === 1; };
-  function more() {
-    $("ideas").insertAdjacentHTML("beforeend", ideas.slice(shown, shown + 12).map(i => `<div class="idea"><div><b>${esc(i.title)}</b>${esc(i.text)}</div><button class="heart" type="button" data-code="${i.code}" aria-pressed="${loved(i.code)}" aria-label="Love ${esc(i.title)}">❤️</button></div>`).join(""));
-    shown += 12; $("more").hidden = shown >= ideas.length;
-  }
-  $("more").addEventListener("click", more);
-  $("ideas").addEventListener("click", e => {
-    const b = e.target.closest(".heart"); if (!b) return;
-    const on = b.getAttribute("aria-pressed") !== "true";
-    APP.addReview({ code: b.dataset.code, kind: "rating", reason: "heart", who: APP.who(), score: on ? 1 : 0 });
-    b.setAttribute("aria-pressed", on);
-  });
-  APP.onReviews = () => post() || document.querySelectorAll(".heart").forEach(b => b.setAttribute("aria-pressed", loved(b.dataset.code)));
-  more();
+  $("none").hidden = LIB.loaded; $("draftsHead").hidden = !LIB.loaded;
+  APP.onReviews = render; if (LIB.loaded) render(); APP.init();
 })();
 </script>
 </body>

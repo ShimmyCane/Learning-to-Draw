@@ -1,7 +1,7 @@
 # Learning to Draw — Schematic
 
 **Track:** A. Family play (simple, graphic, few words; options in ⚙️). The sheets are the product; the pages are for picking, reviewing and printing.
-**Status:** Site 2.0 (2026-12-25): a wall of pictures. All 80 sheets are in the archive, so the wall is empty until Jimmy approves a new one.
+**Status:** Site 3.0 (2026-12-28): collections and drafts. All 80 sheets of the first bank are archived (collection First Sheets).
 **Platform:** plain HTML/CSS/JS, no build, GitHub Pages (inside Felix-Maze for now). Sheets print on US Letter, portrait, black and white.
 **Conversation:** `convo/convo v0.1.md`
 
@@ -11,11 +11,12 @@ Easy-to-follow drawing worksheets the kids can do at the table: start with lines
 
 ## Pages
 
-In one line: **see a picture, tap it, draw.** Everything for grown-ups is behind the gear. Why: [`planning/site/proposal.md`](planning/site/proposal.md).
+In one line: **see the sets, tap a picture, print or draw.** Reviewing and settings are behind the gear and in Drafts. First proposal: [`planning/site/proposal.md`](planning/site/proposal.md).
 
 | Page | What it does |
 |---|---|
-| `index.html` | The wall: pictures only, newest first. Under it, **What should we draw next?**: the 200 ideas, twelve at a time in a new order each day, with a ❤️ to tap |
+| `index.html` | One section per collection, up to ten pictures each (approved, then kept, then in review; latest versions only; Tide Pools first; a set with none of those shows its roughs), and **See all N**. Under them, **Drafts**: rough ideas to choose, sheets to review, being reworked, print and test, each with a count and a few pictures. No rejected pictures |
+| `set.html?set=tide` | A whole collection: approved, kept, in review, being reworked, roughs and earlier drawings, then rejected, folded away at the back. A tap opens the picture large (`&s=` serial): title, serial, what it grew from and into, Print |
 | `sheet.html?code=LD-K1` | One sheet: ✏️ Draw, 🖨️ Print; arrows or a swipe for the next. Archived sheets still open. An old step-by-step sheet (`guide: true`) shows its steps and a drawing pad (`js/steps.js`) |
 | `draw.html?code=LD-K1` | The paper fills the screen. Along the bottom: colour, pen size, eraser, undo, "…" (redo, zoom, save, start again), Done. Done asks one question, 😍 🙂 😕, which can be ignored. A pen beats a palm; two fingers zoom; the drawing stays on the device |
 | `grownups.html` | Rough sketches waiting for 👍 or 👎 (`data/sketches.js`), who is drawing, loved ideas, print several, notes, how it went, copy for Claude, family account, problems on this device |
@@ -26,7 +27,7 @@ In one line: **see a picture, tap it, draw.** Everything for grown-ups is behind
 | `pack.html`, `review.html` | Only send old links to the grown-ups page |
 | `research/index.html` | What I was thinking (round 1), the ten kinds, topics tracked |
 
-**The way onto the wall:** ❤️ idea → rough sketch → Jimmy says yes → finished → printed once and tried → a recipe in `data/catalog.js` without `retired`. See [`planning/worksheet-generator.md`](planning/worksheet-generator.md).
+**The way to approved:** ❤️ idea → rough sketch → Jimmy says yes → finished → printed once and tried → a recipe in `data/catalog.js` without `retired`. See [`planning/worksheet-generator.md`](planning/worksheet-generator.md).
 
 **Kind K, Gear Wars studio** (prototype: LD-K1 The Tower). Art sheets are `oneSided`: bulk print leaves their back empty. Plan: (character design, hats, weapons; one side only): [`gear-wars/schematic.md`](gear-wars/schematic.md).
 
@@ -71,6 +72,8 @@ Level 1 has the most help (a dotted starter in the "Your turn" box, dots on ever
 | `bank.js` | The wall, the archive, a lookup that finds both, the three faces |
 | `draw.js`, `steps.js`, `grownups.js` | One page each: drawing, step-by-step sheets, the grown-ups page |
 | `config.js` | Family project URL + publishable key, table name |
+| `library-view.js` | The library on screen (`index.html`, `set.html`): stage after this device's verdicts, pictures |
+| `data/library.js` | Every image with its serial, parent, collection and stage. Made by `tools/build_library.js` |
 | `data/catalog.js` | The published sheets: one recipe each |
 | `data/ideas.js` | Made from `planning/gear-wars/worksheets.md` by `node tools/build_ideas.js` |
 | `data/sketches.js` | Made by `node tools/build_sketches.js` from `drafts/sketches/` (A) and `drafts/riffs/` (B, C, D), with an `.svg` beside each and two gallery READMEs |
@@ -81,4 +84,4 @@ Supabase **Family** project, app `learning-to-draw`, table `ltd_reviews` (flags,
 
 ## Feedback
 
-One question after drawing, hearts on ideas, and notes on the grown-ups page.
+One question after drawing, verdicts on the review pages, and notes on the grown-ups page.
