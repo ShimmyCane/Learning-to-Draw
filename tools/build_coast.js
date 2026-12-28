@@ -33,6 +33,9 @@ const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 ${svgs.map((s, i) => { const code = "LD-K" + list[i].rc.type; return `<div class="page" id="${code}"><a class="draw" href="../../draw.html?code=${code}">✏️ Draw on Device</a>${s}</div>`; }).join("\n")}
 `;
 fs.writeFileSync(path.join(dir, "index.html"), html);
+// put back the serials already given (new sheets get theirs from tools/build_sketches.js)
+const book = path.join(root, "drafts/serials.json"), serials = fs.existsSync(book) ? JSON.parse(fs.readFileSync(book, "utf8")).serials : {};
+require("./serial_stamp.js").stampCoast(root, n => serials["sheet/tide-t" + n + "/1"] || "");
 console.log(list.length + " sheets, " + bad + " with problems");
 const arg = f => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : null; };
 (async () => {

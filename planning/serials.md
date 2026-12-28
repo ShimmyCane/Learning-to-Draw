@@ -1,6 +1,6 @@
 # Serials
 
-Every image made so far has a serial that shows where it came from. It is shown on screen only, never printed on a sheet.
+Every image made so far has a serial that shows where it came from. Every drawing file (rough, riff, developed, older version, experiment, tide pool sheet) carries it small in the top right corner, so it is on screen and on paper (`tools/serial_stamp.js`). The First Sheets (`LD-` codes) are published and do not change: their serial is shown on screen only.
 
 `<collection>-<idea>-<letter><version>`
 
@@ -33,4 +33,4 @@ Every image made so far has a serial that shows where it came from. It is shown 
 
 ## Keeping them
 
-`node tools/build_library.js` (also run by `node tools/build_sketches.js`) gives serials to new images only. They are stored in `drafts/serials.json`, keyed by kind, name and version. A serial is permanent: never renumber or reuse one, and do not delete that file.
+`node tools/build_library.js` (also run by `node tools/build_sketches.js`) gives serials to new images only, and prints them on the drawings (stamping again changes nothing). They are stored in `drafts/serials.json`, keyed by kind, name and version. A serial is permanent: never renumber or reuse one, and do not delete that file.

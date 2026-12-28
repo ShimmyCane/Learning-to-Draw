@@ -17,3 +17,5 @@ Read this before making a new sheet. Round 2 of the research (round 1 is `index.
 **The goal every file serves:** a child picks up the page, knows what to do, has fun, and makes something that is theirs.
 
 **How sure we are.** Notes marked *(repo)* come from our own files. *(source)* comes from a web search summary; the pages were not read in full. *(idea)* is our own reasoning, to be tested at the table. No sheet has been tried with the kids in these notes yet, so their faces and flags outrank all of it.
+
+What has worked so far, with pictures: [`good-worksheets/`](good-worksheets/index.html) (brief: [`good-worksheets/README.md`](good-worksheets/README.md)).

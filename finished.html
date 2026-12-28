@@ -6,13 +6,14 @@
 <title>Review the sheets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1.1">
+<link rel="stylesheet" href="css/site.css?v=1.2">
 </head>
 <body>
 <div class="one">
   <div class="bar"><a class="round" href="grownups.html" aria-label="Back">←</a><span class="small" id="count" role="status"></span>
     <span class="middle"><button class="round" id="prev" type="button" aria-label="Sheet before">‹</button><button class="round" id="next" type="button" aria-label="Next sheet">›</button></span></div>
   <div class="paper" id="page"></div>
+  <p class="said small" id="serial"></p>
   <label class="weight" id="lineBox">Light <input type="range" id="line" min="1" max="1.9" step="0.15" aria-label="Line weight"> Bold</label>
   <p class="said" id="said"></p>
   <div class="tree" id="tree" aria-label="How it grew"></div>
@@ -20,12 +21,13 @@
   <form class="say" id="say"><textarea class="field" id="note" aria-label="What to change" placeholder="What should change?"></textarea><button class="big quiet" type="submit">Save note</button></form>
   <div class="notes" id="notes"></div>
 </div>
-<script src="js/config.js?v=1.1"></script>
-<script src="js/app.js?v=1.1"></script>
-<script src="js/version.js?v=1.1"></script>
-<script src="js/settings.js?v=1.1"></script>
-<script src="data/finished.js?v=1.1"></script>
-<script src="js/made.js?v=1.1"></script>
+<script src="js/config.js?v=1.2"></script>
+<script src="js/app.js?v=1.2"></script>
+<script src="js/version.js?v=1.2"></script>
+<script src="js/settings.js?v=1.2"></script>
+<script src="data/finished.js?v=1.2"></script>
+<script src="data/library.js?v=1.2"></script>
+<script src="js/made.js?v=1.2"></script>
 <script>
 /* One sheet waiting for a verdict. Keep or Drop moves on; Needs work stays, so a note can be typed.
    A sheet that already has a verdict is not shown again. */
@@ -38,7 +40,7 @@
     if (!list.length) {
       $("count").textContent = "Nothing to review";
       [$("prev"), $("next"), $("say"), $("lineBox"), ...marks].forEach(x => { x.hidden = true; });
-      ["page", "tree", "said", "notes"].forEach(i => { $(i).innerHTML = ""; }); return;
+      ["page", "tree", "serial", "said", "notes"].forEach(i => { $(i).innerHTML = ""; }); return;
     }
     const s = list[at], a = answer(s);
     MADE.show(s, step < 0 ? s.grown.length - 1 : step);
