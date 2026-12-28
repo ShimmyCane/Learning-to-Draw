@@ -6,25 +6,47 @@
 <title>Draw on a sheet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/draw.css?v=1.0">
+<link rel="stylesheet" href="css/draw.css?v=1.1">
 </head>
 <body>
-<main id="desk"><div id="stage"><div id="sheet"></div><canvas id="ink" width="1700" height="2200" aria-label="Draw here"></canvas></div></main>
+<main id="desk"><div id="stage"><div id="sheet"></div><canvas id="ink" width="1700" height="2200" aria-label="Draw here"></canvas><div id="mirrorLine" hidden></div></div></main>
 <a class="tool" id="back" href="index.html" aria-label="Back">←</a>
 <div id="keepBar">
   <button class="tool" id="saveTop" type="button">💾 Save</button>
   <button class="tool" id="shareTop" type="button">📤 Share</button>
 </div>
-<nav id="tools" aria-label="Drawing tools">
-  <button class="tool" id="colorBtn" type="button" aria-expanded="false" aria-label="Colour"><i id="colorNow"></i></button>
-  <button class="tool" id="widthBtn" type="button" aria-expanded="false" aria-label="Pen size"><i id="widthNow"></i></button>
-  <button class="tool" id="eraser" type="button" aria-pressed="false" aria-label="Eraser">🧽</button>
-  <button class="tool" id="undo" type="button" aria-label="Undo">↩︎</button>
-  <button class="tool" id="moreBtn" type="button" aria-expanded="false" aria-label="More tools">…</button>
-  <button class="tool" id="done" type="button">Done</button>
-</nav>
-<div class="pop" id="colors" role="group" aria-label="Colours" hidden></div>
-<div class="pop" id="weights" role="group" aria-label="Pen sizes" hidden></div>
+<div id="dock">
+  <div class="strip" id="strip" role="group" aria-label="Colours"></div>
+  <nav id="tools" aria-label="Drawing tools">
+    <div class="group" id="kinds">
+      <button class="tool named" type="button" data-t="pen" aria-pressed="true"><b>✒️</b>Pen</button>
+      <button class="tool named" type="button" data-t="marker" aria-pressed="false"><b>🖍️</b>Marker</button>
+      <button class="tool named" type="button" data-t="water" aria-pressed="false"><b>💧</b>Water</button>
+      <button class="tool named" type="button" data-t="oil" aria-pressed="false"><b>🎨</b>Oil</button>
+      <button class="tool named" id="magicBtn" type="button" aria-pressed="false" aria-expanded="false"><b>✨</b>Magic</button>
+    </div>
+    <div class="group">
+      <button class="tool named" id="colorBtn" type="button" aria-expanded="false"><i id="colorNow"></i>Colour</button>
+      <button class="tool named" id="widthBtn" type="button" aria-expanded="false"><b><i id="widthNow"></i></b>Size</button>
+      <button class="tool named" id="eraser" type="button" aria-pressed="false"><b>🧽</b>Rubber</button>
+      <button class="tool named" id="undo" type="button"><b>↩︎</b>Undo</button>
+      <button class="tool named" id="moreBtn" type="button" aria-expanded="false" aria-label="More tools"><b>…</b>More</button>
+      <button class="tool" id="done" type="button">Done</button>
+    </div>
+  </nav>
+</div>
+<div class="pop sheetPop" id="colors" role="dialog" aria-label="Your colours" hidden></div>
+<div class="pop sheetPop" id="magic" role="dialog" aria-label="Magic tools" hidden>
+  <h2>Magic tools</h2>
+  <div class="cards">
+    <button class="pick" type="button" data-t="stamp" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Stamps</b><span>Tap to drop one, drag for a row</span></button>
+    <button class="pick" type="button" id="mirror" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Mirror</b><span>Draw one side, the other follows</span></button>
+    <button class="pick" type="button" data-t="sparkle" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Sparkle</b><span>A trail of little stars</span></button>
+    <button class="pick" type="button" data-t="rainbow" aria-pressed="false"><canvas width="240" height="90"></canvas><b>Rainbow</b><span>Your colours in one stroke</span></button>
+  </div>
+  <div class="stamps" id="stamps" role="group" aria-label="Stamp shape"></div>
+</div>
+<div class="pop" id="weights" role="group" aria-label="Sizes" hidden></div>
 <div class="pop words" id="more" role="group" aria-label="More tools" hidden>
   <button class="tool" id="redo" type="button">↪︎ Redo</button>
   <button class="tool" id="zoomIn" type="button">＋ Closer</button>
@@ -38,17 +60,19 @@
   <div class="after"><button class="tool" id="saveDone" type="button">💾 Save a picture</button><button class="tool" id="keepDrawing" type="button">✏️ Keep drawing</button><a class="tool" href="index.html">Home</a></div>
 </div></div>
 <p id="msg" role="status"></p>
-<script src="js/sheets.js?v=1.0"></script>
-<script src="data/catalog.js?v=1.0"></script>
-<script src="js/config.js?v=1.0"></script>
-<script src="js/app.js?v=1.0"></script>
-<script src="js/bank.js?v=1.0"></script>
-<script src="js/version.js?v=1.0"></script>
-<script src="data/library.js?v=1.0"></script>
+<script src="js/sheets.js?v=1.1"></script>
+<script src="data/catalog.js?v=1.1"></script>
+<script src="js/config.js?v=1.1"></script>
+<script src="js/app.js?v=1.1"></script>
+<script src="js/bank.js?v=1.1"></script>
+<script src="js/version.js?v=1.1"></script>
+<script src="data/library.js?v=1.1"></script>
 <script>
   // an outing sheet (LD-KT1 …) is kept as its own small file, made by tools/build_coast.js
   { const m = /^LD-KT(\d+)$/i.exec(new URLSearchParams(location.search).get("code") || ""); if (m) document.write('<script src="drafts/coast/sheet/t' + +m[1] + '.js?v=' + LTD_VERSION.version + '"><\/script>'); }
 </script>
-<script src="js/draw.js?v=1.0"></script>
+<script src="data/palettes.js?v=1.1"></script>
+<script src="js/brushes.js?v=1.1"></script>
+<script src="js/draw.js?v=1.1"></script>
 </body>
 </html>
