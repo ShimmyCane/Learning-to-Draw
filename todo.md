@@ -29,3 +29,14 @@
 - [ ] A value scale (light → dark) and Montessori-style insets filled with stripes
 - [ ] Lower-case letters and a whole-alphabet set
 - [ ] Notes for improvement box in ⚙️ (feedback_notes skill)
+
+## 2026-12-29 (notes read from `ltd_reviews`, no build yet)
+
+Read: 4 open flags. Nothing built, so nothing marked done. Questions are in `convo/convo v0.8.md`.
+
+- [x] LD-A1: "a skill for the following task". Closed: abandoned (convo Q1; table status done, resolution closed: abandoned)
+- [ ] FINAL-heart-the-lion-dance-e: decided (convo Q2): dotted guide for eyes and nose inside each lion, plus one empty fill-in frame beside each lion. Not built; sheets paused
+- [ ] SITE (set.html v1.3): keep FS 074 and FS 071-A1. Use FS 013, FS 014 (dot-to-dot) and FS 019 to FS 025 (mirror and scaled, too rigid) as inspiration for new explorations, not finished sheets (convo Q3)
+- [x] LD-A5: "easy" flag. Retired, closed: abandoned (convo Q4; sheet was already retired: true)
+- [x] Explorations from SITE: A to D drawn for all 11 First Sheets (44 roughs), Choose page tab "First Sheets, again"
+- [ ] Jimmy picks from them on the Choose page (SITE note marked done once the roughs merged)

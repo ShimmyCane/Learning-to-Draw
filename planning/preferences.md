@@ -22,6 +22,10 @@ Printed test, 2026-12-25: even the lightest weights are good enough; no very bol
 ## The way of working (praised: repeat it)
 "I feel like you've understood the assignment." Act on every note, make series from what is loved, show the process, and say plainly how an unclear note was read.
 
+## A validated idea goes to drawings (2026-12-29)
+- Once Jimmy has validated an idea (a kept note, "use it as inspiration"), draw A, B, C and D for each one named. A written list of options is not a step forward.
+- Each sheet he names is its own idea: do not merge several into one.
+
 ## Two-player games
 - **A short line at the top** says how to play and how you win. (This is the exception to "few words".)
 - Turn cards numbered in order, and they must follow on from each other.

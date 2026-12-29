@@ -19,7 +19,7 @@ const COLLECTIONS = [
   ["games", "Two-Player Games", "TG"], ["gears", "Gear Machines", "GM"], ["wars", "Gear Wars", "GW"], ["lab", "Experiments", "EX"], ["first", "First Sheets", "FS"],
 ].map(([id, name, code]) => ({ id, name, code }));
 const CODE = Object.fromEntries(COLLECTIONS.map(c => [c.id, c.code]));
-const colOf = name => ({ cont: "cont", sky: "sky", dice: "dice", game: "games", gears: "gears" }[name.split("-")[0]] || "wars");
+const colOf = name => ({ cont: "cont", sky: "sky", dice: "dice", game: "games", gears: "gears", fs: "first" }[name.split("-")[0]] || "wars");
 
 /* ---- what is there ---- */
 function load(file) {                                        // a draft's module.exports, or null
@@ -139,6 +139,8 @@ function parentOf(o) {
   if (o.v > 1) for (let n = o.v - 1; n > 0; n--) if (serial("sheet", o.name, n)) return serial("sheet", o.name, n);
   if (o.kind === "sheet" && roughOrRiff(o.name)) return roughOrRiff(o.name);
   if (o.kind === "riff" && serial("rough", rootOf(o.name), 0)) return serial("rough", rootOf(o.name), 0);
+  const from = (family.from || {})[o.name];                    // a new exploration of a First Sheet
+  if (from) return serial("bank", from, 1);
   const parent = childOf(rootOf(o.name));
   return parent ? firstDrawing(parent) : "";
 }

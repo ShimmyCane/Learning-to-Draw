@@ -1,4 +1,17 @@
 {
+ "from": {
+  "fs-fish": "LD-C3",
+  "fs-rocket": "LD-C4",
+  "fs-vase": "LD-D4",
+  "fs-robot": "LD-D5",
+  "fs-kite": "LD-E1",
+  "fs-house": "LD-E2",
+  "fs-cat": "LD-E3",
+  "fs-car": "LD-E4",
+  "fs-boat": "LD-E5",
+  "fs-pizza": "LD-I2",
+  "fs-quilt": "LD-I5"
+ },
  "parent": {
   "game-castle-walls": "star-from-a-circle-d",
   "game-dragon-scales": "star-from-a-circle-d",

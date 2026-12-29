@@ -1,7 +1,8 @@
 /* The app's version and what changed, newest first. Written by tools/bump_version.js: bump once for every merge. */
 window.LTD_VERSION = {
-  version: "1.3",
+  version: "1.4",
   log: [
+    { v: "1.4", date: "2026-12-29", what: "Forty-four new rough drawings to choose from, A to D for each First Sheet you named: the Choose page has a new First Sheets, again tab" },
     { v: "1.3", date: "2026-12-28", what: "Oil now has real brushstrokes that blend, and watercolour is a soft wash. Twenty magic tools, a new one each visit. Colour rows: rainbow, this time of day, blues, opposites and blends." },
     { v: "1.2", date: "2026-12-28", what: "Every drawing now carries its serial. Five new lion dance sheets to review. One Big Water now shows Antarctica at its true size. A new research page shows what makes a good worksheet, with future ideas as pictures." },
     { v: "1.1", date: "2026-12-28", what: "New drawing tools: marker, watercolour, oil paint, and a Magic panel with stamps, mirror, sparkle and rainbow. The colours follow the time of day, from your own colour picks." },
