@@ -39,4 +39,4 @@ Read: 4 open flags. Nothing built, so nothing marked done. Questions are in `con
 - [ ] SITE (set.html v1.3): keep FS 074 and FS 071-A1. Use FS 013, FS 014 (dot-to-dot) and FS 019 to FS 025 (mirror and scaled, too rigid) as inspiration for new explorations, not finished sheets (convo Q3)
 - [x] LD-A5: "easy" flag. Retired, closed: abandoned (convo Q4; sheet was already retired: true)
 - [x] Explorations from SITE: A to D drawn for all 11 First Sheets (44 roughs), Choose page tab "First Sheets, again"
-- [ ] Jimmy picks from them; SITE note stays open until the roughs are live
+- [ ] Jimmy picks from them on the Choose page (SITE note marked done once the roughs merged)
