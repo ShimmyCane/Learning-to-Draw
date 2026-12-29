@@ -107,3 +107,8 @@ Jimmy: "I feel like you've understood the assignment."
 - A validated idea goes straight to drawn A to D. A text plan of compositions was the wrong deliverable.
 - A shared helper block, written into each sketch by a generator, kept 44 files standalone and consistent (soft grids, mirror lines, numbered dots).
 - Contact sheets of all four side by side showed overlaps and title collisions that the margin check does not catch. Keep titles to about 26 characters.
+
+## 2026-12-29 (developing 24 picks to 50%)
+
+- Before developing picks, compare picked with not picked: the reason a rough was made is often not why it was chosen.
+- Four agents, each on one kind of method (grids, mirrors, patterns, big figures), with one shared brief, kept 24 sheets consistent. Review all on contact sheets afterwards.
