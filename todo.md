@@ -29,3 +29,12 @@
 - [ ] A value scale (light → dark) and Montessori-style insets filled with stripes
 - [ ] Lower-case letters and a whole-alphabet set
 - [ ] Notes for improvement box in ⚙️ (feedback_notes skill)
+
+## 2026-12-29 (notes read from `ltd_reviews`, no build yet)
+
+Read: 4 open flags. Nothing built, so nothing marked done. Questions are in `convo/convo v0.8.md`.
+
+- [ ] LD-A1: "a skill for the following task" (task unclear; ask, convo Q1)
+- [ ] FINAL-heart-the-lion-dance-e: add more detail; what the child adds (convo Q2)
+- [ ] SITE (set.html v1.3): keep FS 074 and FS 071-A1; make FS 013 and FS 014 (dot-to-dot) more interesting; soften FS 019 to FS 025 (curves, imagination). Ask first (convo Q3)
+- [ ] LD-A5: open "easy" flag with no note (convo Q4)

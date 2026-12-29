@@ -2,6 +2,8 @@
 
 **What it is:** printable drawing worksheets (Letter portrait, black and white) in 10 kinds × 5 sheets, with a generate → review → print loop borrowed from Felix Maze. Folder `learning-to-draw/` inside the Felix-Maze repo, self-contained so it can become its own repo.
 
+**State (2026-12-29, notes read):** read the live `ltd_reviews` table: 4 open flags (LD-A1, FINAL-heart-the-lion-dance-e, SITE on set.html v1.3, LD-A5), 50 flags already reworked and merged. Nothing built, so nothing marked done. Four questions are in `convo/convo v0.8.md`; the items are in `todo.md` under 2026-12-29.
+
 **State (2026-12-28, v1.x):** the home page shows each collection three at a time (approved), with dots and folding; `set.html` holds every drawing with its lineage serial, rejected at the back. The drawing page has Pen, Marker, Water, Oil (`js/brushes.js`: washes and bristle paint that picks up what is under it) and twenty Magic tools (`js/magic.js`, one card at a time, next card each visit). Colour rows (`data/palettes.js`): rainbow (starts here), this time of day (own picks only), blues, opposites, blends. ⚙️ (`js/settings.js`) holds pages, family log in, notes, version log, errors. **Every merge bumps the version** (`tools/bump_version.js`). Not yet tried on a real iPad or Pencil, and family log in has not been tried from the new drawer.
 
 **What Jimmy wants from ideas:** not hearts on a list, but proven templates and principles of a good worksheet, kept in research (`research/good-worksheets/`), and future ideas shown as pictures.
