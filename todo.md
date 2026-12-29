@@ -38,4 +38,5 @@ Read: 4 open flags. Nothing built, so nothing marked done. Questions are in `con
 - [ ] FINAL-heart-the-lion-dance-e: decided (convo Q2): dotted guide for eyes and nose inside each lion, plus one empty fill-in frame beside each lion. Not built; sheets paused
 - [ ] SITE (set.html v1.3): keep FS 074 and FS 071-A1. Use FS 013, FS 014 (dot-to-dot) and FS 019 to FS 025 (mirror and scaled, too rigid) as inspiration for new explorations, not finished sheets (convo Q3)
 - [x] LD-A5: "easy" flag. Retired, closed: abandoned (convo Q4; sheet was already retired: true)
-- [ ] Explorations from SITE: three compositions each in `planning/explorations/set-inspiration.md` (dot-to-dot fish and rocket, soft mirror and stretched grid, quilt and pizza). Waiting for Jimmy's pick before drawing roughs
+- [x] Explorations from SITE: A to D drawn for all 11 First Sheets (44 roughs), Choose page tab "First Sheets, again"
+- [ ] Jimmy picks from them; SITE note stays open until the roughs are live

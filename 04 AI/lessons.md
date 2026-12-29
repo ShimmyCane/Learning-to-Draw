@@ -101,3 +101,9 @@ Jimmy: "I feel like you've understood the assignment."
 - Show only real picks in a palette; no faded stand-ins.
 - Offer many playful tools one card at a time, a new one each visit, not a long menu.
 - aibrush is AGPL-3.0: take ideas only, never copy its code here.
+
+## 2026-12-29 (explorations from the First Sheets)
+
+- A validated idea goes straight to drawn A to D. A text plan of compositions was the wrong deliverable.
+- A shared helper block, written into each sketch by a generator, kept 44 files standalone and consistent (soft grids, mirror lines, numbered dots).
+- Contact sheets of all four side by side showed overlaps and title collisions that the margin check does not catch. Keep titles to about 26 characters.
