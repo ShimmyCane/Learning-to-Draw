@@ -41,4 +41,7 @@ Read: 4 open flags. Nothing built, so nothing marked done. Questions are in `con
 - [x] Explorations from SITE: A to D drawn for all 11 First Sheets (44 roughs), Choose page tab "First Sheets, again"
 - [x] Jimmy picked 24 of the 44
 - [x] Develop the 24 picks to 50% (`planning/explorations/develop-50.md`)
-- [ ] Jimmy reviews them on `finished.html`, then 80%
+- [x] Jimmy reviewed them: 18 kept, 5 needs work, 6 notes
+- [x] The six noted sheets redrawn (v2); the home page shows the pipeline by stage
+- [ ] Jimmy reviews the six v2 sheets
+- [ ] Polish the 18 kept to 100%, print and test

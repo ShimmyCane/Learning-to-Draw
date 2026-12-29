@@ -112,3 +112,11 @@ Jimmy: "I feel like you've understood the assignment."
 
 - Before developing picks, compare picked with not picked: the reason a rough was made is often not why it was chosen.
 - Four agents, each on one kind of method (grids, mirrors, patterns, big figures), with one shared brief, kept 24 sheets consistent. Review all on contact sheets afterwards.
+
+## 2026-12-29 (review of the 50% drafts)
+
+- Developing must not close the picture up: leave room for the child to decide what things are (snail's rooms).
+- To trace: dot the big shapes (roof, wall), not scattered corner points.
+- A dot-to-dot should hide its subject: the body and outline are the dots; faces and fiddly parts stay as line.
+- Puzzles want a second payoff: small solved pieces that build a bigger hidden picture.
+- A sheet that only repeats a rough reads as generic: add characters doing things and places to build on.

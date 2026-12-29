@@ -6,31 +6,48 @@
 <title>Learning to Draw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1.6">
+<link rel="stylesheet" href="css/site.css?v=1.7">
 </head>
 <body>
 <main class="home">
   <h1>Learning to Draw</h1>
   <p id="none" hidden>The pictures did not load.</p>
   <div id="sets"></div>
-  <details class="set" data-set="drafts" id="draftsBox"><summary><h2>Drafts</h2></summary><div class="drafts" id="drafts"></div></details>
+  <details class="set" data-set="drafts" id="draftsBox"><summary><h2>From idea to ❤️</h2></summary>
+    <nav class="flow" id="flow" aria-label="The stages"></nav>
+    <div class="drafts" id="drafts"></div>
+    <p class="small"><a href="grownups.html">How a worksheet is made</a></p></details>
 </main>
-<script src="js/sheets.js?v=1.6"></script>
-<script src="data/catalog.js?v=1.6"></script>
-<script src="js/config.js?v=1.6"></script>
-<script src="js/app.js?v=1.6"></script>
-<script src="js/version.js?v=1.6"></script>
-<script src="js/settings.js?v=1.6"></script>
-<script src="js/bank.js?v=1.6"></script>
-<script src="data/library.js?v=1.6"></script>
-<script src="js/library-view.js?v=1.6"></script>
+<script src="js/sheets.js?v=1.7"></script>
+<script src="data/catalog.js?v=1.7"></script>
+<script src="js/config.js?v=1.7"></script>
+<script src="js/app.js?v=1.7"></script>
+<script src="js/version.js?v=1.7"></script>
+<script src="js/settings.js?v=1.7"></script>
+<script src="js/bank.js?v=1.7"></script>
+<script src="data/ideas.js?v=1.7"></script>
+<script src="data/library.js?v=1.7"></script>
+<script src="js/library-view.js?v=1.7"></script>
 <script>
 /* Each collection: its approved pictures (approved, then kept), three at a time, with dots to move through them.
-   Then the drafts by stage. Every part folds away, and stays folded on this device. */
+   Then the pipeline: every stage a drawing passes through, with its files. Every part folds away, and stays folded on this device. */
 (function () {
   const { esc, store } = APP, $ = id => document.getElementById(id), APPROVED = ["posted", "kept"], PER = 3;
-  const DRAFTS = [["waiting", "Rough ideas", "sort.html", "Choose"], ["review", "To review", "finished.html", "Review"],
-    ["working", "Being reworked", "", ""], ["kept", "Print and test", "testing.html", "Try"]];
+  // The stages, as on the grown-ups page: [id, name, how far, what it means, page, button]
+  const STAGES = [["idea", "Ideas", "", "The idea bank", "", ""],
+    ["waiting", "Roughs to choose", "", "First passes, and A, B, C, D riffs", "sort.html", "Choose"],
+    ["picked", "Picked, to draft", "", "Liked, and waiting to be developed", "", ""],
+    ["review", "Drafts to review", "50–80%", "Is it a great idea?", "finished.html", "Review"],
+    ["working", "Being reworked", "", "Your notes are being worked in", "", ""],
+    ["kept", "Kept", "80–100%", "Polish, print and test", "testing.html", "Try"],
+    ["posted", "Hearted", "❤️", "On the pages. Changes become V2, V3", "", ""]];
+  // a picked rough is past this stage once it has riffs or a developed sheet of its own
+  const inStage = (live, id) => {
+    const list = live.filter(i => LIB.stage(i) === id && (i.kind === "sheet" || i.kind === "bank" || id === "waiting" || id === "picked"));
+    if (id !== "picked") return list;
+    const done = new Set(LIB.items.filter(i => i.kind === "sheet").map(i => i.name)), riffed = new Set(LIB.items.filter(i => i.kind === "riff").map(i => i.name.replace(/-[bcd]$/, "")));
+    return list.filter(i => i.kind !== "sheet" && !done.has(i.name) && !(i.kind === "rough" && riffed.has(i.name)));
+  };
   const pic = it => `<a class="pic" href="${LIB.link(it)}" aria-label="${esc(it.title)}">${LIB.tag(it)}</a>`;
   const closed = new Set(store.get("ltd.closed", []));
   const at = {};                                              // which page of three each set is on
@@ -54,11 +71,20 @@
         (list.length ? pager(esc(c.id), list) : `<p class="small">Nothing approved yet.</p>`) +
         `<a class="big quiet all" href="set.html?set=${encodeURIComponent(c.id)}">See all ${total}</a></details>`;
     }).join("");
-    $("drafts").innerHTML = DRAFTS.map(([s, name, href, go]) => {
-      const list = live.filter(i => LIB.stage(i) === s);
-      return `<div class="draft" data-stage="${s}"><div class="head"><h3>${name} <b>${list.length}</b></h3>${href && list.length ? `<a class="big go" href="${href}">${go}</a>` : ""}</div>` +
-        `<div class="few">${list.slice(0, PER).map(pic).join("")}</div></div>`;
-    }).join("");
+    const ideas = (window.LTD_IDEAS || []).length;
+    const rows = STAGES.map(([id, name, much, what, href, go], n) => ({ id, name, much, what, href, go, n: n + 1, list: id === "idea" ? [] : inStage(live, id) }));
+    const count = r => r.id === "idea" ? ideas : r.list.length;
+    $("flow").innerHTML = rows.map(r => `<button type="button" data-go="${r.id}"><b>${count(r)}</b><span>${r.name}</span></button>`).join("<i>›</i>");
+    $("drafts").innerHTML = rows.map(r =>
+      `<div class="draft" data-stage="${r.id}"><div class="head"><h3><em>${r.n}</em> ${r.name} <b>${count(r)}</b></h3>${r.href && r.list.length ? `<a class="big go" href="${r.href}">${r.go}</a>` : ""}</div>` +
+      `<p class="small">${r.much ? r.much + " · " : ""}${r.what}</p>` +
+      (r.list.length ? `<div class="few">${r.list.slice(0, 4).map(pic).join("")}</div>` : "") +
+      (r.list.length > 4 ? `<details class="allof" data-all="${r.id}"><summary>Show all ${r.list.length}</summary><div class="few"></div></details>` : "") + `</div>`).join("");
+    // the full list of a stage is filled in only when it is opened
+    document.querySelectorAll("[data-all]").forEach(d => d.addEventListener("toggle", () => {
+      const box = d.querySelector(".few"); if (!d.open || box.childElementCount) return;
+      box.innerHTML = rows.find(r => r.id === d.dataset.all).list.slice(4).map(pic).join(""); LIB.draw(box);
+    }));
     $("draftsBox").open = !closed.has("drafts");
     document.querySelectorAll("[data-track]").forEach(t => {
       t.addEventListener("scroll", () => { const n = Math.round(t.scrollLeft / (t.clientWidth || 1)); at[t.dataset.track] = n; mark(t, n); }, { passive: true });
@@ -67,6 +93,7 @@
     LIB.draw(document.querySelector("main"));
   }
   document.querySelector("main").addEventListener("click", e => {
+    const g = e.target.closest("[data-go]"); if (g) return document.querySelector(`[data-stage="${g.dataset.go}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
     const d = e.target.closest("[data-page]"); if (!d) return;
     const t = d.parentElement.previousElementSibling; t.scrollTo({ left: +d.dataset.page * t.clientWidth, behavior: "smooth" });
   });

@@ -4,6 +4,7 @@ Written by `node tools/bump_version.js`; do not edit by hand.
 
 | Version | Date | Tint | What changed |
 |---|---|---|---|
+| 1.7 | 2026-12-29 | #fef5e1 | The home page shows the whole pipeline, stage by stage. Six sheets redrawn from your notes |
 | 1.6 | 2026-12-29 | #fdf7e4 | The grown-ups page now spells out how a worksheet is made, from idea to hearted sheet |
 | 1.5 | 2026-12-29 | #fff6e6 | The 24 First Sheet roughs you picked are now half developed, with square grids on every enlargement. See them on the review page |
 | 1.4 | 2026-12-29 | #fff7e3 | Forty-four new rough drawings to choose from, A to D for each First Sheet you named: the Choose page has a new First Sheets, again tab |

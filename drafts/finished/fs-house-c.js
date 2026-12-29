@@ -32,19 +32,26 @@ module.exports = {
     const end = P(0, TH), near = front.reduce((b, q) => Math.hypot(q[0] - end[0], q[1] - end[1]) < Math.hypot(b[0] - end[0], b[1] - end[1]) ? q : b);
     s += L([end, near], WT.part);
 
-    // the walls: each from the whorl inside to the shell outside, all bowed the same way
-    const WALLS = [58, 118, 182, 252, 330, 425];
+    // fewer walls, so the rooms are big enough to draw in
+    const WALLS = [58, 140, 235, 345, 470];
     WALLS.forEach(t => s += L(wall(P(t + 360), P(t, TH)), WT.bold));
-
-    // two rooms started: a lamp to hang things under, and a bed
-    const lamp = (x, y) => L([[x, y], [x, y + 36]], WT.small) + L([[x - 8, y + 36], [x + 8, y + 36], [x + 23, y + 60], [x - 23, y + 60]], WT.part, { close: true }) + L(k.earc(x, y + 60, 8, 8, 0, 180, 16), WT.part);
-    const top = P(150, TH);
-    s += lamp(top[0], top[1]);
-    const bed = (x, y) => L([[x - 52, y - 34], [x - 52, y + 20]], WT.bold) + L([[x + 52, y - 10], [x + 52, y + 20]], WT.bold) + L([[x - 52, y + 8], [x + 52, y + 8]], WT.bold) + C([[x - 47, y + 7], [x - 45, y - 9], [x - 30, y - 13], [x - 18, y - 7], [x - 17, y + 7]], WT.part) + C([[x - 17, y - 6], [x + 10, y - 13], [x + 36, y - 8], [x + 52, y - 3]], WT.part);
-    // a level floor across the front room, from wall to shell, and a bed standing on it
+    // a level floor across the front room
     const Y = 775, meet = pts => pts.reduce((best, q) => Math.abs(q[1] - Y) < Math.abs(best[1] - Y) ? q : best);
     const left = meet(front), right = meet(Array.from({ length: 300 }, (_, i) => P(i * 0.3, TH)));
-    s += L([[left[0], Y], [right[0], Y]], WT.bold) + bed(left[0] + 72, Y - 20);
+    s += L([[left[0], Y], [right[0], Y]], WT.bold);
+    // one small start in each room: what is it? Whoever draws decides
+    const mid = t => { const a = P(t, 0.66); return a; };
+    const ring = (x, y, r, w = WT.part) => L(k.earc(x, y, r, r, 0, 360, 40), w, { close: true });
+    const top = P(99, TH);                                                        // something hangs
+    s += L([[top[0], top[1]], [top[0], top[1] + 34]], WT.small) + ring(top[0], top[1] + 46, 12);
+    const [ax, ay] = mid(188); s += ring(ax, ay, 30, WT.bold) + L([[ax - 30, ay], [ax + 30, ay]], WT.small) + L([[ax, ay - 30], [ax, ay + 30]], WT.small);   // a window
+    const [bx, by] = mid(290); s += C([[bx - 40, by + 6], [bx, by - 6], [bx + 40, by + 6]], WT.bold) + L([[bx, by - 4], [bx, by + 30]], WT.bold);          // a table top, or an umbrella
+    const [dx, dy] = mid(408); s += C([[dx - 14, dy + 8], [dx - 8, dy - 10], [dx + 8, dy - 10], [dx + 14, dy + 8]], WT.part);                              // a little arch
+    s += L([[left[0] + 30, Y], [left[0] + 30, Y - 34], [left[0] + 92, Y - 34], [left[0] + 92, Y]], WT.part) + ring(left[0] + 61, Y - 48, 7);                 // a stool with something on it
+    // outside: the ground goes on, with a mailbox and the start of a path
+    s += L([[55, 1006], [795, 1006]], WT.part);
+    s += L([[92, 1006], [92, 935]], WT.bold) + L([[64, 935], [64, 908], [70, 898], [116, 898], [122, 908], [122, 935]], WT.part, { close: true }) + L([[122, 912], [136, 912], [136, 900]], WT.small);
+    s += k.dotted([[80, 230], [120, 205], [160, 222]], 10, 1.8) + ring(742, 250, 34);                                                                        // the sky: a cloud begun, and a round thing
     return s;
   }
 };

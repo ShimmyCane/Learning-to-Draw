@@ -1,6 +1,7 @@
-/* The Cat That Is a Hill: developed to 50% from riffs/fs-cat-c. */
+/* Cat Mountain (50%): a sleeping cat so big that a village lives on it. Mice do the living;
+   empty plots, dotted, are left for whoever draws to build on. */
 module.exports = {
-  rc: { cat: "K", type: 94, level: 2, title: "The Cat That Is a Hill", how: "", inspired: "Learning to Draw: Cat face" },
+  rc: { cat: "K", type: 94, level: 2, title: "Cat Mountain", how: "", inspired: "Learning to Draw: Cat face" },
   draw(k) {
     const { WT, INK, GUIDE, PREV } = k;
     const cr = (p, closed, n = 12) => {                       // smooth curve through the points
@@ -13,45 +14,53 @@ module.exports = {
       return o;
     };
     const raw = (p, o) => k.line(p, Object.assign({ soft: false }, o));
-    const L = (p, w = WT.part, o = {}) => raw(p.length > 2 ? cr(p, false) : p, Object.assign({ w }, o));
+    const L = (p, w = WT.part) => raw(p.length > 2 ? cr(p, false) : p, { w });
     const S = (p, w = WT.edge) => raw(cr(p, true), { w, close: true, fill: "#fff" });
     const P = (p, w = WT.edge) => raw(p, { w, close: true, fill: "#fff" });
-    const E = (x, y, rx, ry, w = WT.edge) => P(k.earc(x, y, rx, ry, 0, 360, 64), w);
-    const C = (x, y, r, w = WT.edge) => E(x, y, r, r, w);
+    const C = (x, y, r, w = WT.part) => P(k.earc(x, y, r, r, 0, 360, 40), w);
+    const house = (x, y, w, h) => P([[x, y], [x, y - h], [x + w, y - h], [x + w, y]], WT.part) + P([[x - 6, y - h], [x + w / 2, y - h - w * 0.5], [x + w + 6, y - h]], WT.part)
+      + P([[x + w * 0.36, y], [x + w * 0.36, y - h * 0.55], [x + w * 0.66, y - h * 0.55], [x + w * 0.66, y]], WT.small);
+    // a mouse: two round ears, a pear body, a tail
+    const mouse = (x, y, q = 1) => L([[x - 9 * q, y - 2], [x - 22 * q, y + 2], [x - 30 * q, y - 8]], WT.small) + S([[x - 11, y], [x - 8, y - 16], [x, y - 22], [x + 8, y - 16], [x + 11, y]], WT.part)
+      + C(x - 8, y - 31, 6, WT.small) + C(x + 8, y - 31, 6, WT.small) + C(x, y - 24, 9, WT.part) + k.dot(x - 3, y - 25, 1.6, INK) + k.dot(x + 3, y - 25, 1.6, INK);
     let s = "";
 
-    // the hill: one calm back
-    s += S([[62, 975], [62, 885], [92, 785], [160, 690], [255, 615], [365, 578], [485, 590], [595, 650], [690, 745], [762, 850], [786, 945], [745, 995], [600, 1000], [350, 1002], [120, 1000]]);
-    // the folded back leg
-    s += L([[110, 960], [122, 870], [185, 800], [275, 790], [345, 835], [370, 900], [358, 945]], WT.bold);
-    // head, resting on the paws
-    s += S([[462, 815], [478, 762], [488, 720], [492, 665], [506, 656], [545, 683], [578, 716], [630, 708], [682, 716], [715, 683], [754, 656], [768, 665], [772, 720], [782, 762], [794, 830], [780, 895], [725, 948], [630, 968], [535, 948], [478, 892]]);
-    s += L([[505, 738], [507, 690], [552, 722]], WT.part) + L([[755, 738], [753, 690], [708, 722]], WT.part);
+    // the mountain
+    s += S([[62, 975], [62, 885], [95, 780], [165, 680], [260, 600], [370, 560], [490, 575], [600, 640], [695, 740], [765, 850], [786, 945], [745, 995], [600, 1000], [350, 1002], [120, 1000]]);
+    // its stripes are fields
+    for (const [x, y] of [[150, 760], [205, 705], [262, 665]]) s += L([[x, y], [x + 28, y + 16], [x + 34, y + 48]], WT.bold);
+    // a railway tunnel through the back leg, with a train coming out
+    s += P([[140, 935], [140, 885], ...k.earc(178, 885, 38, 38, 180, 360, 24), [216, 935]], WT.bold);
+    s += P([[196, 928], [196, 896], [246, 896], [246, 928]], WT.part) + P([[246, 928], [246, 908], [286, 908], [296, 928]], WT.part) + P([[258, 908], [258, 890], [270, 890], [270, 908]], WT.small);
+    for (const x of [208, 234, 260, 284]) s += C(x, 932, 8, WT.part);
+    s += C(221, 911, 8, WT.small) + L([[264, 886], [256, 872], [266, 860], [254, 848]], WT.small);
+    // head, asleep
+    s += S([[462, 815], [478, 762], [488, 720], [492, 660], [508, 648], [548, 682], [580, 714], [630, 706], [680, 714], [712, 682], [752, 648], [770, 660], [772, 720], [782, 762], [794, 830], [780, 895], [725, 948], [630, 968], [535, 948], [478, 892]]);
+    s += L([[505, 738], [508, 682], [554, 720]]) + L([[755, 738], [752, 682], [706, 720]]);
     for (const x of [565, 695]) s += L([[x - 36, 818], [x - 18, 836], [x, 841], [x + 18, 836], [x + 36, 818]], WT.edge);
-    s += S([[612, 866], [630, 860], [648, 866], [640, 880], [630, 887], [620, 880]], WT.bold);
-    s += L([[630, 887], [627, 903], [611, 912], [595, 905]], WT.part) + L([[630, 887], [633, 903], [649, 912], [665, 905]], WT.part);
-    for (const q of [-1, 1]) for (const [dy, e] of [[-6, -18], [10, 6], [24, 28]]) s += L([[630 + q * 62, 890 + dy * 0.6], [630 + q * 112, 888 + dy], [630 + q * (q < 0 ? 196 : 156), 888 + e]], WT.small);
-    for (const [x, h] of [[600, 22], [630, 34], [660, 22]]) s += L([[x, 718], [x + (x - 630) * 0.1, 718 + h]], WT.bold);
-    // paws
-    for (const x of [568, 692]) {
-      s += S([[x - 52, 992], [x - 48, 968], [x - 25, 954], [x, 950], [x + 25, 954], [x + 48, 968], [x + 52, 992], [x + 25, 1003], [x - 25, 1003]], WT.edge);
-      for (const d of [-17, 17]) s += L([[x + d, 1001], [x + d * 0.95, 986], [x + d * 0.8, 976]], WT.part);
-    }
-    // the tail, wrapped round the front
-    const tail = [[90, 930], [130, 972], [220, 978], [320, 974], [405, 968], [470, 952]];
-    const tp = k.ribbon(tail, [15, 25, 27, 26, 25, 23]), a = tp[0], b = tp[tp.length - 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, r = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2, a0 = Math.atan2(b[1] - my, b[0] - mx);
-    const turn = Math.cos(a0 + Math.PI / 2) < 0 ? 1 : -1;
-    for (let i = 1; i < 16; i++) tp.push([mx + r * Math.cos(a0 + turn * Math.PI * i / 16), my + r * Math.sin(a0 + turn * Math.PI * i / 16)]);
-    s += raw(tp, { w: WT.edge, close: true, fill: "#fff" }) + S([[462, 930], [488, 933], [503, 952], [490, 972], [462, 975]], WT.edge);
-    s += raw(k.earc(470, 952.5, 17, 19, -100, 100, 24), { w: WT.fine, c: "#fff" });
-    for (const x of [330, 380, 430]) s += L([[x, 949], [x + 9, 971], [x + 2, 996 - (x - 330) * 0.16]], WT.part);
-    // on top: a tiny house, a tree, someone small, and the start of a path
-    s += P([[326, 583], [326, 545], [372, 545], [372, 579]], WT.part) + P([[318, 547], [349, 518], [380, 547]], WT.part);
-    s += P([[362, 529], [362, 513], [372, 513], [372, 539]], WT.small) + P([[343, 581], [343, 561], [356, 561], [356, 580]], WT.small) + P([[331, 553], [339, 553], [339, 561], [331, 561]], WT.fine);
-    s += L([[368, 505], [362, 494], [372, 486], [368, 474]], WT.small);
-    s += raw([[420, 581], [420, 556]], { w: WT.part }) + S([[408, 557], [403, 540], [413, 527], [428, 527], [437, 542], [431, 558], [420, 561]], WT.part);
-    s += C(294, 572, 6, WT.small) + raw([[294, 578], [294, 593]], { w: WT.small }) + raw([[286, 589], [294, 582], [303, 586]], { w: WT.small }) + raw([[288, 603], [294, 593], [300, 601]], { w: WT.small });
-    s += k.dotted(cr([[349, 590], [356, 612], [335, 632], [300, 640], [262, 662], [250, 692], [215, 715]], false), 11, 2);
+    s += S([[612, 866], [630, 860], [648, 866], [640, 880], [630, 887], [620, 880]], WT.bold) + L([[630, 887], [627, 903], [611, 912], [595, 905]]) + L([[630, 887], [633, 903], [649, 912], [665, 905]]);
+    // whiskers are washing lines
+    for (const [q, e] of [[-1, 430], [1, 792]]) for (const dy of [0, 26]) s += L([[630 + q * 62, 882 + dy * 0.6], [630 + q * 110, 892 + dy], [e, 878 + dy * 1.4]], WT.small);
+    for (const x of [462, 492]) s += P([[x, 890], [x + 18, 892], [x + 16, 912], [x + 2, 910]], WT.small);
+    // a mouse on an ear, planting a flag
+    s += mouse(510, 646) + L([[526, 640], [526, 570]], WT.part) + P([[526, 570], [566, 582], [526, 594]], WT.part);
+    // paws, one with a mouse fishing into a milk pond
+    for (const x of [568, 692]) { s += S([[x - 52, 992], [x - 48, 968], [x - 25, 954], [x, 950], [x + 25, 954], [x + 48, 968], [x + 52, 992], [x + 25, 1003], [x - 25, 1003]]);
+      for (const d of [-17, 17]) s += L([[x + d, 1001], [x + d * 0.95, 986], [x + d * 0.8, 976]]); }
+    s += mouse(372, 958, -1) + L([[380, 938], [430, 905], [436, 968]], WT.small) + P(k.earc(436, 984, 52, 15, 0, 360, 40), WT.part) + L([[420, 984], [430, 978], [444, 984], [452, 978]], WT.small);
+    // the village on top, and the road up to it
+    s += house(318, 566, 46, 38) + house(392, 562, 34, 54) + C(462, 540, 22) + L([[462, 562], [462, 576]]);
+    s += L([[343, 528 - 12], [336, 500], [348, 488], [340, 472]], WT.small);
+    s += L([[345, 568], [378, 600], [350, 636], [285, 660], [250, 700], [272, 740], [340, 752], [352, 800], [320, 850], [250, 872]], WT.part);
+    s += L([[370, 568], [402, 604], [374, 648], [308, 676], [278, 704], [292, 724], [362, 734], [380, 800], [346, 866], [258, 892]], WT.part);
+    s += mouse(300, 730);
+    // empty plots, for whoever draws to build on
+    for (const [x, y] of [[120, 830], [398, 690], [430, 800]]) s += k.dotted([[x, y], [x, y - 40], [x + 56, y - 40], [x + 56, y], [x, y]], 9, 1.8);
+    // sky: a yarn-ball sun and a bird or two begun
+    s += C(130, 300, 52, WT.bold);
+    for (const a of [-30, 20, 70]) s += L([[130 - 48 * Math.cos(a * Math.PI / 180), 300 - 48 * Math.sin(a * Math.PI / 180)], [130, 300 + a / 3], [130 + 48 * Math.cos(a * Math.PI / 180), 300 + 48 * Math.sin(a * Math.PI / 180)]], WT.small);
+    s += L([[178, 322], [230, 352], [262, 330], [300, 366]], WT.small);
+    s += L([[560, 330], [578, 316], [592, 332], [606, 316], [624, 330]], WT.part);
     return s;
   }
 };

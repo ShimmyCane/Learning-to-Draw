@@ -5,7 +5,8 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), dir = path.join(__dirname, "..");
 const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(dir, "js/config.js"), "utf8"), ctx);
 const C = ctx.window.APP_CONFIG, file = path.join(dir, "drafts/reviews.json");
-const rows = require("child_process").execFileSync("curl", ["-sf", "-m", "30", `${C.url}/rest/v1/${C.table}?select=code,kind,reason,score,note,created_at,updated_at&code=like.FINAL-*&order=updated_at.asc&limit=1000`, "-H", "apikey: " + C.key], { encoding: "utf8", maxBuffer: 1 << 24 });
+// or pass a JSON file of rows, when the table cannot be read with the publishable key
+const rows = process.argv[2] ? fs.readFileSync(process.argv[2], "utf8") : require("child_process").execFileSync("curl", ["-sf", "-m", "30", `${C.url}/rest/v1/${C.table}?select=code,kind,reason,score,note,created_at,updated_at&code=like.FINAL-*&order=updated_at.asc&limit=1000`, "-H", "apikey: " + C.key], { encoding: "utf8", maxBuffer: 1 << 24 });
 const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [], all = new Map(old.map(r => [r.name + "@" + r.v, r])), fresh = [];
 const WORD = ["drop", "needs work", "keep"], seen = {};
 for (const r of JSON.parse(rows)) {
