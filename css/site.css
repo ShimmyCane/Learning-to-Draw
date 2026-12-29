@@ -1,5 +1,5 @@
 /* The site: a wall of pictures. White paper on warm yellow, large targets, almost no chrome. */
-:root { --bg: #fff6e6; --ink: #3b2f45; --sun: #ffe08a; --mint: #bfe9d8; --shade: 0 3px 12px #3b2f4526;
+:root { --bg: #fdf7e4; --ink: #3b2f45; --sun: #ffe08a; --mint: #bfe9d8; --shade: 0 3px 12px #3b2f4526;
   --ui: "Quicksand", system-ui, sans-serif; --hand: "Patrick Hand", "Chalkboard SE", cursive; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -171,3 +171,8 @@ main.home { max-width: 900px; }
 .drawer li { padding: 6px 0; border-bottom: 1px solid #eee4cc; overflow-wrap: anywhere; font-size: 16px; }
 .drawer li button { border: 0; background: #efeadd; border-radius: 10px; min-height: 40px; padding: 4px 12px; margin-left: 6px; }
 .errorsPanel { position: fixed; left: 16px; right: 100px; bottom: 16px; max-height: 30vh; overflow: auto; z-index: 15; background: #fff0ee; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; font: 14px monospace; white-space: pre-wrap; }
+
+/* grown-ups: how a worksheet is made */
+details.how { display: block; margin-top: 18px; }
+.how ol { margin: 6px 0; padding-left: 22px; }
+.how li, .how p { margin: 0 0 8px; line-height: 1.45; }

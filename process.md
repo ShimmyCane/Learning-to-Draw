@@ -1,5 +1,13 @@
 # Learning to Draw — Process
 
+## In Jimmy's words (2026-12-29)
+
+The same list is on the grown-ups page (`grownups.html`); change both together.
+
+- An idea (inspiration, a book, a project, a concept; maybe its values or goals) → roughs → A, B, C, D (A direct, B to D riffs) → drafts at 50 to 80% → Keep at 80%, over several rounds if needed → polish to 100% → print and test → flags and hearts → V1, V2, V3.
+- A very strong idea gets more ("let's do five of those") and is tagged as a category to apply to other topics.
+- The genealogy matters: keep every step visible.
+
 ## The six stages (Jimmy, 2026-12-25)
 
 **Every stage starts by reading `planning/preferences.md`.**
