@@ -1,40 +1,55 @@
-/* Make a Tile, Then Turn It (50%). Top: an example tile and its quarter turns (clockwise, computed).
-   Middle: the child's tile and three turns. Bottom: the quilt. Lines end at the middles of the sides so tiles join. */
+/* Turn the Tiles, Find It (50%). Four small puzzles: turn each tile and draw it in the box beside it.
+   Then copy the four answers, bigger, into the numbered squares: together they make a fish that no tile shows alone. */
 module.exports = {
-  rc: { cat: "K", type: 94, level: 2, title: "Make a Tile, Then Turn It", how: "", inspired: "Learning to Draw: Quilt square" },
+  rc: { cat: "K", type: 94, level: 2, title: "Turn the Tiles, Find It", how: "", inspired: "Learning to Draw: Quilt square" },
   draw(k) {
     const { WT, PREV, INK } = k;
     const L = (p, w, o) => k.line(p, Object.assign({ w, soft: false }, o || {}));
-    const box = (x, y, z, w, o) => L([[x, y], [x + z, y], [x + z, y + z], [x, y + z]], w, Object.assign({ close: true }, o || {}));
-    const mids = (x, y, z, r) => [[x + z / 2, y], [x + z, y + z / 2], [x + z / 2, y + z], [x, y + z / 2]].map(p => k.dot(p[0], p[1], r, PREV)).join("");
-    // the example motif in a 1 x 1 square
-    const arc = k.earc(0, 0, 0.5, 0.5, 0, 90, 30);
-    const wave = k.smooth([[0.5, 1], [0.58, 0.78], [0.78, 0.58], [1, 0.5]], 14);
-    const ball = k.earc(0.23, 0.77, 0.11, 0.11, 0, 360, 40);
-    const turned = (n) => ([u, v]) => { for (let i = 0; i < n; i++) [u, v] = [1 - v, u]; return [u, v]; };
-    const motif = (x, y, z, n, w) => [arc, wave, ball].map(p => L(p.map(turned(n)).map(([u, v]) => [x + u * z, y + v * z]), w)).join("");
-    const turnArrow = (x, y, r = 22) => {                      // a quarter turn, clockwise
-      const p = k.earc(x, y, r, r, 210, 330, 24), [ex, ey] = p[p.length - 1], a = (330 + 90) * Math.PI / 180;
-      const barb = d => [ex - 11 * Math.cos(a + d), ey - 11 * Math.sin(a + d)];
-      return L(p, WT.part) + L([barb(0.5), [ex, ey], barb(-0.5)], WT.part);
-    };
+    const box = (x, y, z, w) => L([[x, y], [x + z, y], [x + z, y + z], [x, y + z]], w, { close: true });
+    // the fish, in a 2 x 2 square
+    const oval = (x, y, rx, ry) => k.earc(x, y, rx, ry, 0, 360, 240).concat(k.earc(x, y, rx, ry, 0, 3, 3));
+    const fish = [
+      oval(1.12, 1, 0.68, 0.56),                                          // body
+      [[0.45, 0.84], [0.14, 0.42], [0.14, 1.58], [0.45, 1.16]],           // tail
+      k.earc(1.45, 0.74, 0.12, 0.12, 0, 360, 80),                         // eye
+      k.smooth([[1.8, 1.04], [1.62, 1.16], [1.42, 1.14]], 16),            // mouth
+      k.smooth([[0.85, 0.48], [1.05, 0.16], [1.4, 0.48]], 16),            // top fin
+      k.smooth([[0.9, 1.52], [1.0, 1.82], [1.3, 1.54]], 16),              // bottom fin
+      k.smooth([[1.02, 0.46], [0.86, 1], [1.02, 1.54]], 30),              // stripe
+      k.earc(1.83, 0.3, 0.1, 0.1, 0, 360, 60)                             // bubble
+    ];
+    const quad = [[0, 0], [1, 0], [0, 1], [1, 1]], inside = v => v >= -1e-6 && v <= 1 + 1e-6;
+    // the pieces of the fish in one quarter, in 0..1
+    const part = q => { const out = []; for (const line of fish) { let run = [];
+      const flush = () => { if (run.length > 1) out.push(run); run = []; };
+      for (let i = 1; i < line.length; i++) for (let j = 0; j <= 8; j++) {
+        const u = line[i - 1][0] + (line[i][0] - line[i - 1][0]) * j / 8 - quad[q][0], v = line[i - 1][1] + (line[i][1] - line[i - 1][1]) * j / 8 - quad[q][1];
+        if (inside(u) && inside(v)) run.push([u, v]); else flush();
+      }
+      flush(); } return out; };
+    const turn = n => ([u, v]) => { for (let i = 0; i < n; i++) [u, v] = [1 - v, u]; return [u, v]; };   // clockwise quarters
+    const place = (lines, x, y, z, w) => lines.map(p => L(p.map(([u, v]) => [x + u * z, y + v * z]), w)).join("");
+    // dots where lines meet the sides, to start from
+    const starts = (lines, x, y, z) => lines.flatMap(p => [p[0], p[p.length - 1]]).filter(([u, v]) => Math.min(u, v, 1 - u, 1 - v) < 0.02)
+      .map(([u, v]) => k.dot(x + u * z, y + v * z, 3, PREV)).join("");
+    const badge = (x, y, n) => L(k.earc(x, y, 14, 14, 0, 360, 36), WT.part) + k.text(x, y + 6, String(n), { size: 17, anchor: "middle", font: "ui", weight: 600 });
+    const curl = (x, y) => { const p = k.earc(x, y, 14, 14, 200, 340, 20), [ex, ey] = p[p.length - 1], a = 70 * Math.PI / 180;
+      const barb = d => [ex - 9 * Math.cos(a + d), ey - 9 * Math.sin(a + d)]; return L(p, WT.part) + L([barb(0.5), [ex, ey], barb(-0.5)], WT.part); };
     let s = "";
-    const xs = [95, 275, 455, 635];
-    xs.forEach((x, i) => {
-      s += box(x, 215, 120, WT.part) + motif(x, 215, 120, i, WT.bold);
-      if (i < 3) s += turnArrow(x + 150, 280);
+    const turns = [1, 2, 3, 1], at = [[70, 215], [455, 215], [70, 385], [455, 385]];
+    at.forEach(([x, y], q) => {
+      const n = turns[q], shown = part(q).map(p => p.map(turn((4 - n) % 4))), answer = part(q);
+      s += badge(x, y + 8, q + 1) + box(x + 24, y, 135, WT.part) + place(shown, x + 24, y, 135, WT.bold);
+      for (let i = 0; i < n; i++) s += curl(x + 182, y + 68 + (i - (n - 1) / 2) * 30);
+      s += box(x + 205, y, 135, WT.part) + starts(answer, x + 205, y, 135);
     });
-    // the child's own tile, then room for its turns
-    s += box(95, 370, 175, WT.edge) + mids(95, 370, 175, 3.6);
-    [330, 495, 660].forEach(x => {
-      s += box(x, 420, 125, WT.part) + mids(x, 420, 125, 2.8);
-      s += turnArrow(x - 20, 455, 15);
+    // put the four answers together
+    const z = 210, x0 = 425 - z, y0 = 570;
+    quad.forEach(([i, j], q) => {
+      s += box(x0 + i * z, y0 + j * z, z, WT.part) + starts(part(q), x0 + i * z, y0 + j * z, z);
+      s += badge(i ? x0 + 2 * z + 24 : x0 - 24, y0 + j * z + 24, q + 1);
     });
-    // the quilt
-    const c = 145, x0 = 425 - 2 * c, y0 = 580;
-    for (let i = 0; i <= 4; i++) s += L([[x0 + i * c, y0], [x0 + i * c, y0 + 3 * c]], WT.part);
-    for (let j = 0; j <= 3; j++) s += L([[x0, y0 + j * c], [x0 + 4 * c, y0 + j * c]], WT.part);
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) s += mids(x0 + i * c, y0 + j * c, c, 2.4);
+    s += box(x0, y0, 2 * z, WT.edge);
     return s;
   }
 };

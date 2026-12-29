@@ -21,16 +21,19 @@ module.exports = {
     let s = "";
 
     const X = 425, mir = p => p.map(q => [2 * X - q[0], q[1]]);
-    // flames and fins first
-    for (const [x, len] of [[340, 80], [425, 108], [510, 80]]) {
-      s += S([[x - 24, 900], [x - 36, 940], [x - 16, 968], [x, 905 + len], [x + 16, 968], [x + 36, 940], [x + 24, 900]], WT.bold);
-      s += L([[x - 12, 915], [x - 14, 940], [x, 862 + len], [x + 14, 940], [x + 12, 915]], WT.small);
-    }
-    const fin = [[252, 760], [190, 810], [140, 880], [125, 985], [185, 930], [240, 912], [300, 900]];
-    s += S(fin, WT.edge) + S(mir(fin), WT.edge);
-    // the hull: straight from the shoulders, drawing in to the tail
+    let n = 0;
+    const dot = (x, y, dx, dy) => { const m = Math.hypot(dx, dy); n++;
+      return k.dot(x, y, 2.8, INK) + k.text(x + dx / m * 16, y + dy / m * 16 + 5, String(n), { size: 14, anchor: "middle", font: "ui", weight: 600 }); };
+    // one loop: left fin, up the left side, over the nose, down the right side, right fin, along the bottom
+    const R = 340, ox = 245 + R, top = Math.atan2(-300, X - ox) + 2 * Math.PI;
+    const nose = [1, 2, 3, 4, 5].map(i => { const a = Math.PI + (top - Math.PI) * i / 6; return [ox + R * Math.cos(a), 520 + R * Math.sin(a), -1, -0.4]; });
+    const tip = [X, 520 + R * Math.sin(top), 0, -1];
+    const side = [[300,900,1,1],[240,912,0,1],[185,930,1,1],[125,985,-1,1],[140,880,-1,0],[190,810,-1,0],[252,760,-1,0],[245,690,-1,0],[245,605,-1,0],[245,520,-1,0]];
+    const flip = p => p.map(([x, y, dx, dy]) => [2 * X - x, y, -dx, dy]);
+    side.concat(nose, [tip], flip(nose).reverse(), flip(side).reverse(), [[X, 900, 0, -1]]).forEach(p => s += dot(...p));
+    // one big flame, numbered on
+    [[325,935,-1,0],[340,990,-1,1],[385,955,0,1],[425,1000,1,0],[465,955,0,1],[510,990,1,1],[525,935,1,0]].forEach(p => s += dot(...p));
     const wall = cr([[245, 520], [245, 620], [246, 720], [253, 820], [275, 900]], false, 20);
-    s += P(wall.concat(mir(wall).reverse()));
     const wx = y => wall.reduce((b, p) => Math.abs(p[1] - y) < Math.abs(b[1] - y) ? p : b)[0];
     // two floors, each with a ladder hatch, and a ladder up into the nose
     for (const y of [650, 790]) for (const d of [0, 10]) {
@@ -55,14 +58,6 @@ module.exports = {
     s += S([[462, 812], [520, 808], [578, 812], [590, 844], [578, 878], [520, 882], [462, 878], [450, 844]], WT.bold);
     for (const x of [482, 558]) s += L([[x, 810], [x + 5, 845], [x, 880]], WT.small);
     s += C(520, 845, 20, WT.part) + raw([[520, 845], [532, 833]], { w: WT.part }) + k.dot(520, 845, 3, INK);
-    // the missing nose: an exact pointed dome, the same on both sides
-    const R = 340, ox = 245 + R, top = Math.atan2(-300, X - ox) + 2 * Math.PI, left = [];
-    for (let i = 0; i <= 6; i++) { const a = Math.PI + (top - Math.PI) * i / 6; left.push([ox + R * Math.cos(a), 520 + R * Math.sin(a)]); }
-    const dots = left.concat(mir(left.slice(0, 6)).reverse());
-    dots.forEach(([x, y], i) => {
-      const side = i < 6 ? -1 : i > 6 ? 1 : 0;
-      s += k.dot(x, y, 2.8, INK) + k.text(x + side * 18, y + (side ? 4 : -12), String(i + 1), { size: 15, anchor: "middle", font: "ui", weight: 600 });
-    });
     return s;
   }
 };
