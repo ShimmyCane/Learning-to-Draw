@@ -2,6 +2,8 @@
 
 **What it is:** printable drawing worksheets (Letter portrait, black and white) in 10 kinds × 5 sheets, with a generate → review → print loop borrowed from Felix Maze. Folder `learning-to-draw/` inside the Felix-Maze repo, self-contained so it can become its own repo.
 
+**State (2026-12-29, v1.5):** 24 picks are developed to 50% (`drafts/finished/fs-*`, brief `planning/explorations/develop-50.md`), waiting for Jimmy on `finished.html`. Picks are saved in `drafts/picks.json`.
+
 **State (2026-12-29, v1.4):** 44 new roughs (`fs-*`, A to D for the 11 First Sheets in the SITE note) are on the Choose page (PR #31, merged on Jimmy's yes), waiting for picks. `drafts/family.json` `from` links each to its First Sheet. All earlier requests for 5 or 10 versions have them.
 
 **State (2026-12-29, notes read):** read the live `ltd_reviews` table: 4 open flags (LD-A1, FINAL-heart-the-lion-dance-e, SITE on set.html v1.3, LD-A5), 50 flags already reworked and merged. Nothing built, so nothing marked done. Four questions are in `convo/convo v0.8.md`; the items are in `todo.md` under 2026-12-29.

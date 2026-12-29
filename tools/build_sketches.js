@@ -79,6 +79,7 @@ const list = Object.entries(done).map(([name, f]) => {
   const stage = family.retired.includes(name) || (last && last.verdict === "drop") ? "dropped" : last && last.verdict === "approved" && last.v === v ? "posted" : last && last.verdict === "keep" ? "test" : "review";
   return { name, v, code: "FINAL-" + name + (v > 1 ? "-v" + v : ""), title: f.title, src: f.src, stage, grown: grown(name, v, seen) };
 });
+list.sort((a, b) => b.name.startsWith("fs-") - a.name.startsWith("fs-"));       // the newest series is reviewed first
 fs.writeFileSync(path.join(dir, "data/finished.js"), "/* Developed sheets and how each grew. Made by tools/build_sketches.js. */\nwindow.LTD_FINISHED = [\n" + list.map(x => "  " + JSON.stringify(x)).join(",\n") + "\n];\n");
 if (list.length) { const c = list.filter(x => x.stage !== "dropped").map(x => ({ src: x.src, label: x.title })), r = []; for (let i = 0; i < c.length; i += 4) r.push(c.slice(i, i + 4)); gallery("drafts/finished", "# Developed sheets\n\nReview on the site's `finished.html`, test on `testing.html`. Dropped sheets stay in the folder.", r); }
 const missing = list.filter(x => x.stage !== "dropped" && !blurbs[x.name]).map(x => x.name);

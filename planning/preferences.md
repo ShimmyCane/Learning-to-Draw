@@ -26,6 +26,12 @@ Printed test, 2026-12-25: even the lightest weights are good enough; no very bol
 - Once Jimmy has validated an idea (a kept note, "use it as inspiration"), draw A, B, C and D for each one named. A written list of options is not a step forward.
 - Each sheet he names is its own idea: do not merge several into one.
 
+## What he picks (2026-12-29, 24 of 44 First Sheet roughs; an inference, his words: "I may be responding to something else")
+- A clear contract at a glance: what is given, what the child makes, a visible rule (fold, grid, radial cut, tile, spiral, size steps), and a big reserved space.
+- One big subject, often also something else (snail as rocket or house, cat as hill).
+- Passed over: nearly finished pictures with a little dotted trace (pond reflections), busy story scenes. Do not assume a sheet was picked for the reason it was made.
+- Grid enlargements: both grids orthogonal, square cells.
+
 ## Two-player games
 - **A short line at the top** says how to play and how you win. (This is the exception to "few words".)
 - Turn cards numbered in order, and they must follow on from each other.
