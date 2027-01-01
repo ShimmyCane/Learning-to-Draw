@@ -15,11 +15,12 @@ for (const f of ["js/sheets.js", "data/catalog.js", "data/finished.js"]) vm.runI
 const problems = [];
 
 const COLLECTIONS = [
+  ["xwars", "Expansion Wars", "XW"],
   ["tide", "Tide Pools", "TP"], ["cont", "Felix Continents", "FC"], ["sky", "Clouds and Night Sky", "NS"], ["dice", "Dice Games", "DG"],
   ["games", "Two-Player Games", "TG"], ["gears", "Gear Machines", "GM"], ["wars", "Gear Wars", "GW"], ["lab", "Experiments", "EX"], ["first", "First Sheets", "FS"],
 ].map(([id, name, code]) => ({ id, name, code }));
 const CODE = Object.fromEntries(COLLECTIONS.map(c => [c.id, c.code]));
-const colOf = name => ({ cont: "cont", sky: "sky", dice: "dice", game: "games", gears: "gears", fs: "first" }[name.split("-")[0]] || "wars");
+const colOf = name => ({ cont: "cont", sky: "sky", dice: "dice", xw: "xwars", game: "games", gears: "gears", fs: "first" }[name.split("-")[0]] || "wars");
 
 /* ---- what is there ---- */
 function load(file) {                                        // a draft's module.exports, or null

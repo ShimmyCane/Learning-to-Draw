@@ -1,6 +1,7 @@
 /* Every image made so far. Made by tools/build_library.js. */
 window.LTD_LIBRARY = {
   "collections": [
+    {"id":"xwars","name":"Expansion Wars","code":"XW"},
     {"id":"tide","name":"Tide Pools","code":"TP"},
     {"id":"cont","name":"Felix Continents","code":"FC"},
     {"id":"sky","name":"Clouds and Night Sky","code":"NS"},
@@ -12,6 +13,18 @@ window.LTD_LIBRARY = {
     {"id":"first","name":"First Sheets","code":"FS"}
   ],
   "items": [
+    {"serial":"XW-001-A0","parent":"","col":"xwars","name":"xw-above-the-cloud","title":"What Is in the Cloud of War?","src":"drafts/sketches/xw-above-the-cloud.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-above-the-cloud","stage":"waiting"},
+    {"serial":"XW-002-A0","parent":"","col":"xwars","name":"xw-bridge-town","title":"The Town on the Bridge","src":"drafts/sketches/xw-bridge-town.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-bridge-town","stage":"waiting"},
+    {"serial":"XW-003-A0","parent":"","col":"xwars","name":"xw-long-pike","title":"A Very Long Pike","src":"drafts/sketches/xw-long-pike.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-long-pike","stage":"waiting"},
+    {"serial":"XW-004-A0","parent":"","col":"xwars","name":"xw-look-closer","title":"Look Closer","src":"drafts/sketches/xw-look-closer.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-look-closer","stage":"waiting"},
+    {"serial":"XW-005-A0","parent":"","col":"xwars","name":"xw-mushroom-works","title":"Inside the Mushroom Works","src":"drafts/sketches/xw-mushroom-works.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-mushroom-works","stage":"waiting"},
+    {"serial":"XW-006-A0","parent":"","col":"xwars","name":"xw-no-face-general","title":"Who Is General Moss?","src":"drafts/sketches/xw-no-face-general.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-no-face-general","stage":"waiting"},
+    {"serial":"XW-007-A0","parent":"","col":"xwars","name":"xw-one-oak","title":"One Oak, One Town","src":"drafts/sketches/xw-one-oak.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-one-oak","stage":"waiting"},
+    {"serial":"XW-008-A0","parent":"","col":"xwars","name":"xw-rabbit-bow","title":"Ears Like a Bow","src":"drafts/sketches/xw-rabbit-bow.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-rabbit-bow","stage":"waiting"},
+    {"serial":"XW-009-A0","parent":"","col":"xwars","name":"xw-ring-by-ring","title":"Stonevale, Ring by Ring","src":"drafts/sketches/xw-ring-by-ring.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-ring-by-ring","stage":"waiting"},
+    {"serial":"XW-010-A0","parent":"","col":"xwars","name":"xw-round-the-lake","title":"Round the Lake","src":"drafts/sketches/xw-round-the-lake.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-round-the-lake","stage":"waiting"},
+    {"serial":"XW-011-A0","parent":"","col":"xwars","name":"xw-sleeping-moor","title":"The Hill That Snores","src":"drafts/sketches/xw-sleeping-moor.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-sleeping-moor","stage":"waiting"},
+    {"serial":"XW-012-A0","parent":"","col":"xwars","name":"xw-town-walks-away","title":"The Town That Walks Away","src":"drafts/sketches/xw-town-walks-away.svg","kind":"rough","v":0,"latest":true,"code":"SKETCH-xw-town-walks-away","stage":"waiting"},
     {"serial":"TP-001-A1","parent":"","col":"tide","name":"tide-t1","title":"The Silver Bush","src":"drafts/coast/svg/t1.svg","kind":"sheet","v":1,"latest":true,"code":"SKETCH-tide-t1","stage":"kept"},
     {"serial":"TP-002-A1","parent":"","col":"tide","name":"tide-t2","title":"Hello, Anemone","src":"drafts/coast/svg/t2.svg","kind":"sheet","v":1,"latest":true,"code":"SKETCH-tide-t2","stage":"kept"},
     {"serial":"TP-003-A1","parent":"","col":"tide","name":"tide-t3","title":"Open, Then Shut","src":"drafts/coast/svg/t3.svg","kind":"sheet","v":1,"latest":true,"code":"SKETCH-tide-t3","stage":"notpicked"},

@@ -23,6 +23,8 @@
 - [ ] Jimmy: what puts you off the old sheets? (before any new sheet)
 - [ ] Sign in on each device (grown-ups page) and check that hearts arrive on the others
 
+- [ ] Jimmy picks from the 12 Expansion Wars roughs (Choose page, first tab); then B, C, D for the picks
+
 ## Paused: new sheets
 
 - [ ] More "draw a thing" sheets (vehicles: bus, truck, train, boat, plane), two rows of steps for harder ones
