@@ -31,12 +31,12 @@ const gallery = (sub, intro, rows) => fs.writeFileSync(path.join(dir, sub, "READ
   `<td align="center" width="25%"><a href="${path.relative(sub, c.src)}"><img src="${path.relative(sub, c.src)}" width="200"></a><br>${c.label}</td>`).join("") + "</tr>").join("\n") + "\n</table>\n");
 
 // where an idea came from, by the start of its file name; the Choose page has a tab for each
-const BATCHES = { fs: "First Sheets, again", cont: "Felix Continents", sky: "Clouds and Night Sky", dice: "Dice Game" };
+const BATCHES = { fs: "First Sheets, again", cont: "Felix Continents", sky: "Clouds and Night Sky", dice: "Dice Game", xw: "Expansion Wars" };
 const first = build("drafts/sketches"), riffs = build("drafts/riffs"), groups = [];
 for (const [name, a] of Object.entries(first)) {
   const options = [["A", name], ["B", name + "-b"], ["C", name + "-c"], ["D", name + "-d"]]
     .map(([letter, n]) => { const s = letter === "A" ? a : riffs[n]; return s && { code: "SKETCH-" + n, letter, title: s.title, src: s.src }; }).filter(Boolean);
-  if (options.length > 1 || /^(heart|cont|sky|dice)-/.test(name)) groups.push({ name, title: a.title, batch: BATCHES[name.split("-")[0]] || "Gear Wars", options });
+  if (options.length > 1 || /^(heart|cont|sky|dice|xw)-/.test(name)) groups.push({ name, title: a.title, batch: BATCHES[name.split("-")[0]] || "Gear Wars", options });
 }
 // the newest series goes first: the tide pool sheets (tools/build_coast.js), four to a set
 const coast = path.join(dir, "drafts/coast"), TIDE = "Tide Pools";
@@ -47,7 +47,7 @@ const tide = fs.readdirSync(path.join(coast, "sheet")).filter(f => /^t\d+\.js$/.
   return { code: "SKETCH-tide-" + f.slice(0, -3), title: s.title, src };
 });
 for (let i = 0; i < tide.length; i += 4) groups.push({ name: "tide-" + (i / 4 + 1), title: `Tide pools, ${i + 1} to ${Math.min(i + 4, tide.length)}`, batch: TIDE, options: tide.slice(i, i + 4).map((o, j) => Object.assign({ letter: "ABCD"[j] }, o)) });
-const order = [BATCHES.fs, TIDE, "Gear Wars", ...Object.values(BATCHES).slice(1)];
+const order = [BATCHES.xw, BATCHES.fs, TIDE, "Gear Wars", ...Object.values(BATCHES).slice(1, -1)];
 groups.sort((a, b) => order.indexOf(a.batch) - order.indexOf(b.batch) || (a.options.length === 1) - (b.options.length === 1)); // single new roughs last, so Next runs straight through them
 fs.writeFileSync(path.join(dir, "data/sketches.js"), "/* Rough sketches to choose from (sort.html). Made by tools/build_sketches.js. */\nwindow.LTD_SKETCHES = [\n" + groups.map(g => "  " + JSON.stringify(g)).join(",\n") + "\n];\n");
 const all = Object.values(first).map(s => ({ src: s.src, label: s.title })), four = [];

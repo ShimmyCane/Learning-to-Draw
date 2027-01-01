@@ -4,7 +4,7 @@ Every image made so far has a serial that shows where it came from. Every drawin
 
 `<collection>-<idea>-<letter><version>`
 
-- **Collection:** TP Tide Pools, FC Felix Continents, NS Clouds and Night Sky, DG Dice Games, TG Two-Player Games, GM Gear Machines, GW Gear Wars, EX Experiments, FS First Sheets.
+- **Collection:** XW Expansion Wars, TP Tide Pools, FC Felix Continents, NS Clouds and Night Sky, DG Dice Games, TG Two-Player Games, GM Gear Machines, GW Gear Wars, EX Experiments, FS First Sheets.
 - **Idea:** three digits, one number for each idea in a collection.
 - **Letter:** A is the first rough; B, C and D are its riffs.
 - **Version:** 0 is a rough or riff; 1, 2, 3 are the developed drawings, oldest first.
