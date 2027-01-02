@@ -34,6 +34,7 @@ const gallery = (sub, intro, rows) => fs.writeFileSync(path.join(dir, sub, "READ
 const BATCHES = { fs: "First Sheets, again", cont: "Felix Continents", sky: "Clouds and Night Sky", dice: "Dice Game", xw: "Expansion Wars" };
 const first = build("drafts/sketches"), riffs = build("drafts/riffs"), groups = [];
 for (const [name, a] of Object.entries(first)) {
+  if ((family.culled || []).includes(name)) continue;          // culled: the files stay, the Choose page drops them
   const options = [["A", name], ["B", name + "-b"], ["C", name + "-c"], ["D", name + "-d"]]
     .map(([letter, n]) => { const s = letter === "A" ? a : riffs[n]; return s && { code: "SKETCH-" + n, letter, title: s.title, src: s.src }; }).filter(Boolean);
   if (options.length > 1 || /^(heart|cont|sky|dice|xw)-/.test(name)) groups.push({ name, title: a.title, batch: BATCHES[name.split("-")[0]] || "Gear Wars", options });
@@ -79,7 +80,7 @@ const list = Object.entries(done).map(([name, f]) => {
   const stage = family.retired.includes(name) || (last && last.verdict === "drop") ? "dropped" : last && last.verdict === "approved" && last.v === v ? "posted" : last && last.verdict === "keep" ? "test" : "review";
   return { name, v, code: "FINAL-" + name + (v > 1 ? "-v" + v : ""), title: f.title, src: f.src, stage, grown: grown(name, v, seen) };
 });
-list.sort((a, b) => b.name.startsWith("fs-") - a.name.startsWith("fs-"));       // the newest series is reviewed first
+list.sort((a, b) => b.name.startsWith("xw-") - a.name.startsWith("xw-") || b.name.startsWith("fs-") - a.name.startsWith("fs-"));       // the newest series is reviewed first
 fs.writeFileSync(path.join(dir, "data/finished.js"), "/* Developed sheets and how each grew. Made by tools/build_sketches.js. */\nwindow.LTD_FINISHED = [\n" + list.map(x => "  " + JSON.stringify(x)).join(",\n") + "\n];\n");
 if (list.length) { const c = list.filter(x => x.stage !== "dropped").map(x => ({ src: x.src, label: x.title })), r = []; for (let i = 0; i < c.length; i += 4) r.push(c.slice(i, i + 4)); gallery("drafts/finished", "# Developed sheets\n\nReview on the site's `finished.html`, test on `testing.html`. Dropped sheets stay in the folder.", r); }
 const missing = list.filter(x => x.stage !== "dropped" && !blurbs[x.name]).map(x => x.name);

@@ -1,4 +1,5 @@
 {
+ "culled": ["xw-rabbit-bow", "xw-look-closer", "xw-round-the-lake"],
  "from": {
   "fs-fish": "LD-C3",
   "fs-rocket": "LD-C4",

@@ -64,7 +64,7 @@ for (const n of exists("drafts/coast/svg") ? fs.readdirSync(at("drafts/coast/svg
 for (const [sub, kind] of [["drafts/sketches", "rough"], ["drafts/riffs", "riff"]]) for (const name of jsIn(sub)) {
   const code = "SKETCH-" + name, src = sub + "/" + name + ".svg";
   if (!exists(src)) { problems.push(sub + "/" + name + ".js has no picture"); continue; }
-  const stage = developed.has(name) || picks[code] === 1 ? "picked" : picks[code] === 0 || (kind === "rough" && saidNo.has(name)) ? "notpicked" : "waiting";
+  const stage = developed.has(name) || picks[code] === 1 ? "picked" : picks[code] === 0 || (kind === "rough" && saidNo.has(name)) ? "notpicked" : (family.culled || []).includes(name) ? "archived" : "waiting";
   add({ kind, name, v: 0, col: colOf(name), title: titleOf(sub + "/" + name + ".js", name), src, latest: true, code, stage });
 }
 // developed sheets: the version now, and the older ones kept in drafts/history
