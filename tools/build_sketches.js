@@ -34,6 +34,7 @@ const gallery = (sub, intro, rows) => fs.writeFileSync(path.join(dir, sub, "READ
 const BATCHES = { fs: "First Sheets, again", cont: "Felix Continents", sky: "Clouds and Night Sky", dice: "Dice Game", xw: "Expansion Wars" };
 const first = build("drafts/sketches"), riffs = build("drafts/riffs"), groups = [];
 for (const [name, a] of Object.entries(first)) {
+  if ((family.culled || []).includes(name)) continue;          // culled: the files stay, the Choose page drops them
   const options = [["A", name], ["B", name + "-b"], ["C", name + "-c"], ["D", name + "-d"]]
     .map(([letter, n]) => { const s = letter === "A" ? a : riffs[n]; return s && { code: "SKETCH-" + n, letter, title: s.title, src: s.src }; }).filter(Boolean);
   if (options.length > 1 || /^(heart|cont|sky|dice|xw)-/.test(name)) groups.push({ name, title: a.title, batch: BATCHES[name.split("-")[0]] || "Gear Wars", options });

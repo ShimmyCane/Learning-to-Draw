@@ -1,7 +1,8 @@
 /* The app's version and what changed, newest first. Written by tools/bump_version.js: bump once for every merge. */
 window.LTD_VERSION = {
-  version: "1.8",
+  version: "1.9",
   log: [
+    { v: "1.9", date: "2027-01-02", what: "Twenty Expansion Wars pages to choose from, redrawn from the world as it now stands: sixteen new or updated drawings, three old ones set aside" },
     { v: "1.8", date: "2027-01-01", what: "Twelve rough drawings from the world of Expansion Wars, first on the Choose page: a hill that snores, a town that walks away, a two-player map and more" },
     { v: "1.7", date: "2026-12-29", what: "The home page shows the whole pipeline, stage by stage. Six sheets redrawn from your notes" },
     { v: "1.6", date: "2026-12-29", what: "The grown-ups page now spells out how a worksheet is made, from idea to hearted sheet" },

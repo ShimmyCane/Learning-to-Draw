@@ -4,6 +4,7 @@ Written by `node tools/bump_version.js`; do not edit by hand.
 
 | Version | Date | Tint | What changed |
 |---|---|---|---|
+| 1.9 | 2027-01-02 | #fff4e4 | Twenty Expansion Wars pages to choose from, redrawn from the world as it now stands: sixteen new or updated drawings, three old ones set aside |
 | 1.8 | 2027-01-01 | #fbf8e8 | Twelve rough drawings from the world of Expansion Wars, first on the Choose page: a hill that snores, a town that walks away, a two-player map and more |
 | 1.7 | 2026-12-29 | #fef5e1 | The home page shows the whole pipeline, stage by stage. Six sheets redrawn from your notes |
 | 1.6 | 2026-12-29 | #fdf7e4 | The grown-ups page now spells out how a worksheet is made, from idea to hearted sheet |

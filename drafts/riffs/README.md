@@ -3,17 +3,25 @@
 A is the liked rough; B, C and D riff on it. Choose on the site's `sort.html`.
 
 <table>
-<tr><td align="center" width="25%"><a href="../sketches/xw-above-the-cloud.svg"><img src="../sketches/xw-above-the-cloud.svg" width="200"></a><br>A. What Is in the Cloud of War?</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-above-the-cloud.svg"><img src="../sketches/xw-above-the-cloud.svg" width="200"></a><br>A. What Is in the Cloud of War?</td><td align="center" width="25%"><a href="xw-above-the-cloud-b.svg"><img src="xw-above-the-cloud-b.svg" width="200"></a><br>B. When the Fog Lifts</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-long-pike.svg"><img src="../sketches/xw-long-pike.svg" width="200"></a><br>A. A Very Long Pike</td><td align="center" width="25%"><a href="xw-long-pike-b.svg"><img src="xw-long-pike-b.svg" width="200"></a><br>B. Washing Day</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-mushroom-works.svg"><img src="../sketches/xw-mushroom-works.svg" width="200"></a><br>A. Inside the Mushroom Works</td><td align="center" width="25%"><a href="xw-mushroom-works-b.svg"><img src="xw-mushroom-works-b.svg" width="200"></a><br>B. The Morning Parcels</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-no-face-general.svg"><img src="../sketches/xw-no-face-general.svg" width="200"></a><br>A. Who Is General Moss?</td><td align="center" width="25%"><a href="xw-no-face-general-b.svg"><img src="xw-no-face-general-b.svg" width="200"></a><br>B. Who Is General Moss?</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-ring-by-ring.svg"><img src="../sketches/xw-ring-by-ring.svg" width="200"></a><br>A. Stonevale, Ring by Ring</td><td align="center" width="25%"><a href="xw-ring-by-ring-b.svg"><img src="xw-ring-by-ring-b.svg" width="200"></a><br>B. The Wall Becomes a Garden</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/xw-bridge-town.svg"><img src="../sketches/xw-bridge-town.svg" width="200"></a><br>A. The Town on the Bridge</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/xw-long-pike.svg"><img src="../sketches/xw-long-pike.svg" width="200"></a><br>A. A Very Long Pike</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/xw-look-closer.svg"><img src="../sketches/xw-look-closer.svg" width="200"></a><br>A. Look Closer</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/xw-mushroom-works.svg"><img src="../sketches/xw-mushroom-works.svg" width="200"></a><br>A. Inside the Mushroom Works</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/xw-no-face-general.svg"><img src="../sketches/xw-no-face-general.svg" width="200"></a><br>A. Who Is General Moss?</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-carry-together.svg"><img src="../sketches/xw-carry-together.svg" width="200"></a><br>A. Carry It Together</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-far-camp.svg"><img src="../sketches/xw-far-camp.svg" width="200"></a><br>A. The Camp Past the Fields</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-heron-waits.svg"><img src="../sketches/xw-heron-waits.svg" width="200"></a><br>A. The Heron Who Waits</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-make-a-land.svg"><img src="../sketches/xw-make-a-land.svg" width="200"></a><br>A. Make a Land</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/xw-one-oak.svg"><img src="../sketches/xw-one-oak.svg" width="200"></a><br>A. One Oak, One Town</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/xw-rabbit-bow.svg"><img src="../sketches/xw-rabbit-bow.svg" width="200"></a><br>A. Ears Like a Bow</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/xw-ring-by-ring.svg"><img src="../sketches/xw-ring-by-ring.svg" width="200"></a><br>A. Stonevale, Ring by Ring</td></tr>
-<tr><td align="center" width="25%"><a href="../sketches/xw-round-the-lake.svg"><img src="../sketches/xw-round-the-lake.svg" width="200"></a><br>A. Round the Lake</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-otter-ferry.svg"><img src="../sketches/xw-otter-ferry.svg" width="200"></a><br>A. Load the Ferry</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-seed-nursery.svg"><img src="../sketches/xw-seed-nursery.svg" width="200"></a><br>A. What Will It Grow?</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-shoe-line.svg"><img src="../sketches/xw-shoe-line.svg" width="200"></a><br>A. Shoes Off at the Hill</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/xw-sleeping-moor.svg"><img src="../sketches/xw-sleeping-moor.svg" width="200"></a><br>A. The Hill That Snores</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-supper-pots.svg"><img src="../sketches/xw-supper-pots.svg" width="200"></a><br>A. Supper on the Road</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-tend-the-hill.svg"><img src="../sketches/xw-tend-the-hill.svg" width="200"></a><br>A. Take Care of the Land</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-tortoise-town.svg"><img src="../sketches/xw-tortoise-town.svg" width="200"></a><br>A. The Wall That Walks</td></tr>
+<tr><td align="center" width="25%"><a href="../sketches/xw-tower-bakery.svg"><img src="../sketches/xw-tower-bakery.svg" width="200"></a><br>A. The Tower Bakery</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/xw-town-walks-away.svg"><img src="../sketches/xw-town-walks-away.svg" width="200"></a><br>A. The Town That Walks Away</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/fs-boat.svg"><img src="../sketches/fs-boat.svg" width="200"></a><br>A. The Boat in the Water</td><td align="center" width="25%"><a href="fs-boat-b.svg"><img src="fs-boat-b.svg" width="200"></a><br>B. Catch All the Wind</td><td align="center" width="25%"><a href="fs-boat-c.svg"><img src="fs-boat-c.svg" width="200"></a><br>C. The Walnut Captain</td><td align="center" width="25%"><a href="fs-boat-d.svg"><img src="fs-boat-d.svg" width="200"></a><br>D. What Is Under the Boat?</td></tr>
 <tr><td align="center" width="25%"><a href="../sketches/fs-car.svg"><img src="../sketches/fs-car.svg" width="200"></a><br>A. The Bubble Car Gets Big</td><td align="center" width="25%"><a href="fs-car-b.svg"><img src="fs-car-b.svg" width="200"></a><br>B. Half a Face-First Car</td><td align="center" width="25%"><a href="fs-car-c.svg"><img src="fs-car-c.svg" width="200"></a><br>C. The Never-Ending Bus</td><td align="center" width="25%"><a href="fs-car-d.svg"><img src="fs-car-d.svg" width="200"></a><br>D. Bumpy Road Garage</td></tr>
