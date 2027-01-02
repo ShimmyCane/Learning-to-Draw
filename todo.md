@@ -24,6 +24,7 @@
 - [ ] Sign in on each device (grown-ups page) and check that hearts arrive on the others
 
 - [ ] Jimmy picks from the 20 Expansion Wars pages (Choose page, first tab); then B, C, D for the picks
+- [ ] Jimmy reviews the 10 Expansion Wars drafts (Developed page) and picks from the 20 newer roughs; the 10 drafts still want a fresh-eyes second pass (drafts/finished/REVIEW.md) and a print test
 
 ## Paused: new sheets
 
